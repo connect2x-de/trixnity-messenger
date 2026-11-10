@@ -48,7 +48,7 @@ internal fun InlineContent(content: RichText.InlineSpan, context: RichTextContex
             }
         }
 
-    CompoundText(content = rendered.text, onMeasure = imageMeasurer) { url, constraints ->
+    CompoundText(content = rendered.text, onMeasure = imageMeasurer, context = context) { url, constraints ->
         val mention = inlineContext.mentions?.get(url)
         val image = images[url]
         if (image != null) {
@@ -140,15 +140,19 @@ internal fun AnnotatedString.Builder.inlineContent(
                         href.startsWith("mailto:") ||
                         href.startsWith("magnet:")
                 ) {
-                    pushLink(
-                        LinkAnnotation.Url(
-                            url = href,
-                            styles = context.textLinkStyles,
-                            linkInteractionListener = { context.onLinkClick(href) },
+                    if (!context.isSimplified) {
+                        pushLink(
+                            LinkAnnotation.Url(
+                                url = href,
+                                styles = context.textLinkStyles,
+                                linkInteractionListener = { context.onLinkClick(href) },
+                            )
                         )
-                    )
+                    }
                     Children(node, context, first)
-                    pop()
+                    if (!context.isSimplified) {
+                        pop()
+                    }
                 } else {
                     Children(node, context, first)
                 }

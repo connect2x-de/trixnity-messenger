@@ -16,6 +16,7 @@ internal data class InlineRichTextContext(
     val onMentionClick: (TimelineElementMention) -> Unit = {},
     val onImage: ((String, RichText.Inline.Block) -> Unit)? = null,
     val allowImages: Boolean = true,
+    val isSimplified: Boolean = false,
 )
 
 @Composable
@@ -30,6 +31,9 @@ internal fun rememberInlineRichTextContext(context: RichTextContext): InlineRich
             context.onCopy,
             context.onLinkClick,
             context.onMentionClick,
+            null,
+            context.allowImages,
+            context.styleConfig.renderSimplified,
         )
     }
 }
