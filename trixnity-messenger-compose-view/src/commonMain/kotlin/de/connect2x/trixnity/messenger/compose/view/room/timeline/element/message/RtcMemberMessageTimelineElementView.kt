@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.core.MSC4143
 import de.connect2x.trixnity.messenger.compose.view.DI
@@ -22,6 +23,7 @@ import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.Indicator
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RtcMemberMessageTimelineElementViewModel
@@ -75,6 +77,17 @@ class RtcMemberMessageTimelineElementViewImpl : RtcMemberMessageTimelineElementV
         interactionSource: MutableInteractionSource,
     ) {
         GenericElement(holder, element)
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        element: RtcMemberMessageTimelineElementViewModel,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        TextLastMessagePreview(element.message, sender, modifier, maxLines, style, true)
     }
 
     @Composable

@@ -1,10 +1,12 @@
 package de.connect2x.trixnity.messenger.compose.view.room.timeline.element
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
@@ -48,6 +50,15 @@ interface TimelineElementViewSelector :
         modifier: Modifier = Modifier,
         interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     ) = rememberFactory(element).createReplyInSendMessage(holder, element, modifier, interactionSource)
+
+    @Composable
+    fun createPreviewInRoomList(
+        element: TimelineElementViewModel<*>,
+        sender: String?,
+        modifier: Modifier = Modifier,
+        maxLines: Int = 1,
+        style: TextStyle = LocalTextStyle.current,
+    ) = rememberFactory(element).createPreviewInRoomList(element, sender, modifier, maxLines, style)
 
     @Composable
     fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: TimelineElementViewModel<*>): ClipEntry? =

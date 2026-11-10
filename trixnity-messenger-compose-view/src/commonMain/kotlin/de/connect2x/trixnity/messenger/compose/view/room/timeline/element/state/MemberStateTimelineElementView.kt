@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.Indicator
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.IndicatorText
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedButton
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedSurface
@@ -107,6 +109,19 @@ class MemberStateTimelineElementViewImpl : MemberStateTimelineElementView {
             interactionSource = interactionSource,
             content = { StateElement(element) },
         )
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        element: MemberStateTimelineElementViewModel,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        val changeMessage = element.changeMessage.collectAsState().value
+
+        changeMessage?.let { TextLastMessagePreview(changeMessage, sender, modifier, maxLines, style, true) }
     }
 
     @Composable

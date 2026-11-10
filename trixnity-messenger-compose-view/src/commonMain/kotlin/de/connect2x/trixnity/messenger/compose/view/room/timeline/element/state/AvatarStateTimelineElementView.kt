@@ -6,10 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.Indicator
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.IndicatorText
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.AvatarStateTimelineElementViewModel
@@ -76,6 +78,19 @@ class AvatarStateTimelineElementViewImpl : AvatarStateTimelineElementView {
             interactionSource = interactionSource,
             content = { StateElement(element) },
         )
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        element: AvatarStateTimelineElementViewModel,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        val changeMessage = element.changeMessage.collectAsState().value
+
+        changeMessage?.let { TextLastMessagePreview(it, sender, modifier, maxLines, style, true) }
     }
 
     @Composable

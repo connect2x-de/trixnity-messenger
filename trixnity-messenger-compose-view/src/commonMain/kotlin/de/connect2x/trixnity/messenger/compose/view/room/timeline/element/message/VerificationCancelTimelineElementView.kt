@@ -31,6 +31,8 @@ import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.VerificationCancelTimelineElementViewModel
@@ -81,6 +83,19 @@ class VerificationCancelTimelineElementViewImpl : VerificationCancelTimelineElem
         modifier: Modifier,
         interactionSource: MutableInteractionSource,
     ) {}
+
+    @Composable
+    override fun createPreviewInRoomList(
+        element: VerificationCancelTimelineElementViewModel,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18n>()
+
+        TextLastMessagePreview(i18n.roomListContentVerificationCancelled(), sender, modifier, maxLines, style, true)
+    }
 
     @Composable
     override fun getClipEntry(

@@ -1,5 +1,6 @@
 package de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,14 +14,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
+import de.connect2x.trixnity.messenger.compose.view.files.rememberImageBitmapOrNull
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
@@ -28,12 +33,13 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.F
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.ImageTimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.timelineImageAspectRatio
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.roomlist.room.LastMessage
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.util.SupportedMimeTypes
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.StickerTimelineElementViewModel
-import io.ktor.http.ContentType
+import io.ktor.http.*
 import kotlin.reflect.KClass
 
 interface StickerTimelineElementView : TimelineElementView<StickerTimelineElementViewModel>
@@ -81,6 +87,24 @@ class StickerTimelineElementViewImpl : StickerTimelineElementView {
         interactionSource: MutableInteractionSource,
     ) {
         StickerReply(holder, element, modifier, interactionSource)
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        element: StickerTimelineElementViewModel,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18nView>()
+
+        val mediaResult = element.thumbnail.collectAsState().value
+        val bitmap = rememberImageBitmapOrNull(mediaResult)
+
+        LaunchedEffect(Unit) { element.loadMedia() }
+
+        LastMessage(sender, modifier, maxLines, style) { bitmap?.let { Image(bitmap, i18n.commonSticker()) } }
     }
 
     @Composable

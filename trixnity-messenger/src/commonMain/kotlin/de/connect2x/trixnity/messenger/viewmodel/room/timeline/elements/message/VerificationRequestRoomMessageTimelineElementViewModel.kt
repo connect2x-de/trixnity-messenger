@@ -5,6 +5,7 @@ import com.arkivanov.decompose.value.Value
 import de.connect2x.trixnity.client.verification.ActiveVerificationState
 import de.connect2x.trixnity.core.model.EventId
 import de.connect2x.trixnity.core.model.RoomId
+import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent.VerificationRequest
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId
@@ -55,7 +56,7 @@ class VerificationRequestRoomMessageTimelineElementViewModelImpl(
     private val activeVerifications = get<ActiveVerifications>()
 
     override val isActive: MutableStateFlow<Boolean> = MutableStateFlow(true)
-
+    override val to: UserId = content.to
     private val router =
         VerificationRouter(
             viewModelContext = viewModelContext,

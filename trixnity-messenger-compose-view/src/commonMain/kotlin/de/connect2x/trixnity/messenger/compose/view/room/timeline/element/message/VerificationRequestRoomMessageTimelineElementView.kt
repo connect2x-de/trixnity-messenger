@@ -37,6 +37,7 @@ import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedButton
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedIconButton
@@ -48,6 +49,7 @@ import de.connect2x.trixnity.messenger.compose.view.verification.SelectVerificat
 import de.connect2x.trixnity.messenger.compose.view.verification.VerificationCancelled
 import de.connect2x.trixnity.messenger.compose.view.verification.VerificationRejected
 import de.connect2x.trixnity.messenger.compose.view.verification.VerificationTimeout
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.VerificationRequest
@@ -96,6 +98,26 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
         modifier: Modifier,
         interactionSource: MutableInteractionSource,
     ) {}
+
+    @Composable
+    override fun createPreviewInRoomList(
+        element: VerificationRequest,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18n>()
+
+        TextLastMessagePreview(
+            i18n.roomListContentVerificationRequest(element.to.full),
+            sender,
+            modifier,
+            maxLines,
+            style,
+            true,
+        )
+    }
 
     @Composable
     override fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: VerificationRequest): ClipEntry? =

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.Platform
 import de.connect2x.trixnity.messenger.compose.view.PlatformType
@@ -16,6 +17,7 @@ import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.MessageBubble
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedSelectionContainer
 import de.connect2x.trixnity.messenger.compose.view.util.toClipEntry
@@ -66,6 +68,19 @@ class LocationRoomMessageTimelineElementViewImpl : LocationRoomMessageTimelineEl
     }
 
     @Composable
+    override fun createPreviewInRoomList(
+        element: Location,
+        sender: String?,
+        modifier: Modifier,
+        maxLines: Int,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18nView>()
+
+        TextLastMessagePreview(i18n.commonLocation(), sender, modifier, maxLines, style, false)
+    }
+
+    @Composable
     override fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: Location): ClipEntry? =
         element.toClipEntry()
 
@@ -97,13 +112,15 @@ fun LocationMessageElement(
     }
 }
 
+private fun toOpenStreetMapLocation(geoUri: String) =
+    geoUri.removePrefix("geo:").substringBefore(";").split(",").let { (lat, lon) ->
+        "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon" to Pair(lat, lon)
+    }
+
 @Composable
 internal fun LocationMessageContent(element: Location, onOpenActionMenu: () -> Unit) {
     val i18n = DI.get<I18nView>()
-    val (geoUrl, pos) =
-        element.geoUri.removePrefix("geo:").substringBefore(";").split(",").let { (lat, lon) ->
-            "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon" to Pair(lat, lon)
-        }
+    val (geoUrl, pos) = toOpenStreetMapLocation(element.geoUri)
 
     val uriHandler = LocalUriHandler.current
     ClickableText(
@@ -122,10 +139,7 @@ internal fun LocationReplyElement(
     interactionSource: MutableInteractionSource,
 ) {
     val i18n = DI.get<I18nView>()
-    val (geoUrl, pos) =
-        element.geoUri.removePrefix("geo:").substringBefore(";").split(",").let { (lat, lon) ->
-            "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon" to Pair(lat, lon)
-        }
+    val (geoUrl, pos) = toOpenStreetMapLocation(element.geoUri)
 
     val uriHandler = LocalUriHandler.current
     ReferencedMessagePill(
