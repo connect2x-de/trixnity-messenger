@@ -170,15 +170,15 @@ class RoomListElementViewModelTest {
         )
         every { matrixClientMock.di } returns
             koinApplication {
-                modules(
-                    module {
-                        single { roomServiceMock }
-                        single { userServiceMock }
-                        single { notificationService }
-                        single { rtcServiceMock }
-                    }
-                )
-            }
+                    modules(
+                        module {
+                            single { roomServiceMock }
+                            single { userServiceMock }
+                            single { notificationService }
+                            single { rtcServiceMock }
+                        }
+                    )
+                }
                 .koin
         every { matrixClientMock.userId } returns me
         every { matrixClientMock.syncState } returns MutableStateFlow(SyncState.RUNNING)
@@ -576,9 +576,7 @@ class RoomListElementViewModelTest {
 
         cut.lastEventViewModel.launchIn(backgroundScope)
 
-        continually(500.milliseconds) {
-            cut.lastEventViewModel.value.shouldBeNull()
-        }
+        continually(500.milliseconds) { cut.lastEventViewModel.value.shouldBeNull() }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -1163,18 +1161,19 @@ class RoomListElementViewModelTest {
     }
 
     private fun TestScope.roomListElementViewModel(roomId: RoomId): RoomListElementViewModelImpl {
-        val di = koinApplication {
-            modules(
-                createTestDefaultTrixnityMessengerModules(mapOf(UserId("test", "server") to matrixClientMock)) +
-                    module {
-                        single { roomPresenceMock }
-                        single { roomNameMock }
-                        single { roomInviter }
-                        single { clock }
-                    }
-            )
-        }
-            .koin
+        val di =
+            koinApplication {
+                    modules(
+                        createTestDefaultTrixnityMessengerModules(mapOf(UserId("test", "server") to matrixClientMock)) +
+                            module {
+                                single { roomPresenceMock }
+                                single { roomNameMock }
+                                single { roomInviter }
+                                single { clock }
+                            }
+                    )
+                }
+                .koin
         val cut =
             RoomListElementViewModelImpl(
                 viewModelContext = testMatrixClientViewModelContext(di = di, userId = UserId("test", "server")),
