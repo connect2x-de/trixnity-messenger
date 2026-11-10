@@ -3,16 +3,22 @@ package de.connect2x.trixnity.messenger.compose.view.roomlist.room
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
-import de.connect2x.trixnity.messenger.compose.view.theme.dp
+import de.connect2x.trixnity.messenger.compose.view.get
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementViewSelector
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 
 @Composable
@@ -36,17 +42,57 @@ fun RoomTime(roomListElementViewModel: RoomListElementViewModel, modifier: Modif
 }
 
 @Composable
+private fun TypingPreviewOrLastMessage(
+    roomListElementViewModel: RoomListElementViewModel,
+    maxLines: Int,
+    style: TextStyle,
+) {
+    val usersTyping = roomListElementViewModel.usersTyping.collectAsState().value
+    val sender = roomListElementViewModel.lastMessageSender.collectAsState().value
+    val draft = roomListElementViewModel.draftMessage.collectAsState().value
+    when {
+        usersTyping != null -> {
+            Text(
+                usersTyping,
+                style = style,
+                fontStyle = FontStyle.Italic,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        draft != null -> {
+            Text(draft, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        }
+        else -> {
+            val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
+            val timelineElementViewModel = roomListElementViewModel.lastEventViewModel.collectAsState().value
+            val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+
+            Box(Modifier.heightIn(lineHeight, lineHeight * maxLines)) {
+                if (timelineElementViewModel != null) {
+                    timelineElementViewSelector.createPreviewInRoomList(
+                        timelineElementViewModel,
+                        sender = sender,
+                        maxLines = maxLines,
+                        style = style,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun ColumnScope.RoomNameAndLastMessage(roomListElementViewModel: RoomListElementViewModel) {
     val roomName = roomListElementViewModel.roomName.collectAsState().value
-    val lastMessage = roomListElementViewModel.lastMessage.collectAsState().value
-    val usersTyping = roomListElementViewModel.usersTyping.collectAsState().value
+    val lastMessageStyle = MaterialTheme.typography.bodyMedium
 
     RoomName(roomName)
     Tooltip({
         Box(Modifier.widthIn(0.dp, 300.dp)) {
-            Text(usersTyping ?: lastMessage ?: " ", maxLines = 5, overflow = TextOverflow.Ellipsis)
+            TypingPreviewOrLastMessage(roomListElementViewModel, 5, lastMessageStyle)
         }
     }) {
-        LastMessage(lastMessage, usersTyping)
+        TypingPreviewOrLastMessage(roomListElementViewModel, 1, lastMessageStyle)
     }
 }
