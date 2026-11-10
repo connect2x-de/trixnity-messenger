@@ -52,7 +52,6 @@ import de.connect2x.trixnity.messenger.configureTestLogging
 import de.connect2x.trixnity.messenger.continually
 import de.connect2x.trixnity.messenger.createTestDefaultTrixnityMessengerModules
 import de.connect2x.trixnity.messenger.eventually
-import de.connect2x.trixnity.messenger.firstWithClue
 import de.connect2x.trixnity.messenger.resetMocks
 import de.connect2x.trixnity.messenger.testDispatcher
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
@@ -354,9 +353,9 @@ class RoomListElementViewModelTest {
         cut2.lastMessage.launchIn(backgroundScope)
         cut2.lastMessageSender.launchIn(backgroundScope)
         eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "Hello!"
+            cut.lastMessage.value shouldBe "you: Hello!"
             cut.lastMessageSender.value shouldBe "you"
-            cut2.lastMessage.value shouldBe "What's up?"
+            cut2.lastMessage.value shouldBe "you: What's up?"
             cut2.lastMessageSender.value shouldBe "you"
         }
     }
@@ -627,7 +626,7 @@ class RoomListElementViewModelTest {
         cut.lastMessageSender.launchIn(backgroundScope)
 
         eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "Hello!"
+            cut.lastMessage.value shouldBe "User 2: Hello!"
             cut.lastMessageSender.value shouldBe "User 2"
         }
     }
@@ -644,7 +643,7 @@ class RoomListElementViewModelTest {
         cut.lastMessage.launchIn(backgroundScope)
         cut.lastMessageSender.launchIn(backgroundScope)
         eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "Hello!"
+            cut.lastMessage.value shouldBe "you: Hello!"
             cut.lastMessageSender.value shouldBe "you"
         }
     }
@@ -679,14 +678,12 @@ class RoomListElementViewModelTest {
         cut.lastMessage.launchIn(backgroundScope)
         cut.lastMessageSender.launchIn(backgroundScope)
         eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "Hello!"
+            cut.lastMessage.value shouldBe "User 2: Hello!"
             cut.lastMessageSender.value shouldBe "User 2"
         }
-        cut.lastMessage.firstWithClue("Hello!")
-        cut.lastMessageSender.firstWithClue("User 2")
         user2Flow.value = RoomUser(roomId1, user2, "User 2 new", memberEvent())
         eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "Hello!"
+            cut.lastMessage.value shouldBe "User 2 new: Hello!"
             cut.lastMessageSender.value shouldBe "User 2 new"
         }
     }

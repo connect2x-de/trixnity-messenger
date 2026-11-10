@@ -321,9 +321,10 @@ open class RoomListElementViewModelImpl(
         if (draftMessage != null) {
             flowOf(draftMessage)
         } else {
-            lastRelevantTimelineEvent.map { lastTimelineEvent ->
+            combine(lastRelevantTimelineEvent, lastMessageSender) { lastTimelineEvent, sender ->
                 if (lastTimelineEvent != null) {
-                    timelineEventTypeDescription(lastTimelineEvent)
+                    val message = timelineEventTypeDescription(lastTimelineEvent)
+                    sender?.let { "$it: $message" } ?: message
                 } else ""
             }
         }
