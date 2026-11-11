@@ -19,6 +19,8 @@ import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementViewSelector
+import de.connect2x.trixnity.messenger.i18n.I18n
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 
 @Composable
@@ -48,8 +50,6 @@ private fun TypingPreviewOrLastMessage(
     style: TextStyle,
 ) {
     val usersTyping = roomListElementViewModel.usersTyping.collectAsState().value
-    val sender = roomListElementViewModel.lastMessageSender.collectAsState().value
-    val draft = roomListElementViewModel.draftMessage.collectAsState().value
     when {
         usersTyping != null -> {
             Text(
@@ -60,21 +60,21 @@ private fun TypingPreviewOrLastMessage(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        draft != null -> {
-            Text(draft, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-        }
         else -> {
             val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
             val timelineElementHolderViewModel = roomListElementViewModel.lastEventViewModel.collectAsState().value
             val timelineElementViewModel = timelineElementHolderViewModel?.element?.collectAsState()?.value
             val sender = timelineElementHolderViewModel?.sender?.collectAsState()?.value
+            val isDraft =
+                (timelineElementHolderViewModel as? OutboxElementHolderViewModel)?.isDraft?.collectAsState()?.value
             val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+            val i18n = DI.current.get<I18n>()
 
             Box(Modifier.heightIn(lineHeight, lineHeight * maxLines)) {
                 if (timelineElementViewModel != null) {
                     timelineElementViewSelector.createPreviewInRoomList(
                         timelineElementViewModel,
-                        sender = sender?.name,
+                        sender = if (isDraft == true) i18n.roomListDraft() else sender?.name,
                         maxLines = maxLines,
                         style = style,
                     )

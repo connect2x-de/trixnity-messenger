@@ -85,6 +85,7 @@ interface OutboxElementHolderViewModel : BaseTimelineElementHolderViewModel {
 
     val canRetrySend: StateFlow<Boolean>
     val canAbortSend: StateFlow<Boolean>
+    val isDraft: StateFlow<Boolean?>
 
     fun retrySend()
 
@@ -215,6 +216,9 @@ class OutboxElementHolderViewModelImpl(
                     }
             }
             .stateIn(coroutineScope, WhileSubscribed(), null)
+
+    override val isDraft: StateFlow<Boolean?> =
+        outboxMessageFlow.filterNotNull().map { it.isDraft }.stateIn(coroutineScope, WhileSubscribed(), null)
 
     private val initials = get<Initials>()
     override val sender: StateFlow<UserInfoElement?> =
