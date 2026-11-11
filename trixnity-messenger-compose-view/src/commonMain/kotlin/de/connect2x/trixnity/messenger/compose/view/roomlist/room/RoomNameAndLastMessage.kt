@@ -65,14 +65,16 @@ private fun TypingPreviewOrLastMessage(
         }
         else -> {
             val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
-            val timelineElementViewModel = roomListElementViewModel.lastEventViewModel.collectAsState().value
+            val timelineElementHolderViewModel = roomListElementViewModel.lastEventViewModel.collectAsState().value
+            val timelineElementViewModel = timelineElementHolderViewModel?.element?.collectAsState()?.value
+            val sender = timelineElementHolderViewModel?.sender?.collectAsState()?.value
             val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
 
             Box(Modifier.heightIn(lineHeight, lineHeight * maxLines)) {
                 if (timelineElementViewModel != null) {
                     timelineElementViewSelector.createPreviewInRoomList(
                         timelineElementViewModel,
-                        sender = sender,
+                        sender = sender?.name,
                         maxLines = maxLines,
                         style = style,
                     )

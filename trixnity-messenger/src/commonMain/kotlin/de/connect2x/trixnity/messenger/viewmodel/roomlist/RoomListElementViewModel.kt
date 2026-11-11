@@ -11,6 +11,9 @@ import de.connect2x.trixnity.client.room.getState
 import de.connect2x.trixnity.client.rtc
 import de.connect2x.trixnity.client.store.RoomOutboxMessage
 import de.connect2x.trixnity.client.store.TimelineEvent
+import de.connect2x.trixnity.client.store.eventId
+import de.connect2x.trixnity.client.store.originTimestamp
+import de.connect2x.trixnity.client.store.sender
 import de.connect2x.trixnity.client.user
 import de.connect2x.trixnity.clientserverapi.client.SyncState
 import de.connect2x.trixnity.core.MSC4143
@@ -43,9 +46,9 @@ import de.connect2x.trixnity.messenger.util.getNotificationDisplayCount
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.UserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.i18n
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId.Companion.EventIdOrTransactionId
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModel
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModelFactorySelector
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.toUserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.util.Initials
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomInviter
@@ -53,6 +56,8 @@ import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomPresence
 import de.connect2x.trixnity.messenger.viewmodel.util.UserBlocking
 import de.connect2x.trixnity.messenger.viewmodel.util.avatarSize
+import de.connect2x.trixnity.messenger.viewmodel.util.formatDate
+import de.connect2x.trixnity.messenger.viewmodel.util.formatTime
 import de.connect2x.trixnity.messenger.viewmodel.util.formatTimestamp
 import de.connect2x.trixnity.messenger.viewmodel.util.hasConnection
 import de.connect2x.trixnity.messenger.viewmodel.util.previewImageByteArray
@@ -69,6 +74,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flattenConcat
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
@@ -77,6 +83,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.core.component.get
 import org.koin.core.component.inject
 
@@ -111,7 +118,7 @@ interface RoomListElementViewModel {
         "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
     )
     val lastMessage: StateFlow<String?>
-    val lastEventViewModel: StateFlow<TimelineElementViewModel<*>?>
+    val lastEventViewModel: StateFlow<BaseTimelineElementHolderViewModel?>
     val lastMessageSender: StateFlow<String?>
     val draftMessage: StateFlow<String?>
     val usersTyping: StateFlow<String?>
@@ -158,7 +165,7 @@ open class RoomListElementViewModelImpl(
     private val userBlocking = get<UserBlocking>()
     private val leaveRoom = get<LeaveRoom>()
 
-    private val timelineElementViewModelFactorySelector = get<TimelineElementViewModelFactorySelector>()
+    private val timelineElementViewModelFactorySelector = get<TimelineElementHolderViewModelFactory>()
 
     private val roomFlow =
         matrixClient.room.getById(roomId).filterNotNull().shareIn(coroutineScope, WhileSubscribed(), 1)
@@ -285,7 +292,7 @@ open class RoomListElementViewModelImpl(
 
     private val lastRelevantTimelineEvent =
         roomFlow
-            .flatMapLatest { room ->
+            .map { room ->
                 val lastRelevantEventId = room.lastRelevantEventId
                 if (lastRelevantEventId != null)
                     matrixClient.room.getTimelineEvent(roomId = roomId, eventId = lastRelevantEventId)
@@ -295,7 +302,7 @@ open class RoomListElementViewModelImpl(
             .shareIn(coroutineScope, WhileSubscribed(), 1)
 
     override val lastMessageSender =
-        combine(lastRelevantTimelineEvent, draftMessage) { lastTimelineEvent, draft ->
+        combine(lastRelevantTimelineEvent.flattenConcat(), draftMessage) { lastTimelineEvent, draft ->
                 if (draft != null || lastTimelineEvent == null) {
                     flowOf(null)
                 } else {
@@ -321,7 +328,7 @@ open class RoomListElementViewModelImpl(
         if (draftMessage != null) {
             flowOf(draftMessage)
         } else {
-            combine(lastRelevantTimelineEvent, lastMessageSender) { lastTimelineEvent, sender ->
+            combine(lastRelevantTimelineEvent.flattenConcat(), lastMessageSender) { lastTimelineEvent, sender ->
                 if (lastTimelineEvent != null) {
                     val message = timelineEventTypeDescription(lastTimelineEvent)
                     sender?.let { "$it: $message" } ?: message
@@ -348,22 +355,41 @@ open class RoomListElementViewModelImpl(
 
     override val lastEventViewModel =
         lastRelevantTimelineEvent
-            .map {
+            .map { lastRelevantEvent ->
                 currentTimelineElementViewModelLifecycle.value?.destroy()
-                it?.let {
+                val lastRelevantEventFiltered = lastRelevantEvent.filterNotNull()
+                val originalEvent = lastRelevantEventFiltered.firstOrNull()
+                originalEvent?.let {
                     val lifecycle = LifecycleRegistry()
                     lifecycle.start()
                     val context =
                         viewModelContext.childContextWithOwnLifecycle("roomListElement-${it.event.id}", lifecycle)
+                    val formattedDate =
+                        formatDate(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
+                    val formattedTime =
+                        formatTime(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
+
                     currentTimelineElementViewModelLifecycle.value = lifecycle
                     timelineElementViewModelFactorySelector.create(
                         context,
-                        it.event.content,
-                        it.content,
+                        it.event.unsigned?.transactionId ?: it.eventId.full,
+                        lastRelevantEventFiltered,
                         roomId,
-                        EventIdOrTransactionId(it.event.id),
-                        { _, _ -> },
+                        it.eventId,
+                        originalEvent.sender,
+                        formattedDate,
+                        formattedTime,
+                        flowOf(false),
+                        flowOf(false),
+                        flowOf(false),
                         false,
+                        { flowOf() },
+                        { _, _ -> },
+                        { _, _ -> },
+                        { _, _ -> },
+                        { _, _ -> },
+                        {},
+                        { _, _ -> },
                     )
                 }
             }
@@ -687,7 +713,7 @@ class PreviewRoomListElementViewModel1 : RoomListElementViewModel {
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
     override val lastMessageSender: StateFlow<String?> = MutableStateFlow(null)
-    override val lastEventViewModel: StateFlow<TimelineElementViewModel<*>?> = MutableStateFlow(null)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
     override val draftMessage: StateFlow<String?> = MutableStateFlow(null)
 
     override fun unknock() {}
@@ -742,7 +768,7 @@ class PreviewRoomListElementViewModel2 : RoomListElementViewModel {
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
     override val lastMessageSender: StateFlow<String?> = MutableStateFlow(null)
-    override val lastEventViewModel: StateFlow<TimelineElementViewModel<*>?> = MutableStateFlow(null)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
     override val draftMessage: StateFlow<String?> = MutableStateFlow(null)
 
     override fun unknock() {}
@@ -797,7 +823,7 @@ class PreviewRoomListElementViewModel3 : RoomListElementViewModel {
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
     override val lastMessageSender: StateFlow<String?> = MutableStateFlow(null)
-    override val lastEventViewModel: StateFlow<TimelineElementViewModel<*>?> = MutableStateFlow(null)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
     override val draftMessage: StateFlow<String?> = MutableStateFlow(null)
 
     override fun unknock() {}
@@ -852,7 +878,7 @@ class PreviewRoomListElementViewModel4 : RoomListElementViewModel {
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
     override val lastMessageSender: StateFlow<String?> = MutableStateFlow(null)
-    override val lastEventViewModel: StateFlow<TimelineElementViewModel<*>?> = MutableStateFlow(null)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
     override val draftMessage: StateFlow<String?> = MutableStateFlow(null)
 
     override fun unknock() {}
