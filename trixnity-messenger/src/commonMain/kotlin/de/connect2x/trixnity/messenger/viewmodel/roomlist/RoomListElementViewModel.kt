@@ -50,6 +50,7 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTime
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.isReplacementFor
 import de.connect2x.trixnity.messenger.viewmodel.toUserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.util.Initials
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomInviter
@@ -301,11 +302,22 @@ open class RoomListElementViewModelImpl(
             .distinctUntilChanged()
             .shareIn(coroutineScope, WhileSubscribed(), 1)
 
-    private val lastRelevantOutboxEvent = draftFlow.flatMapLatest {
-        if (it != null) {
-            flowOf(flowOf(it))
+    private val lastRelevantOutboxEvent = draftFlow.flatMapLatest { draft ->
+        if (draft != null) {
+            flowOf(flowOf(draft))
         } else {
-            matrixClient.room.getOutbox(roomId).map { outbox -> outbox.lastOrNull() }
+            combine(matrixClient.room.getOutbox(roomId), lastRelevantTimelineEvent.flattenConcat()) {
+                outbox,
+                lastRelevantEvent ->
+                outbox.lastOrNull {
+                    it.map { outboxMessage ->
+                            val replacesLastEvent =
+                                lastRelevantEvent?.eventId?.let { outboxMessage?.isReplacementFor(roomId, it) } ?: false
+                            outboxMessage?.content?.relatesTo !is RelatesTo.Replace || replacesLastEvent
+                        }
+                        .firstOrNull() == true
+                }
+            }
         }
     }
     private val lastMessageSender =
