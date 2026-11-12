@@ -375,7 +375,6 @@ open class RoomListElementViewModelImpl(
     override val lastEventViewModel =
         lastRelevantOutboxEvent
             .flatMapLatest { lastOutboxEvent ->
-                // TODO When destroy?
                 if (lastOutboxEvent != null) {
                     val originalOutboxEvent = lastOutboxEvent.filterNotNull().first()
                     currentTimelineElementViewModelLifecycle.value?.destroy()
@@ -394,6 +393,7 @@ open class RoomListElementViewModelImpl(
                             formattedTime,
                             { _, _ -> },
                             { _, _ -> },
+                            ignoreReplacedEvents = false,
                         )
                     flowOf(viewModel)
                 } else {

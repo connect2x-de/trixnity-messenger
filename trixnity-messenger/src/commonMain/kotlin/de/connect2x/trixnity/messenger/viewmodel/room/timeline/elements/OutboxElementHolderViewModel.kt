@@ -12,6 +12,7 @@ import de.connect2x.trixnity.client.user
 import de.connect2x.trixnity.core.model.EventId
 import de.connect2x.trixnity.core.model.RoomId
 import de.connect2x.trixnity.core.model.UserId
+import de.connect2x.trixnity.core.model.events.m.RelatesTo
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.i18n.getErrorMessage
@@ -62,6 +63,7 @@ interface OutboxElementHolderViewModelFactory {
         formattedTime: String,
         onOpenMention: OpenMentionCallback,
         jumpTo: (roomId: RoomId, eventId: EventId) -> Unit,
+        ignoreReplacedEvents: Boolean = true,
     ): OutboxElementHolderViewModel =
         OutboxElementHolderViewModelImpl(
             viewModelContext = viewModelContext,
@@ -73,6 +75,7 @@ interface OutboxElementHolderViewModelFactory {
             formattedTime = formattedTime,
             onOpenMention = onOpenMention,
             jumpTo = jumpTo,
+            ignoreReplacedEvents = ignoreReplacedEvents,
         )
 
     companion object : OutboxElementHolderViewModelFactory
@@ -102,6 +105,7 @@ class OutboxElementHolderViewModelImpl(
     override val formattedTime: String,
     private val onOpenMention: OpenMentionCallback,
     private val jumpTo: (roomId: RoomId, eventId: EventId) -> Unit,
+    private val ignoreReplacedEvents: Boolean,
 ) : MatrixClientViewModelContext by viewModelContext, OutboxElementHolderViewModel {
     private val timeZone = get<TimeZone>()
     private val i18n = get<I18n>()
@@ -121,17 +125,22 @@ class OutboxElementHolderViewModelImpl(
 
                 log.trace { "compute element (outboxMessage=$outboxMessage)" }
                 if (outboxMessage == null) return@map TimelineElementViewModel.Empty
+                val content =
+                    if (!ignoreReplacedEvents && outboxMessage.content.relatesTo is RelatesTo.Replace)
+                        (outboxMessage.content.relatesTo as? RelatesTo.Replace)?.newContent ?: outboxMessage.content
+                    else outboxMessage.content
+
                 val lifecycle = LifecycleRegistry()
                 lifecycle.start()
                 timelineElementViewModelFactorySelector
                     .create(
                         childContextWithOwnLifecycle(key, lifecycle),
-                        outboxMessage.content,
-                        Result.success(outboxMessage.content),
+                        content,
+                        Result.success(content),
                         roomId,
                         EventIdOrTransactionId(transactionId),
                         onOpenMention,
-                        ignoreReplacedEvents = true,
+                        ignoreReplacedEvents = ignoreReplacedEvents,
                     )
                     .also { elementCache.value = TimelineElementViewModelWrapper(it, lifecycle) }
             }
