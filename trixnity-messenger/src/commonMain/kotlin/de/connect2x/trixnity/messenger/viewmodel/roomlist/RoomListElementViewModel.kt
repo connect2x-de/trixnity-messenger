@@ -398,6 +398,7 @@ open class RoomListElementViewModelImpl(
                     flowOf(viewModel)
                 } else {
                     lastRelevantTimelineEvent.map { lastRelevantEvent ->
+                        currentTimelineElementViewModelLifecycle.value?.destroy()
                         val lastRelevantEventFiltered = lastRelevantEvent.filterNotNull()
                         val originalEvent = lastRelevantEventFiltered.firstOrNull()
                         originalEvent?.let {
@@ -410,27 +411,29 @@ open class RoomListElementViewModelImpl(
                                 formatTime(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
 
                             currentTimelineElementViewModelLifecycle.value = lifecycle
-                            timelineElementViewModelFactorySelector.create(
-                                context,
-                                it.eventId.full,
-                                lastRelevantEventFiltered,
-                                roomId,
-                                it.eventId,
-                                originalEvent.sender,
-                                formattedDate,
-                                formattedTime,
-                                flowOf(false),
-                                flowOf(false),
-                                flowOf(false),
-                                false,
-                                { flowOf() },
-                                { _, _ -> },
-                                { _, _ -> },
-                                { _, _ -> },
-                                { _, _ -> },
-                                {},
-                                { _, _ -> },
-                            )
+                            timelineElementViewModelFactorySelector
+                                .create(
+                                    context,
+                                    it.eventId.full,
+                                    lastRelevantEventFiltered,
+                                    roomId,
+                                    it.eventId,
+                                    originalEvent.sender,
+                                    formattedDate,
+                                    formattedTime,
+                                    flowOf(false),
+                                    flowOf(false),
+                                    flowOf(false),
+                                    false,
+                                    { flowOf() },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    {},
+                                    { _, _ -> },
+                                )
+                                .also { println("Setting to $it") }
                         }
                     }
                 }

@@ -33,6 +33,7 @@ import de.connect2x.trixnity.core.model.events.m.IgnoredUserListEventContent
 import de.connect2x.trixnity.core.model.events.m.MarkedUnreadEventContent
 import de.connect2x.trixnity.core.model.events.m.ReceiptEventContent
 import de.connect2x.trixnity.core.model.events.m.ReceiptType
+import de.connect2x.trixnity.core.model.events.m.RelatesTo
 import de.connect2x.trixnity.core.model.events.m.room.AvatarEventContent
 import de.connect2x.trixnity.core.model.events.m.room.CreateEventContent
 import de.connect2x.trixnity.core.model.events.m.room.EncryptedMessageEventContent.MegolmEncryptedMessageEventContent
@@ -55,7 +56,6 @@ import de.connect2x.trixnity.messenger.eventually
 import de.connect2x.trixnity.messenger.resetMocks
 import de.connect2x.trixnity.messenger.testDispatcher
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomInviter
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomPresence
@@ -72,7 +72,6 @@ import dev.mokkery.verifySuspend
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.http.*
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -245,6 +244,7 @@ class RoomListElementViewModelTest {
         every { clock.now() } returns Instant.parse("2021-11-03T15:00:00Z")
         every { notificationService.getCount(any()) } returns flowOf(0)
         every { notificationService.isUnread(any()) } returns isUnreadFlow
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(emptyList())
     }
 
     @BeforeTest
@@ -326,10 +326,10 @@ class RoomListElementViewModelTest {
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
+        cut.lastEventViewModel.launchIn(backgroundScope)
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe ""
-            cut.lastMessageSender.value.shouldBeNull()
+            cut.lastEventViewModel.value.shouldBeNull()
         }
     }
 
@@ -349,14 +349,11 @@ class RoomListElementViewModelTest {
         val cut2 = roomListElementViewModel(roomId2)
 
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
         cut2.lastMessage.launchIn(backgroundScope)
-        cut2.lastMessageSender.launchIn(backgroundScope)
+
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe "you: Hello!"
-            cut.lastMessageSender.value shouldBe "you"
             cut2.lastMessage.value shouldBe "you: What's up?"
-            cut2.lastMessageSender.value shouldBe "you"
         }
     }
 
@@ -369,6 +366,10 @@ class RoomListElementViewModelTest {
         every { roomServiceMock.getById(roomId2) } returns MutableStateFlow(room2)
         every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns
             flowOf(timelineEvent(eventId1, Clock.System.now(), "Hello!"))
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf()
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
 
         val builder: (suspend MessageBuilder.() -> Unit) = { text("hi") }
         val content = MessageBuilder(roomId, roomServiceMock, mediaServiceMock, me).build(builder)
@@ -391,11 +392,11 @@ class RoomListElementViewModelTest {
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.draftMessage.launchIn(backgroundScope)
+        cut.lastEventViewModel.launchIn(backgroundScope)
 
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe "draft: hi"
-            cut.draftMessage.value shouldBe "draft: hi"
+            cut.lastEventViewModel.value?.key shouldBe "0"
         }
     }
 
@@ -428,14 +429,8 @@ class RoomListElementViewModelTest {
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
-        cut.draftMessage.launchIn(backgroundScope)
 
-        eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "draft: hi"
-            cut.draftMessage.value shouldBe "draft: hi"
-            cut.lastMessageSender.value.shouldBeNull()
-        }
+        eventually(500.milliseconds) { cut.lastMessage.value shouldBe "draft: hi" }
     }
 
     @Test
@@ -445,6 +440,10 @@ class RoomListElementViewModelTest {
         every { roomServiceMock.getById(roomId1) } returns MutableStateFlow(room1)
         every { roomServiceMock.getById(roomId2) } returns MutableStateFlow(room2)
         every { roomServiceMock.getTimelineEvent(roomId1, any()) } returns flowOf(null)
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf()
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
 
         val builder: (suspend MessageBuilder.() -> Unit) = { text("should I send this?") }
         val content = MessageBuilder(roomId, roomServiceMock, mediaServiceMock, me).build(builder)
@@ -467,11 +466,11 @@ class RoomListElementViewModelTest {
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.draftMessage.launchIn(backgroundScope)
+        cut.lastEventViewModel.launchIn(backgroundScope)
 
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe "draft: should I send this?"
-            cut.draftMessage.value shouldBe "draft: should I send this?"
+            cut.lastEventViewModel.value?.key shouldBe "0"
         }
     }
 
@@ -588,29 +587,143 @@ class RoomListElementViewModelTest {
         val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
         val roomFlow = MutableStateFlow(room1)
 
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val timelineEvent2 = timelineEvent(eventId2, Clock.System.now(), "A new message.")
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf(flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
         every { roomServiceMock.getById(roomId1) } returns roomFlow
-        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns
-            flowOf(timelineEvent(eventId1, Clock.System.now(), "Hello!"))
-        every { roomServiceMock.getTimelineEvent(roomId1, eventId2) } returns
-            flowOf(timelineEvent(eventId2, Clock.System.now(), "A new message."))
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId2) } returns flowOf(timelineEvent2)
 
         val cut = roomListElementViewModel(roomId1)
 
         cut.lastEventViewModel.launchIn(backgroundScope)
 
-        eventually(500.milliseconds) {
-            val viewModel =
-                cut.lastEventViewModel.value.shouldBeInstanceOf<RoomMessageTimelineElementViewModel.TextBased.Text>()
-            viewModel.body shouldBe "Hello!"
-        }
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
 
         roomFlow.update { it.copy(lastRelevantEventId = eventId2) }
 
-        eventually(500.milliseconds) {
-            val viewModel =
-                cut.lastEventViewModel.value.shouldBeInstanceOf<RoomMessageTimelineElementViewModel.TextBased.Text>()
-            viewModel.body shouldBe "A new message."
-        }
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId2.full }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel take the last outbox event when there are multiple`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
+        val eventId1 = EventId("\$event1")
+        val eventId2 = EventId("\$event2")
+        val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+        val roomFlow = MutableStateFlow(room1)
+
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val outboxMessage =
+            RoomOutboxMessage(
+                roomId1,
+                "0",
+                RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
+                Clock.System.now(),
+            )
+        val outboxMessage2 =
+            RoomOutboxMessage(
+                roomId1,
+                "1",
+                RoomMessageEventContent.TextBased.Text("I'm also in the outbox"),
+                Clock.System.now(),
+            )
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf(flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getById(roomId1) } returns roomFlow
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxMessage), flowOf(outboxMessage2)))
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+
+        val cut = roomListElementViewModel(roomId1)
+
+        cut.lastEventViewModel.launchIn(backgroundScope)
+
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe "1" }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should ignore replace events for older events in the outbox`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
+        val eventId1 = EventId("\$event1")
+        val eventId2 = EventId("\$event2")
+        val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+        val roomFlow = MutableStateFlow(room1)
+
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val timelineEvent2 = timelineEvent(eventId2, Clock.System.now(), "A new message.")
+        val outboxReplacement =
+            RoomOutboxMessage(
+                roomId1,
+                "0",
+                RoomMessageEventContent.TextBased.Text(
+                    "* I'm in the outbox",
+                    relatesTo =
+                        RelatesTo.Replace(eventId2, RoomMessageEventContent.TextBased.Text("* I'm in the outbox")),
+                ),
+                Clock.System.now(),
+            )
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+            flowOf(flowOf(timelineEvent2), flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getById(roomId1) } returns roomFlow
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId2) } returns flowOf(timelineEvent2)
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxReplacement)))
+
+        val cut = roomListElementViewModel(roomId1)
+
+        cut.lastEventViewModel.launchIn(backgroundScope)
+
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should keep replace events for the current relevant event in the outbox`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
+        val eventId1 = EventId("\$event1")
+        val eventId2 = EventId("\$event2")
+        val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+        val roomFlow = MutableStateFlow(room1)
+
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val timelineEvent2 = timelineEvent(eventId2, Clock.System.now(), "A new message.")
+        val outboxReplacement =
+            RoomOutboxMessage(
+                roomId1,
+                "0",
+                RoomMessageEventContent.TextBased.Text(
+                    "* I'm in the outbox",
+                    relatesTo =
+                        RelatesTo.Replace(eventId1, RoomMessageEventContent.TextBased.Text("* I'm in the outbox")),
+                ),
+                Clock.System.now(),
+            )
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+            flowOf(flowOf(timelineEvent2), flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getById(roomId1) } returns roomFlow
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId2) } returns flowOf(timelineEvent2)
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxReplacement)))
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+
+        val cut = roomListElementViewModel(roomId1)
+
+        cut.lastEventViewModel.launchIn(backgroundScope)
+
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe "0" }
     }
 
     @Test
@@ -623,12 +736,8 @@ class RoomListElementViewModelTest {
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
 
-        eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "User 2: Hello!"
-            cut.lastMessageSender.value shouldBe "User 2"
-        }
+        eventually(500.milliseconds) { cut.lastMessage.value shouldBe "User 2: Hello!" }
     }
 
     @Test
@@ -641,11 +750,7 @@ class RoomListElementViewModelTest {
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
-        eventually(500.milliseconds) {
-            cut.lastMessage.value shouldBe "you: Hello!"
-            cut.lastMessageSender.value shouldBe "you"
-        }
+        eventually(500.milliseconds) { cut.lastMessage.value shouldBe "you: Hello!" }
     }
 
     @Test
@@ -653,38 +758,48 @@ class RoomListElementViewModelTest {
         val eventId1 = EventId("\$event1")
         val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
         every { roomServiceMock.getById(roomId1) } returns MutableStateFlow(room1)
-        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns
-            flowOf(timelineEvent(eventId1, Clock.System.now(), "Hello!"))
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf(flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
 
         val cut = roomListElementViewModel(roomId1)
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
+        cut.lastEventViewModel.launchIn(backgroundScope)
+
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe "Hello!"
-            cut.lastMessageSender.value.shouldBeNull()
+            cut.lastEventViewModel.value?.key shouldBe eventId1.full
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `change the username in the last message in case the username changes`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
         val eventId1 = EventId("\$event1")
         val room1 = Room(roomId1, lastEventId = eventId1, isDirect = false, lastRelevantEventId = eventId1)
         every { roomServiceMock.getById(roomId1) } returns MutableStateFlow(room1)
-        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns
-            flowOf(timelineEvent(eventId1, Clock.System.now(), "Hello!"))
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf(flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
 
         val cut = roomListElementViewModel(roomId1)
 
         cut.lastMessage.launchIn(backgroundScope)
-        cut.lastMessageSender.launchIn(backgroundScope)
+        cut.lastEventViewModel.launchIn(backgroundScope)
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe "User 2: Hello!"
-            cut.lastMessageSender.value shouldBe "User 2"
+            cut.lastEventViewModel.value?.key shouldBe eventId1.full
         }
         user2Flow.value = RoomUser(roomId1, user2, "User 2 new", memberEvent())
         eventually(500.milliseconds) {
             cut.lastMessage.value shouldBe "User 2 new: Hello!"
-            cut.lastMessageSender.value shouldBe "User 2 new"
+            cut.lastEventViewModel.value?.key shouldBe eventId1.full
         }
     }
 

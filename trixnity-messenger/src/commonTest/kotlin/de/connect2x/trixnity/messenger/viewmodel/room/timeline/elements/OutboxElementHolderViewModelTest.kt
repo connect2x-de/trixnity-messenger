@@ -289,7 +289,10 @@ class OutboxElementHolderViewModelTest {
         cut.showBigGapBefore.value shouldBe false
     }
 
-    private fun TestScope.cut(evId: EventId = eventId): OutboxElementHolderViewModel {
+    private fun TestScope.cut(
+        evId: EventId = eventId,
+        ignoreReplaceEvents: Boolean = true,
+    ): OutboxElementHolderViewModel {
         return OutboxElementHolderViewModelImpl(
             viewModelContext = testMatrixClientViewModelContext(di = di, userId = us),
             key = "$roomId-$evId",
@@ -300,6 +303,7 @@ class OutboxElementHolderViewModelTest {
             formattedTime = "07:24",
             onOpenMention = mock(),
             jumpTo = { _, _ -> },
+            ignoreReplacedEvents = ignoreReplaceEvents,
         )
     }
 }
