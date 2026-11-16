@@ -91,14 +91,14 @@ class EncryptedErrorTimelineElementViewImpl : EncryptedErrorTimelineElementView 
     @Composable
     override fun createPreviewInRoomList(
         element: EncryptedErrorTimelineElementViewModel,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.get<I18nView>()
 
-        TextLastMessagePreview(i18n.messageContentNoDecryption(), sender, modifier, maxLines, style, true)
+        TextLastMessagePreview(i18n.messageContentNoDecryption(), prefix, modifier, maxLines, style, true)
     }
 
     @Composable

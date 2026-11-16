@@ -70,14 +70,14 @@ class LocationRoomMessageTimelineElementViewImpl : LocationRoomMessageTimelineEl
     @Composable
     override fun createPreviewInRoomList(
         element: Location,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18nView>()
 
-        TextLastMessagePreview(i18n.commonLocation(), sender, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.commonLocation(), prefix, modifier, maxLines, style, false)
     }
 
     @Composable

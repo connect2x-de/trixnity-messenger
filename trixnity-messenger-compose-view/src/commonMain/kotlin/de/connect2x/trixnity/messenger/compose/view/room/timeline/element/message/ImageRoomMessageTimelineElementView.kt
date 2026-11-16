@@ -31,7 +31,6 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.t
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.shortenFileName
-import de.connect2x.trixnity.messenger.compose.view.theme.dp
 import de.connect2x.trixnity.messenger.compose.view.theme.messengerColors
 import de.connect2x.trixnity.messenger.compose.view.util.ifNotNull
 import de.connect2x.trixnity.messenger.compose.view.util.toClipEntry
@@ -109,14 +108,14 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
     @Composable
     override fun createPreviewInRoomList(
         element: Image,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentImage(), sender, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.roomListContentImage(), prefix, modifier, maxLines, style, false)
     }
 
     @Composable

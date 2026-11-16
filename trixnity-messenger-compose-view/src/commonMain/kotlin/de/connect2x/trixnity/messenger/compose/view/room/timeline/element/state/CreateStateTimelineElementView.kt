@@ -83,14 +83,14 @@ class CreateStateTimelineElementViewImpl : CreateStateTimelineElementView {
     @Composable
     override fun createPreviewInRoomList(
         element: CreateStateTimelineElementViewModel,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val message = element.message.collectAsState().value
 
-        message?.let { TextLastMessagePreview(message, sender, modifier, maxLines, style, true) }
+        message?.let { TextLastMessagePreview(message, prefix, modifier, maxLines, style, true) }
     }
 
     @Composable

@@ -108,14 +108,14 @@ class RedactedMessageTimelineElementViewImpl : RedactedMessageTimelineElementVie
     @Composable
     override fun createPreviewInRoomList(
         element: RedactedMessageTimelineElementViewModel,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val message = element.message.collectAsState().value
 
-        message?.let { TextLastMessagePreview(it, sender, modifier, maxLines, style, true) }
+        message?.let { TextLastMessagePreview(it, prefix, modifier, maxLines, style, true) }
     }
 
     @Composable
@@ -187,14 +187,14 @@ class RedactedStateTimelineElementViewImpl : RedactedStateTimelineElementView {
     @Composable
     override fun createPreviewInRoomList(
         element: RedactedStateTimelineElementViewModel,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val message = element.message.collectAsState().value
 
-        message?.let { TextLastMessagePreview(it, sender, modifier, maxLines, style, true) }
+        message?.let { TextLastMessagePreview(it, prefix, modifier, maxLines, style, true) }
     }
 
     @Composable

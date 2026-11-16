@@ -44,7 +44,7 @@ interface TimelineElementView<V : TimelineElementViewModel<*>> {
     @Composable
     fun createPreviewInRoomList(
         element: V,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int = 1,
         style: TextStyle = LocalTextStyle.current,
@@ -108,13 +108,13 @@ object EmptyTimelineElementView : TimelineElementView<TimelineElementViewModel<*
     @Composable
     override fun createPreviewInRoomList(
         element: TimelineElementViewModel<*>,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18nView>()
 
-        TextLastMessagePreview(i18n.commonUnknown(), sender, modifier, maxLines, style, true)
+        TextLastMessagePreview(i18n.commonUnknown(), prefix, modifier, maxLines, style, true)
     }
 }

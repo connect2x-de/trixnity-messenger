@@ -13,14 +13,14 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.
 @Composable
 fun TextBasedTimelineElementLastMessagePreview(
     element: RoomMessageTimelineElementViewModel.TextBased<*>,
-    sender: String?,
+    prefix: String?,
     modifier: Modifier,
     maxLines: Int,
     style: TextStyle,
 ) {
     val formattedContent = element.formattedBodyContent
 
-    LastMessage(sender, modifier, maxLines, style) {
+    LastMessage(prefix, modifier, maxLines, style) {
         if (formattedContent != null) {
             SimplifiedRichTextDisplay(formattedContent)
         } else {
@@ -32,13 +32,13 @@ fun TextBasedTimelineElementLastMessagePreview(
 @Composable
 fun TextLastMessagePreview(
     lastMessage: String,
-    sender: String?,
+    prefix: String?,
     modifier: Modifier,
     maxLines: Int,
     style: TextStyle,
     isStateChange: Boolean,
 ) {
-    LastMessage(sender, modifier, maxLines, style) {
+    LastMessage(prefix, modifier, maxLines, style) {
         Text(
             lastMessage,
             maxLines = maxLines,

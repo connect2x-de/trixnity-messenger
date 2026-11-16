@@ -67,6 +67,7 @@ private fun TypingPreviewOrLastMessage(
             val sender = timelineElementHolderViewModel?.sender?.collectAsState()?.value
             val isDraft =
                 (timelineElementHolderViewModel as? OutboxElementHolderViewModel)?.isDraft?.collectAsState()?.value
+            val isDirect = roomListElementViewModel.isDirect.collectAsState().value
             val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
             val i18n = DI.current.get<I18n>()
 
@@ -74,7 +75,13 @@ private fun TypingPreviewOrLastMessage(
                 if (timelineElementViewModel != null) {
                     timelineElementViewSelector.createPreviewInRoomList(
                         timelineElementViewModel,
-                        sender = if (isDraft == true) i18n.roomListDraft() else sender?.name,
+                        prefix =
+                            when {
+                                isDraft == true -> i18n.roomListDraft()
+                                (isDirect == true) && !timelineElementHolderViewModel.isByMe -> null
+                                timelineElementHolderViewModel.isByMe -> i18n.roomListYou()
+                                else -> sender?.name
+                            },
                         maxLines = maxLines,
                         style = style,
                     )

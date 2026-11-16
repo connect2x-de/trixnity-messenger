@@ -102,7 +102,7 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
     @Composable
     override fun createPreviewInRoomList(
         element: VerificationRequest,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
@@ -111,7 +111,7 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
 
         TextLastMessagePreview(
             i18n.roomListContentVerificationRequest(element.to.full),
-            sender,
+            prefix,
             modifier,
             maxLines,
             style,

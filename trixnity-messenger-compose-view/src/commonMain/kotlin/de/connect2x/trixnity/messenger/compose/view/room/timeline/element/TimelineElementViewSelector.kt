@@ -54,11 +54,11 @@ interface TimelineElementViewSelector :
     @Composable
     fun createPreviewInRoomList(
         element: TimelineElementViewModel<*>,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier = Modifier,
         maxLines: Int = 1,
         style: TextStyle = LocalTextStyle.current,
-    ) = rememberFactory(element).createPreviewInRoomList(element, sender, modifier, maxLines, style)
+    ) = rememberFactory(element).createPreviewInRoomList(element, prefix, modifier, maxLines, style)
 
     @Composable
     fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: TimelineElementViewModel<*>): ClipEntry? =

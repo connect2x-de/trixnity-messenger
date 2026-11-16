@@ -57,10 +57,11 @@ fun RoomTimeAndUnreadMessagesCounter(roomListElementViewModel: RoomListElementVi
  * Displays the sender and a given preview of the last message
  *
  * @param lastMessageStyle the textStyle of the sender and preview. Is also provided to the preview via [LocalTextStyle]
+ * @param prefix a prefix that is displayed in front of the message, separated by a colon
  */
 @Composable
 fun LastMessage(
-    sender: String?,
+    prefix: String?,
     modifier: Modifier,
     maxLines: Int,
     lastMessageStyle: TextStyle,
@@ -82,15 +83,15 @@ fun LastMessage(
         modifier = modifier.heightIn(lineHeight, maxLineHeight),
         content = {
             CompositionLocalProvider(LocalTextStyle provides lastMessageStyle) {
-                sender?.let {
-                    Text(sender, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                prefix?.let {
+                    Text(prefix, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(": ")
                 }
                 Box { lastMessagePreview() }
             }
         },
     ) { measurables, constraints ->
-        if (sender == null) {
+        if (prefix == null) {
             val previewPlaceable = measurables.first().measure(constraints)
             layout(previewPlaceable.width, previewPlaceable.height) { previewPlaceable.place(0, 0) }
         } else {

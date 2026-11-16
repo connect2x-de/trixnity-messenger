@@ -94,12 +94,12 @@ class UnknownRoomMessageTimelineElementViewImpl : UnknownRoomMessageTimelineElem
     @Composable
     override fun createPreviewInRoomList(
         element: Unknown,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
-        TextLastMessagePreview(element.fallbackBody, sender, modifier, maxLines, style, true)
+        TextLastMessagePreview(element.fallbackBody, prefix, modifier, maxLines, style, true)
     }
 
     @Composable

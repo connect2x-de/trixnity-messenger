@@ -89,13 +89,13 @@ class AudioRoomMessageTimelineElementViewImpl : AudioRoomMessageTimelineElementV
     @Composable
     override fun createPreviewInRoomList(
         element: Audio,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18n>()
-        TextLastMessagePreview(i18n.roomListContentAudio(), sender, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.roomListContentAudio(), prefix, modifier, maxLines, style, false)
     }
 
     @Composable

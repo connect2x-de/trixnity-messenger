@@ -58,12 +58,12 @@ class EmoteRoomMessageTimelineElementViewImpl : EmoteRoomMessageTimelineElementV
     @Composable
     override fun createPreviewInRoomList(
         element: Emote,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
-        TextBasedTimelineElementLastMessagePreview(element, sender, modifier, maxLines, style)
+        TextBasedTimelineElementLastMessagePreview(element, prefix, modifier, maxLines, style)
     }
 
     @Composable

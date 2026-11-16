@@ -85,14 +85,14 @@ class HistoryVisibilityStateTimelineElementViewImpl : HistoryVisibilityStateTime
     @Composable
     override fun createPreviewInRoomList(
         element: HistoryVisibilityStateTimelineElementViewModel,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val changeMessage = element.changeMessage.collectAsState().value
 
-        changeMessage?.let { TextLastMessagePreview(changeMessage, sender, modifier, maxLines, style, true) }
+        changeMessage?.let { TextLastMessagePreview(changeMessage, prefix, modifier, maxLines, style, true) }
     }
 
     @Composable

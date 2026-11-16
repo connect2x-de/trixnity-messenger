@@ -112,14 +112,14 @@ class VideoRoomMessageTimelineElementViewImpl : VideoRoomMessageTimelineElementV
     @Composable
     override fun createPreviewInRoomList(
         element: Video,
-        sender: String?,
+        prefix: String?,
         modifier: Modifier,
         maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentVideo(), sender, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.roomListContentVideo(), prefix, modifier, maxLines, style, false)
     }
 
     @Composable
