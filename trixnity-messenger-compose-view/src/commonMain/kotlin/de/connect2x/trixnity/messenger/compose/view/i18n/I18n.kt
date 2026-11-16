@@ -4362,6 +4362,11 @@ open class I18nView(
         DE - "Details"
     }
 
+    open fun simplifiedRichTextQuote() = translate {
+        EN - "Quote"
+        DE - "Zitat"
+    }
+
     fun actionCancel() = commonCancel().capitalize(Locale.current)
 
     fun actionMore() = commonMore().capitalize(Locale.current)

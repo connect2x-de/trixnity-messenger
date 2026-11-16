@@ -123,7 +123,16 @@ internal fun ColumnScope.BlockContent(node: RichText.Block, context: RichTextCon
 
         "blockquote" -> {
             if (context.styleConfig.renderSimplified) {
-                Children(node, context)
+                val withPrefix =
+                    addToFirstInline(
+                        node,
+                        RichText.Inline.Block(
+                            tag = "i",
+                            attributes = emptyMap(),
+                            children = listOf(RichText.Inline.Text("${i18n.simplifiedRichTextQuote()}: ")),
+                        ),
+                    )
+                Children(node.copy(children = withPrefix), context)
             } else {
                 val borderColor = MaterialTheme.colorScheme.outlineVariant
                 Surface(
@@ -362,5 +371,29 @@ internal fun ColumnScope.BlockContent(node: RichText.Block, context: RichTextCon
         }
 
         else -> Unit
+    }
+}
+
+/** Add an element to the first beginning of the children of the first inline span of the first block */
+private fun addToFirstInline(node: RichText.Block, elementToAdd: RichText.Inline.Block): List<RichText> {
+    return when (val firstChild = node.children.firstOrNull()) {
+        is RichText.InlineSpan -> {
+            val inserted =
+                firstChild.copy(
+                    children =
+                        buildList {
+                            add(elementToAdd)
+                            addAll(firstChild.children)
+                        }
+                )
+
+            buildList {
+                add(inserted)
+                addAll(node.children.drop(1))
+            }
+        }
+
+        is RichText.Block -> addToFirstInline(firstChild, elementToAdd)
+        else -> emptyList()
     }
 }
