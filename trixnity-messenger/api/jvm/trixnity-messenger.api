@@ -9372,24 +9372,27 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/t
 	public abstract fun getCanRetrySend ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getTransactionId ()Ljava/lang/String;
 	public abstract fun getUploadProgress ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun isDraft ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun retrySend ()V
 }
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory {
 	public static final field Companion Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory$Companion;
-	public fun create-LzvnXY4 (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
+	public fun create-vQKgkt4 (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Z)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
+	public static synthetic fun create-vQKgkt4$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory$Companion : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory {
-	public fun create-LzvnXY4 (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
+	public fun create-vQKgkt4 (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Z)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory$DefaultImpls {
-	public static fun create-LzvnXY4 (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
+	public static fun create-vQKgkt4 (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Z)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
+	public static synthetic fun create-vQKgkt4$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext, de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/OutboxElementHolderViewModel {
-	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun abortSend ()V
 	public fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;
 	public synthetic fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
@@ -9424,6 +9427,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 	public fun getUploadProgress ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getUserId-hu1aZbM ()Ljava/lang/String;
 	public fun isByMe ()Z
+	public fun isDraft ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun isFirstInUserSequence ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun isReply ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun isSent ()Lkotlinx/coroutines/flow/StateFlow;
@@ -11784,7 +11788,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun forgetRoom ()V
 	public fun getAccount-hu1aZbM ()Ljava/lang/String;
 	public fun getAccountColor ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getDraftMessage ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getError ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getHasRunningCall ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11793,7 +11796,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun getLastEventViewModel ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getLastMessage ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getLastMessage ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getLastMessageSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getNotificationCount ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getNotificationCount ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getPresence ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11840,7 +11842,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun forgetRoom ()V
 	public fun getAccount-hu1aZbM ()Ljava/lang/String;
 	public fun getAccountColor ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getDraftMessage ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getError ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getHasRunningCall ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11849,7 +11850,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun getLastEventViewModel ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getLastMessage ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getLastMessage ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getLastMessageSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getNotificationCount ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getNotificationCount ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getPresence ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11896,7 +11896,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun forgetRoom ()V
 	public fun getAccount-hu1aZbM ()Ljava/lang/String;
 	public fun getAccountColor ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getDraftMessage ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getError ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getHasRunningCall ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11905,7 +11904,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun getLastEventViewModel ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getLastMessage ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getLastMessage ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getLastMessageSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getNotificationCount ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getNotificationCount ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getPresence ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11952,7 +11950,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun forgetRoom ()V
 	public fun getAccount-hu1aZbM ()Ljava/lang/String;
 	public fun getAccountColor ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getDraftMessage ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getError ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getHasRunningCall ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -11961,7 +11958,6 @@ public final class de/connect2x/trixnity/messenger/viewmodel/roomlist/PreviewRoo
 	public fun getLastEventViewModel ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getLastMessage ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getLastMessage ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getLastMessageSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getNotificationCount ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getNotificationCount ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getPresence ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -12038,13 +12034,11 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/roomli
 	public abstract fun forgetRoom ()V
 	public abstract fun getAccount-hu1aZbM ()Ljava/lang/String;
 	public abstract fun getAccountColor ()Lkotlinx/coroutines/flow/StateFlow;
-	public abstract fun getDraftMessage ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getHasRunningCall ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getInviterUserInfo ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getLastEventViewModel ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getLastMessage ()Lkotlinx/coroutines/flow/StateFlow;
-	public abstract fun getLastMessageSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getNotificationCount ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getPresence ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getRejectInvitationInProgress ()Lkotlinx/coroutines/flow/StateFlow;
@@ -12101,7 +12095,6 @@ public class de/connect2x/trixnity/messenger/viewmodel/roomlist/RoomListElementV
 	public fun getBackHandler ()Lcom/arkivanov/essenty/backhandler/BackHandler;
 	public fun getComponentContextFactory ()Lcom/arkivanov/decompose/ComponentContextFactory;
 	public fun getCoroutineScope ()Lkotlinx/coroutines/CoroutineScope;
-	public fun getDraftMessage ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getError ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getHasRunningCall ()Lkotlinx/coroutines/flow/StateFlow;
@@ -12110,7 +12103,6 @@ public class de/connect2x/trixnity/messenger/viewmodel/roomlist/RoomListElementV
 	public fun getKoin ()Lorg/koin/core/Koin;
 	public fun getLastEventViewModel ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getLastMessage ()Lkotlinx/coroutines/flow/StateFlow;
-	public fun getLastMessageSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getLifecycle ()Lcom/arkivanov/essenty/lifecycle/Lifecycle;
 	public fun getLog ()Lde/connect2x/lognity/api/logger/Logger;
 	public fun getMatrixClient ()Lde/connect2x/trixnity/client/MatrixClient;
