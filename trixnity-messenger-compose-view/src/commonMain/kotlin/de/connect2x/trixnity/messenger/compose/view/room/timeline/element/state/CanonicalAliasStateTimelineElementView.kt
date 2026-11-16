@@ -85,15 +85,11 @@ class CanonicalAliasStateTimelineElementViewImpl : CanonicalAliasStateTimelineEl
     override fun createPreviewInRoomList(
         element: CanonicalAliasStateTimelineElementViewModel,
         prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
         style: TextStyle,
     ) {
         val changeMessage = element.changeMessage.collectAsState().value
 
-        changeMessage?.let {
-            it.lastOrNull()?.let { TextLastMessagePreview(it, prefix, modifier, maxLines, style, true) }
-        }
+        changeMessage?.let { it.lastOrNull()?.let { TextLastMessagePreview(it, prefix, style, true) } }
     }
 
     @Composable

@@ -85,13 +85,11 @@ class TombstoneStateTimelineElementViewImpl : TombstoneStateTimelineElementView 
     override fun createPreviewInRoomList(
         element: TombstoneStateTimelineElementViewModel,
         prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
         style: TextStyle,
     ) {
         val changeMessage = element.changeMessage.collectAsState().value
 
-        TextLastMessagePreview(changeMessage, prefix, modifier, maxLines, style, true)
+        TextLastMessagePreview(changeMessage, prefix, style, true)
     }
 
     @Composable

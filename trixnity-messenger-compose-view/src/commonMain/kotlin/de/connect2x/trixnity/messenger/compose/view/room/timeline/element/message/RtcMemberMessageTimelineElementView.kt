@@ -83,11 +83,9 @@ class RtcMemberMessageTimelineElementViewImpl : RtcMemberMessageTimelineElementV
     override fun createPreviewInRoomList(
         element: RtcMemberMessageTimelineElementViewModel,
         prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
         style: TextStyle,
     ) {
-        TextLastMessagePreview(element.message, prefix, modifier, maxLines, style, true)
+        TextLastMessagePreview(element.message, prefix, style, true)
     }
 
     @Composable

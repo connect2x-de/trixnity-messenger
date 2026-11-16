@@ -41,14 +41,7 @@ interface TimelineElementView<V : TimelineElementViewModel<*>> {
         interactionSource: MutableInteractionSource,
     )
 
-    @Composable
-    fun createPreviewInRoomList(
-        element: V,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int = 1,
-        style: TextStyle = LocalTextStyle.current,
-    )
+    @Composable fun createPreviewInRoomList(element: V, prefix: String?, style: TextStyle = LocalTextStyle.current)
 
     @Composable fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: V): ClipEntry?
 
@@ -106,15 +99,9 @@ object EmptyTimelineElementView : TimelineElementView<TimelineElementViewModel<*
     ) {}
 
     @Composable
-    override fun createPreviewInRoomList(
-        element: TimelineElementViewModel<*>,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
-        style: TextStyle,
-    ) {
+    override fun createPreviewInRoomList(element: TimelineElementViewModel<*>, prefix: String?, style: TextStyle) {
         val i18n = DI.current.get<I18nView>()
 
-        TextLastMessagePreview(i18n.commonUnknown(), prefix, modifier, maxLines, style, true)
+        TextLastMessagePreview(i18n.commonUnknown(), prefix, style, true)
     }
 }

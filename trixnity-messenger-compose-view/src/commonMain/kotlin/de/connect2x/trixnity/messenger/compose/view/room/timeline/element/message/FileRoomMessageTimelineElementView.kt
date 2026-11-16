@@ -85,16 +85,10 @@ class FileRoomMessageTimelineElementViewImpl : FileRoomMessageTimelineElementVie
     }
 
     @Composable
-    override fun createPreviewInRoomList(
-        element: File,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
-        style: TextStyle,
-    ) {
+    override fun createPreviewInRoomList(element: File, prefix: String?, style: TextStyle) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentFile(), prefix, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.roomListContentFile(), prefix, style, false)
     }
 
     @Composable

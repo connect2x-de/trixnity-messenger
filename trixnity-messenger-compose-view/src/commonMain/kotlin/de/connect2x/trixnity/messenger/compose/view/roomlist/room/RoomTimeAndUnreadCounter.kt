@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,17 +59,9 @@ fun RoomTimeAndUnreadMessagesCounter(roomListElementViewModel: RoomListElementVi
  * @param prefix a prefix that is displayed in front of the message, separated by a colon
  */
 @Composable
-fun LastMessage(
-    prefix: String?,
-    modifier: Modifier,
-    maxLines: Int,
-    lastMessageStyle: TextStyle,
-    lastMessagePreview: @Composable () -> Unit,
-) {
+fun LastMessage(prefix: String?, lastMessageStyle: TextStyle, lastMessagePreview: @Composable () -> Unit) {
     val senderMaxSpaceFraction = 0.2f
     val lineHeight = with(LocalDensity.current) { lastMessageStyle.lineHeight.toDp() }
-
-    val maxLineHeight = lineHeight * maxLines
 
     /*
      * This is custom to give us granular control over the layout of the last message (and the sender). It behaves according to the following structure:
@@ -80,7 +71,6 @@ fun LastMessage(
      * 4. If there is no overflow, give the elements all the space they need
      */
     Layout(
-        modifier = modifier.heightIn(lineHeight, maxLineHeight),
         content = {
             CompositionLocalProvider(LocalTextStyle provides lastMessageStyle) {
                 prefix?.let {
@@ -89,7 +79,7 @@ fun LastMessage(
                 }
                 Box { lastMessagePreview() }
             }
-        },
+        }
     ) { measurables, constraints ->
         if (prefix == null) {
             val previewPlaceable = measurables.first().measure(constraints)

@@ -84,13 +84,11 @@ class AvatarStateTimelineElementViewImpl : AvatarStateTimelineElementView {
     override fun createPreviewInRoomList(
         element: AvatarStateTimelineElementViewModel,
         prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
         style: TextStyle,
     ) {
         val changeMessage = element.changeMessage.collectAsState().value
 
-        changeMessage?.let { TextLastMessagePreview(it, prefix, modifier, maxLines, style, true) }
+        changeMessage?.let { TextLastMessagePreview(it, prefix, style, true) }
     }
 
     @Composable

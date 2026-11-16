@@ -106,16 +106,10 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createPreviewInRoomList(
-        element: Image,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
-        style: TextStyle,
-    ) {
+    override fun createPreviewInRoomList(element: Image, prefix: String?, style: TextStyle) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentImage(), prefix, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.roomListContentImage(), prefix, style, false)
     }
 
     @Composable

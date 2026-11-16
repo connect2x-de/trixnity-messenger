@@ -86,16 +86,10 @@ class StickerTimelineElementViewImpl : StickerTimelineElementView {
     }
 
     @Composable
-    override fun createPreviewInRoomList(
-        element: StickerTimelineElementViewModel,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
-        style: TextStyle,
-    ) {
+    override fun createPreviewInRoomList(element: StickerTimelineElementViewModel, prefix: String?, style: TextStyle) {
         val i18n = DI.current.get<I18nView>()
 
-        TextLastMessagePreview(i18n.commonSticker(), prefix, modifier, maxLines, style, false)
+        TextLastMessagePreview(i18n.commonSticker(), prefix, style, false)
     }
 
     @Composable

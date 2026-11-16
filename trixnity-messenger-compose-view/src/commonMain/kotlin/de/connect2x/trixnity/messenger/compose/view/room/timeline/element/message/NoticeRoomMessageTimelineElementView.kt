@@ -56,14 +56,8 @@ class NoticeRoomMessageTimelineElementViewImpl : NoticeRoomMessageTimelineElemen
     }
 
     @Composable
-    override fun createPreviewInRoomList(
-        element: Notice,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
-        style: TextStyle,
-    ) {
-        TextBasedTimelineElementLastMessagePreview(element, prefix, modifier, maxLines, style)
+    override fun createPreviewInRoomList(element: Notice, prefix: String?, style: TextStyle) {
+        TextBasedTimelineElementLastMessagePreview(element, prefix, style)
     }
 
     @Composable

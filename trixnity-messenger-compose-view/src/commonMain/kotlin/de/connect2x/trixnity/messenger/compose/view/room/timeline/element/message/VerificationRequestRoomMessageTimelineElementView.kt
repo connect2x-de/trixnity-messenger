@@ -100,23 +100,10 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
     ) {}
 
     @Composable
-    override fun createPreviewInRoomList(
-        element: VerificationRequest,
-        prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
-        style: TextStyle,
-    ) {
+    override fun createPreviewInRoomList(element: VerificationRequest, prefix: String?, style: TextStyle) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(
-            i18n.roomListContentVerificationRequest(element.to.full),
-            prefix,
-            modifier,
-            maxLines,
-            style,
-            true,
-        )
+        TextLastMessagePreview(i18n.roomListContentVerificationRequest(element.to.full), prefix, style, true)
     }
 
     @Composable

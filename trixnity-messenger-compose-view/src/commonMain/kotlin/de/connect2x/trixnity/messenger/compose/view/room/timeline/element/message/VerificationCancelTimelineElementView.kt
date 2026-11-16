@@ -88,13 +88,11 @@ class VerificationCancelTimelineElementViewImpl : VerificationCancelTimelineElem
     override fun createPreviewInRoomList(
         element: VerificationCancelTimelineElementViewModel,
         prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentVerificationCancelled(), prefix, modifier, maxLines, style, true)
+        TextLastMessagePreview(i18n.roomListContentVerificationCancelled(), prefix, style, true)
     }
 
     @Composable

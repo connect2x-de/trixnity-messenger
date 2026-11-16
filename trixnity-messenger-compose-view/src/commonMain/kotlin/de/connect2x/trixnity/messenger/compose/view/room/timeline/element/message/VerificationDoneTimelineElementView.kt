@@ -87,13 +87,11 @@ class VerificationDoneMessageTimelineElementViewImpl : VerificationDoneMessageTi
     override fun createPreviewInRoomList(
         element: VerificationDoneTimelineElementViewModel,
         prefix: String?,
-        modifier: Modifier,
-        maxLines: Int,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentVerificationCompleted(), prefix, modifier, maxLines, style, true)
+        TextLastMessagePreview(i18n.roomListContentVerificationCompleted(), prefix, style, true)
     }
 
     @Composable

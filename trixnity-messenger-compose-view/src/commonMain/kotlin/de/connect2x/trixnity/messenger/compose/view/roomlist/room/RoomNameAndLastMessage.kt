@@ -82,7 +82,6 @@ private fun TypingPreviewOrLastMessage(
                                 timelineElementHolderViewModel.isByMe -> i18n.roomListYou()
                                 else -> sender?.name
                             },
-                        maxLines = maxLines,
                         style = style,
                     )
                 }

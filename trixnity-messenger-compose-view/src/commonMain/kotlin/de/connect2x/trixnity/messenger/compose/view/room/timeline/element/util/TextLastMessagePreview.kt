@@ -2,7 +2,6 @@ package de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -14,36 +13,22 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.
 fun TextBasedTimelineElementLastMessagePreview(
     element: RoomMessageTimelineElementViewModel.TextBased<*>,
     prefix: String?,
-    modifier: Modifier,
-    maxLines: Int,
     style: TextStyle,
 ) {
     val formattedContent = element.formattedBodyContent
 
-    LastMessage(prefix, modifier, maxLines, style) {
+    LastMessage(prefix, style) {
         if (formattedContent != null) {
             SimplifiedRichTextDisplay(formattedContent)
         } else {
-            Text(element.body, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            Text(element.body, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-fun TextLastMessagePreview(
-    lastMessage: String,
-    prefix: String?,
-    modifier: Modifier,
-    maxLines: Int,
-    style: TextStyle,
-    isStateChange: Boolean,
-) {
-    LastMessage(prefix, modifier, maxLines, style) {
-        Text(
-            lastMessage,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-            fontStyle = if (isStateChange) FontStyle.Italic else null,
-        )
+fun TextLastMessagePreview(lastMessage: String, prefix: String?, style: TextStyle, isStateChange: Boolean) {
+    LastMessage(prefix, style) {
+        Text(lastMessage, overflow = TextOverflow.Ellipsis, fontStyle = if (isStateChange) FontStyle.Italic else null)
     }
 }
