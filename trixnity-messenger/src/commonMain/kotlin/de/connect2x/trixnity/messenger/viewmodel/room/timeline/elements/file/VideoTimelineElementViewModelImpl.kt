@@ -5,9 +5,9 @@ import de.connect2x.trixnity.core.model.events.m.room.VideoInfo
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.thumbnailFlow
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.whileSubscribedWithTimeout
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import org.koin.core.component.get
 
@@ -33,22 +33,22 @@ class VideoTimelineElementViewModelImpl(
     override val thumbnailAutoDownloadLimit: Long = get<MatrixMessengerConfiguration>().downloadLimits.image
 
     override val thumbnail: StateFlow<ByteArray?> =
-        combine(loadMediaResultBytes, downloadMediaResult) {
-                thumbnails.loadThumbnail(
-                    coroutineScope = coroutineScope,
-                    matrixClient = matrixClient,
-                    thumbnailFile = info?.thumbnailFile,
-                    thumbnailUrl = info?.thumbnailUrl,
-                    thumbnailInfo = info?.thumbnailInfo,
-                    file = encryptedFile,
-                    fileUrl = url,
-                    fileInfo = info,
-                    sizeInBytes = info?.size ?: Long.MAX_VALUE,
-                    onProgress = {},
-                    maxMediaSizeInMemory = maxMediaSizeInMemory,
-                    maxDownloadSize = thumbnailAutoDownloadLimit,
-                )
-            }
+        thumbnailFlow(
+                coroutineScope = coroutineScope,
+                matrixClient = matrixClient,
+                thumbnails = thumbnails,
+                loadedMedia = loadMediaResultBytes,
+                downloadedMedia = downloadMediaResult,
+                thumbnailFile = info?.thumbnailFile,
+                thumbnailUrl = info?.thumbnailUrl,
+                thumbnailInfo = info?.thumbnailInfo,
+                file = encryptedFile,
+                fileUrl = url,
+                fileInfo = info,
+                onProgress = {},
+                maxMediaSizeInMemory = maxMediaSizeInMemory,
+                autoDownloadLimit = thumbnailAutoDownloadLimit,
+            )
             .stateIn(coroutineScope, whileSubscribedWithTimeout, null)
 
     override val width: Int? = info?.width
