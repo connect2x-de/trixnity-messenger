@@ -134,6 +134,8 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.VideoReplyView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.EmptyTimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.MessageReactionsView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.MessageReactionsViewImpl
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.MessageTrustIndicatorView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.MessageTrustIndicatorViewImpl
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.ReadMarkerView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.ReadMarkerViewImpl
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.RedactedMessageTimelineElementView
@@ -677,6 +679,7 @@ fun timelineViewModule(messengerConfiguration: MatrixMessengerConfiguration?) = 
     single<MessageReactionsView> { MessageReactionsViewImpl() }
     single<FileBasedTimelineElementView> { FileBasedTimelineElementViewImpl() }
     single<FileBasedRoomMessageTimelineElementView> { FileBasedRoomMessageTimelineElementViewImpl() }
+    single<MessageTrustIndicatorView> { MessageTrustIndicatorViewImpl() }
     single<ReadMarkerView> { ReadMarkerViewImpl() }
     single<ReplyToAreaView> { ReplyToAreaViewImpl() }
     single<TextReplyView> { TextReplyViewImpl() }

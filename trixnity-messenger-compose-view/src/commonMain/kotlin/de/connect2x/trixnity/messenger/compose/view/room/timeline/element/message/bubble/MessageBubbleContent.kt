@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.MessageTrustIndicator
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.ReadMarker
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.asTimelineElementHolder
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -198,7 +199,8 @@ fun MessageBubbleContent(
 private fun MessageBubbleContentInfo(isReplaced: Boolean, holder: BaseTimelineElementHolderViewModel) {
     val i18n = DI.get<I18nView>()
 
-    Row {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MessageTrustIndicator(holder)
         if (isReplaced) {
             Text(
                 i18n.messageBubbleEdited(),
