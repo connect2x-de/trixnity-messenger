@@ -46,6 +46,7 @@ import de.connect2x.trixnity.messenger.util.html.HtmlNode
 import de.connect2x.trixnity.messenger.util.html.HtmlVisitor
 import de.connect2x.trixnity.messenger.viewmodel.UserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel.TrustState
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementMention
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel
@@ -246,6 +247,7 @@ private class PreviewTimelineElementViewModel1 : TimelineElementHolderViewModel 
     override val highlight: MutableStateFlow<Boolean> = MutableStateFlow(false)
     override val readers: StateFlow<List<UserInfoElement>?> = MutableStateFlow(emptyList())
     override val repliedElement: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
+    override val trustState: StateFlow<TrustState?> = MutableStateFlow(null)
 
     override fun replace() {}
 
@@ -323,6 +325,7 @@ private class PreviewTimelineElementViewModel2 : TimelineElementHolderViewModel 
     override val highlight: MutableStateFlow<Boolean> = MutableStateFlow(false)
     override val readers: StateFlow<List<UserInfoElement>?> = MutableStateFlow(emptyList())
     override val repliedElement: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
+    override val trustState: StateFlow<TrustState?> = MutableStateFlow(null)
 
     override fun replace() {}
 

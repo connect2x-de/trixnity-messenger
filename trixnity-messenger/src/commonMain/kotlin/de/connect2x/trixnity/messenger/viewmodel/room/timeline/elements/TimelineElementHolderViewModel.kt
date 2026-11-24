@@ -5,6 +5,7 @@ import com.arkivanov.essenty.lifecycle.destroy
 import com.arkivanov.essenty.lifecycle.start
 import de.connect2x.lognity.api.logger.error
 import de.connect2x.trixnity.client.flatten
+import de.connect2x.trixnity.client.key
 import de.connect2x.trixnity.client.room
 import de.connect2x.trixnity.client.room.getTimelineEventReplaceAggregation
 import de.connect2x.trixnity.client.room.message.react
@@ -36,6 +37,8 @@ import de.connect2x.trixnity.core.model.events.m.room.RedactionEventContent
 import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent
 import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent.TextBased
 import de.connect2x.trixnity.core.serialization.events.EventContentSerializerMappings
+import de.connect2x.trixnity.crypto.key.DeviceTrustLevel
+import de.connect2x.trixnity.crypto.key.EventTrustLevel
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.MatrixMessengerSettingsHolder
 import de.connect2x.trixnity.messenger.i18n.getErrorMessage
@@ -46,6 +49,7 @@ import de.connect2x.trixnity.messenger.viewmodel.UserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.i18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId.Companion.EventIdOrTransactionId
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId.TransactionId
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel.TrustState
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.isRedactionFor
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.isReplacementFor
@@ -172,6 +176,8 @@ interface TimelineElementHolderViewModel : BaseTimelineElementHolderViewModel {
 
     val highlight: StateFlow<Boolean>
 
+    val trustState: StateFlow<TrustState?>
+
     fun replace()
 
     fun endReplace()
@@ -193,6 +199,17 @@ interface TimelineElementHolderViewModel : BaseTimelineElementHolderViewModel {
     fun removeReaction(reaction: String)
 
     fun openTimelineElementMetadata()
+
+    sealed interface TrustState {
+
+        data object Neutral : TrustState
+
+        data object Backup : TrustState
+
+        data class Shared(val senders: List<UserInfoElement>) : TrustState
+
+        data class Warning(val message: String, val senders: List<UserInfoElement>? = null) : TrustState
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -630,6 +647,97 @@ class TimelineElementHolderViewModelImpl(
             .map { it == null || it.sentAt != null }
             .stateIn(coroutineScope, WhileSubscribed(), true)
 
+    override val trustState: StateFlow<TrustState?> =
+        combine(
+                matrixClient.room.getById(roomId).map { it?.encrypted == true }.distinctUntilChanged(),
+                timelineEventFlow.map { it.event.content is RedactedRoomEventContent }.distinctUntilChanged(),
+            ) { isRoomEncrypted, isRedacted ->
+                isRoomEncrypted to isRedacted
+            }
+            .flatMapLatest { (isRoomEncrypted, isRedacted) ->
+                when {
+                    isRedacted || isRoomEncrypted.not() -> flowOf(TrustState.Neutral)
+                    isRoomEncrypted -> {
+                        val trustLevel =
+                            if (ignoreReplacedEvents)
+                                matrixClient.room
+                                    .getTimelineEventReplaceAggregation(roomId, eventId)
+                                    .map { it.replacedBy }
+                                    .flatMapLatest { replacedBy ->
+                                        matrixClient.key.getTrustLevel(roomId, replacedBy ?: eventId)
+                                    }
+                            else matrixClient.key.getTrustLevel(roomId, eventId)
+                        trustLevel.flatMapLatest { it.resolveTrustState() }
+                    }
+
+                    else -> flowOf(null)
+                }
+            }
+            .stateIn(coroutineScope, WhileSubscribed(), null)
+
+    private fun EventTrustLevel.resolveTrustState(): Flow<TrustState> =
+        when (this) {
+            EventTrustLevel.Unauthenticated -> flowOf(TrustState.Warning(i18n.timelineElementTrustUnencrypted()))
+
+            is EventTrustLevel.Creator -> flowOf(senderTrustLevel.resolveTrustState() ?: TrustState.Neutral)
+
+            is EventTrustLevel.UnauthenticatedBackup ->
+                flowOf(senderTrustLevel.resolveTrustState() ?: TrustState.Backup)
+
+            is EventTrustLevel.Shared -> resolveSharedTrustState()
+
+            EventTrustLevel.Unknown -> flowOf(TrustState.Warning(i18n.timelineElementTrustSenderUnknown()))
+        }
+
+    private fun DeviceTrustLevel.resolveTrustState(): TrustState.Warning? =
+        when (this) {
+            is DeviceTrustLevel.Valid,
+            is DeviceTrustLevel.CrossSigned -> null
+
+            DeviceTrustLevel.NotCrossSigned -> TrustState.Warning(i18n.timelineElementTrustSenderNotCrossSigned())
+            DeviceTrustLevel.Blocked -> TrustState.Warning(i18n.timelineElementTrustSenderBlocked())
+            is DeviceTrustLevel.Invalid,
+            DeviceTrustLevel.Unknown -> TrustState.Warning(i18n.timelineElementTrustSenderUnknown())
+        }
+
+    private fun EventTrustLevel.Shared.resolveSharedTrustState(): Flow<TrustState> {
+        val directUntrusted = senderTrustLevel.resolveTrustState()
+        if (directUntrusted != null) return flowOf(directUntrusted)
+        if (sharingTrustLevels.isEmpty()) {
+            return flowOf(TrustState.Warning(i18n.timelineElementTrustSenderUnknown()))
+        }
+
+        val userIds = sharingTrustLevels.keys.map { it.userId }.distinct()
+        val highestTrustLevel = sharingTrustLevels.values.maxBy { it.trustRank() }
+        return combine(
+            userIds.map { sharingUserId ->
+                matrixClient.user.getById(roomId, sharingUserId).map { user ->
+                    val name = user?.name ?: sharingUserId.full
+                    UserInfoElement(userId = sharingUserId, name = name, initials = initials.compute(name))
+                }
+            }
+        ) { senders ->
+            highestTrustLevel.resolveSharedTrustState(senders.toList())
+        }
+    }
+
+    private fun DeviceTrustLevel.resolveSharedTrustState(senders: List<UserInfoElement>): TrustState {
+        return when (this) {
+            is DeviceTrustLevel.Valid,
+            is DeviceTrustLevel.CrossSigned -> TrustState.Shared(senders = senders)
+
+            DeviceTrustLevel.NotCrossSigned ->
+                TrustState.Warning(message = i18n.timelineElementTrustSharedNotCrossSigned(), senders = senders)
+
+            DeviceTrustLevel.Blocked ->
+                TrustState.Warning(message = i18n.timelineElementTrustSharedBlocked(), senders = senders)
+
+            is DeviceTrustLevel.Invalid,
+            DeviceTrustLevel.Unknown ->
+                TrustState.Warning(message = i18n.timelineElementTrustSharedUnknown(), senders = senders)
+        }
+    }
+
     override fun replace() {
         editInProgress.value = true
         coroutineScope.launch { timelineEventFlow.first().let { onMessageReplace(it.roomId, it.eventId) } }
@@ -760,6 +868,16 @@ class TimelineElementHolderViewModelImpl(
     }
 }
 
+private fun DeviceTrustLevel.trustRank(): Int =
+    when (this) {
+        is DeviceTrustLevel.CrossSigned -> if (verified) 5 else 3
+        is DeviceTrustLevel.Valid -> if (verified) 4 else 2
+        is DeviceTrustLevel.Invalid,
+        DeviceTrustLevel.Unknown -> 1
+        DeviceTrustLevel.NotCrossSigned -> 0
+        DeviceTrustLevel.Blocked -> -1
+    }
+
 class PreviewTimelineElementViewModel1 : TimelineElementHolderViewModel {
     override val roomId: RoomId = RoomId("!room")
     override val eventId: EventId = EventId("\$1:localhost")
@@ -809,6 +927,7 @@ class PreviewTimelineElementViewModel1 : TimelineElementHolderViewModel {
     override val canBeReported: MutableStateFlow<Boolean> = MutableStateFlow(false)
     override val reactions: MutableStateFlow<EventReactions> = MutableStateFlow(EventReactions(setOf()))
     override val highlight: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    override val trustState: MutableStateFlow<TrustState?> = MutableStateFlow(null)
 
     override fun replace() {}
 
@@ -886,6 +1005,7 @@ class PreviewTimelineElementViewModel2 : TimelineElementHolderViewModel {
     override val canBeReported: MutableStateFlow<Boolean> = MutableStateFlow(false)
     override val reactions: MutableStateFlow<EventReactions> = MutableStateFlow(EventReactions(setOf()))
     override val highlight: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    override val trustState: MutableStateFlow<TrustState?> = MutableStateFlow(null)
 
     override fun replace() {}
 
