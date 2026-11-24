@@ -174,6 +174,7 @@ kotlin {
 dependencies {
     androidTestImplementation(sharedLibs.compose.uiTestJunit4)
     debugImplementation(sharedLibs.compose.uiTestManifest)
+    debugImplementation(sharedLibs.compose.uiTooling)
 }
 
 android {
