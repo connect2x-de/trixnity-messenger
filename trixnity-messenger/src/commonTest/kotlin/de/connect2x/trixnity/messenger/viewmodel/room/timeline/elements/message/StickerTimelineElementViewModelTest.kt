@@ -1,6 +1,7 @@
 package de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message
 
 import de.connect2x.trixnity.client.MatrixClient
+import de.connect2x.trixnity.client.media.MediaService
 import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.core.model.events.m.Mentions
 import de.connect2x.trixnity.core.model.events.m.StickerEventContent
@@ -10,7 +11,7 @@ import de.connect2x.trixnity.messenger.configureTestLogging
 import de.connect2x.trixnity.messenger.createTestDefaultTrixnityMessengerModules
 import de.connect2x.trixnity.messenger.resetMocks
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
+import de.connect2x.trixnity.messenger.util.InMemoryPlatformMedia
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -21,7 +22,6 @@ import io.kotest.matchers.shouldBe
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -32,11 +32,15 @@ import org.koin.dsl.module
 @OptIn(ExperimentalCoroutinesApi::class)
 class StickerTimelineElementViewModelTest {
     private val matrixClient = mock<MatrixClient>()
-    private val thumbnails = mock<Thumbnails>()
+    private val mediaService = mock<MediaService>()
 
     init {
-        resetMocks(matrixClient, thumbnails)
-        every { thumbnails.mapProgressToProgressElement(any()) } returns flowOf(null)
+        resetMocks(matrixClient, mediaService)
+        every { matrixClient.di } returns koinApplication { modules(module { single { mediaService } }) }.koin
+        everySuspend { mediaService.isMediaCached(any()) } returns false
+        everySuspend { mediaService.isThumbnailCached(any(), any(), any(), any()) } returns false
+        everySuspend { mediaService.getMedia(any(), any(), any(), onProgress = any()) } returns
+            Result.failure(IllegalStateException("not found"))
     }
 
     @BeforeTest
@@ -48,21 +52,8 @@ class StickerTimelineElementViewModelTest {
     fun `load sticker image`() = runTest {
         val image = "sticker".encodeToByteArray()
         everySuspend {
-            thumbnails.loadThumbnail(
-                coroutineScope = any(),
-                matrixClient = matrixClient,
-                thumbnailFile = any(),
-                thumbnailUrl = any(),
-                thumbnailInfo = any(),
-                file = any(),
-                fileUrl = any(),
-                fileInfo = any(),
-                sizeInBytes = any(),
-                onProgress = any(),
-                maxMediaSizeInMemory = any(),
-                maxDownloadSize = any(),
-            )
-        } returns image
+            mediaService.getThumbnail(any(), any(), any(), any(), method = any(), onProgress = any())
+        } returns Result.success(InMemoryPlatformMedia(image))
 
         val cut = stickerViewModel()
         cut.thumbnail.value shouldBe null
@@ -76,25 +67,10 @@ class StickerTimelineElementViewModelTest {
     @Test
     fun `expose sticker metadata when image cannot be loaded`() = runTest {
         var thumbnailRequested = false
-        everySuspend {
-            thumbnails.loadThumbnail(
-                coroutineScope = any(),
-                matrixClient = matrixClient,
-                thumbnailFile = any(),
-                thumbnailUrl = any(),
-                thumbnailInfo = any(),
-                file = any(),
-                fileUrl = any(),
-                fileInfo = any(),
-                sizeInBytes = any(),
-                onProgress = any(),
-                maxMediaSizeInMemory = any(),
-                maxDownloadSize = any(),
-            )
-        } calls
+        everySuspend { mediaService.getThumbnail(any(), any(), any(), any(), method = any(), onProgress = any()) } calls
             {
                 thumbnailRequested = true
-                null
+                Result.failure(IllegalStateException("not found"))
             }
 
         val cut = stickerViewModel()
@@ -142,13 +118,7 @@ class StickerTimelineElementViewModelTest {
     private fun TestScope.stickerViewModel(): StickerTimelineElementViewModelImpl {
         val userId = UserId("test", "server")
         val di =
-            koinApplication {
-                    modules(
-                        createTestDefaultTrixnityMessengerModules(mapOf(userId to matrixClient)) +
-                            module { single<Thumbnails> { thumbnails } }
-                    )
-                }
-                .koin
+            koinApplication { modules(createTestDefaultTrixnityMessengerModules(mapOf(userId to matrixClient))) }.koin
 
         return StickerTimelineElementViewModelImpl(
             viewModelContext = testMatrixClientViewModelContext(di = di, userId = userId),

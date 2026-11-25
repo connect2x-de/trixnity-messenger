@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Changed
 
 - DEPENDENCY: Update Trixnity to 5.13.0-SNAPSHOT.CI-20261211.094848
+- SDK: (**breaking change**) Replace `Thumbnails` with `ThumbnailLoader`
 
 ### Deprecated
 
@@ -26,6 +27,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI: Honor the account wizard setting when opening self-verification with Navigation 3
 - INTERNAL: Fix flaky web UI tests by skipping account data deletion
 - UI: Show vault setup for new accounts when Navigation 3 is enabled
+- SDK: Check the download limit before downloading thumbnails
+- SDK: Load thumbnails of images and stickers without size information
+- SDK: Show already downloaded media as thumbnail regardless of the download limit
+- SDK: Do not download videos as their own thumbnail
 
 ### Security
 

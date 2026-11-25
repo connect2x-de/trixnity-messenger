@@ -1,5 +1,6 @@
 package de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message
 
+import de.connect2x.trixnity.client.media
 import de.connect2x.trixnity.core.model.RoomId
 import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent
 import de.connect2x.trixnity.core.model.events.m.room.bodyWithoutFallback
@@ -15,7 +16,9 @@ import de.connect2x.trixnity.messenger.viewmodel.room.MentionHelper
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OpenMentionCallback
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementMention
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.isUserMentioned
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailLimits
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailLoader
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.inlineImageThumbnailSource
 import de.connect2x.trixnity.messenger.viewmodel.util.Initials
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,26 +59,18 @@ abstract class RoomMessageTimelineElementViewModelImpl<C : RoomMessageEventConte
 
     val isMentioned: Boolean = content.isUserMentioned(userId)
 
+    private val inlineImageLoader by lazy {
+        val maxSize = get<MatrixMessengerConfiguration>().downloadLimits.thumbnail
+        ThumbnailLoader(
+            coroutineScope = coroutineScope,
+            mediaService = matrixClient.media,
+            limits = ThumbnailLimits(download = maxSize, memory = maxSize),
+        )
+    }
+
     suspend fun loadInlineImage(uri: String, width: Int, height: Int): ByteArray? {
         if (!isMatrixMediaUri(uri)) return null
-        val maxSize = get<MatrixMessengerConfiguration>().downloadLimits.thumbnail
-        return get<Thumbnails>()
-            .loadThumbnail(
-                coroutineScope = coroutineScope,
-                matrixClient = matrixClient,
-                thumbnailFile = null,
-                thumbnailUrl = null,
-                thumbnailInfo = null,
-                file = null,
-                fileUrl = uri,
-                fileInfo = null,
-                sizeInBytes = maxSize,
-                onProgress = {},
-                maxMediaSizeInMemory = maxSize,
-                maxDownloadSize = maxSize,
-                width = width.toLong(),
-                height = height.toLong(),
-            )
+        return inlineImageLoader.loadThumbnailOrOriginal(inlineImageThumbnailSource(uri), width, height)
     }
 
     fun openMention(mention: TimelineElementMention) {

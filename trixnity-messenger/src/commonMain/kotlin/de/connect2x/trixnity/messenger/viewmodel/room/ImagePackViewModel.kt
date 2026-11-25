@@ -21,7 +21,9 @@ import de.connect2x.trixnity.messenger.internal.navigation.RouteNavigation
 import de.connect2x.trixnity.messenger.internal.navigation.openRoom
 import de.connect2x.trixnity.messenger.util.FileDescriptor
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailLimits
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailLoader
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.thumbnailSource
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.utils.nextString
 import kotlinx.coroutines.CancellationException
@@ -113,7 +115,6 @@ interface ImagePackViewModel {
 @OptIn(ExperimentalCoroutinesApi::class)
 class ImagePackViewModelImpl(viewModelContext: MatrixClientViewModelContext, override val roomId: RoomId) :
     MatrixClientViewModelContext by viewModelContext, ImagePackViewModel {
-    private val thumbnails = get<Thumbnails>()
     private val configuration = get<MatrixMessengerConfiguration>()
     private val roomNames = get<RoomName>()
     private val i18n = get<I18n>()
@@ -125,6 +126,16 @@ class ImagePackViewModelImpl(viewModelContext: MatrixClientViewModelContext, ove
     private val pendingGlobalWrites = PendingWrites<ImagePackRoomsEventContent, ImagePackRoomsEventContent>()
 
     private val stickerImages = mutableMapOf<StickerImageKey, StateFlow<ByteArray?>>()
+    private val stickerImageLoader =
+        ThumbnailLoader(
+            coroutineScope = coroutineScope,
+            mediaService = matrixClient.media,
+            limits =
+                ThumbnailLimits(
+                    download = minOf(configuration.downloadLimits.image, 4L * 1024 * 1024),
+                    memory = minOf(configuration.maxMediaSizeInMemory, 4L * 1024 * 1024),
+                ),
+        )
     private val accountData = matrixClient.user.getAccountData<ImagePackRoomsEventContent>()
     private val syncedAccountData =
         accountData
@@ -447,24 +458,12 @@ class ImagePackViewModelImpl(viewModelContext: MatrixClientViewModelContext, ove
     }
 
     private fun loadStickerImage(image: ImagePackEventContent.ImagePackImage): StateFlow<ByteArray?> {
-        val info = image.info ?: ImageInfo()
         return flow {
                 emit(
-                    thumbnails.loadThumbnail(
-                        coroutineScope = coroutineScope,
-                        matrixClient = matrixClient,
-                        thumbnailFile = info.thumbnailFile,
-                        thumbnailUrl = info.thumbnailUrl,
-                        thumbnailInfo = info.thumbnailInfo,
-                        file = null,
-                        fileUrl = image.url,
-                        fileInfo = info,
-                        sizeInBytes = info.size ?: Long.MAX_VALUE,
-                        onProgress = {},
-                        maxMediaSizeInMemory = minOf(configuration.maxMediaSizeInMemory, 4L * 1024 * 1024),
-                        maxDownloadSize = minOf(configuration.downloadLimits.image, 4L * 1024 * 1024),
-                        width = 256L,
-                        height = 256L,
+                    stickerImageLoader.loadThumbnailOrOriginal(
+                        source = thumbnailSource(image),
+                        width = 256,
+                        height = 256,
                     )
                 )
             }

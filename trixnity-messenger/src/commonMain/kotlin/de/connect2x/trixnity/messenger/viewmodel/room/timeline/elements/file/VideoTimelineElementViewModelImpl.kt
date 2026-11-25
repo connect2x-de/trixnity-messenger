@@ -1,10 +1,13 @@
 package de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.file
 
+import de.connect2x.trixnity.client.media
 import de.connect2x.trixnity.core.model.events.m.room.EncryptedFile
 import de.connect2x.trixnity.core.model.events.m.room.VideoInfo
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailLimits
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailLoader
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailSource
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.thumbnailFlow
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.whileSubscribedWithTimeout
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +19,7 @@ class VideoTimelineElementViewModelImpl(
     private val url: String?,
     private val encryptedFile: EncryptedFile?,
     private val info: VideoInfo?,
+    private val thumbnailSource: ThumbnailSource?,
     fileName: String,
 ) :
     FileBasedTimelineElementViewModel.Video,
@@ -28,27 +32,21 @@ class VideoTimelineElementViewModelImpl(
     ) {
     override val duration: Long? = info?.duration
 
-    private val thumbnails = get<Thumbnails>()
-
     override val thumbnailAutoDownloadLimit: Long = get<MatrixMessengerConfiguration>().downloadLimits.image
 
+    private val thumbnailLoader by lazy {
+        ThumbnailLoader(
+            coroutineScope = coroutineScope,
+            mediaService = matrixClient.media,
+            limits = ThumbnailLimits(download = thumbnailAutoDownloadLimit, memory = maxMediaSizeInMemory),
+        )
+    }
+
     override val thumbnail: StateFlow<ByteArray?> =
-        thumbnailFlow(
-                coroutineScope = coroutineScope,
-                matrixClient = matrixClient,
-                thumbnails = thumbnails,
-                loadedMedia = loadMediaResultBytes,
-                downloadedMedia = downloadMediaResult,
-                thumbnailFile = info?.thumbnailFile,
-                thumbnailUrl = info?.thumbnailUrl,
-                thumbnailInfo = info?.thumbnailInfo,
-                file = encryptedFile,
-                fileUrl = url,
-                fileInfo = info,
-                onProgress = {},
-                maxMediaSizeInMemory = maxMediaSizeInMemory,
-                autoDownloadLimit = thumbnailAutoDownloadLimit,
-            )
+        thumbnailFlow(loadedMedia = loadMediaResultBytes, downloadedMedia = downloadMediaResult, onProgress = {}) {
+                val source = thumbnailSource ?: return@thumbnailFlow null
+                thumbnailLoader.loadThumbnailOnly(source)
+            }
             .stateIn(coroutineScope, whileSubscribedWithTimeout, null)
 
     override val width: Int? = info?.width

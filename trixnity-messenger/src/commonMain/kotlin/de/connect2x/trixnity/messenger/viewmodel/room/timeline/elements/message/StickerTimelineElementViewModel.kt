@@ -11,6 +11,7 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.Timeline
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.file.FileBasedTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.file.ImageTimelineElementViewModelImpl
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.isUserMentioned
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.thumbnailSource
 import io.ktor.http.ContentType
 import io.ktor.http.fileExtensions
 import kotlin.reflect.KClass
@@ -44,6 +45,7 @@ class StickerTimelineElementViewModelImpl(
         url = content.url,
         encryptedFile = null,
         info = content.info,
+        thumbnailSource = thumbnailSource(content),
         fileName = stickerFileName(content.body, content.info.mimeType),
     ) {
     override val isMentioned: Boolean = content.isUserMentioned(userId)

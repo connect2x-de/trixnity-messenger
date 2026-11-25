@@ -144,8 +144,6 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.Na
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.PowerLevelsTimelineElementViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.TombstoneStateTimelineElementViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.TopicStateTimelineElementViewModelFactory
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailsImpl
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.AccountViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.CreateNewChatNewSearchViewModelImpl
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.CreateNewChatViewModel
@@ -290,7 +288,7 @@ fun createTrixnityMessengerDefaultModuleFactories(): List<ModuleFactory> =
                 single<InviteUser> { InviteUserImpl(get()) }
 
                 single<DownloadManager> { DownloadManagerImpl(get<CoroutineScope>().coroutineContext) }
-                single<Thumbnails> { ThumbnailsImpl() }
+
                 single<IsOneToOneRoom> { IsOneToOneRoomImpl }
                 single<ActiveVerifications> { ActiveVerificationsImpl() }
                 single<RoomPresence> { RoomPresenceImpl }

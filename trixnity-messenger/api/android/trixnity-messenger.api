@@ -10212,7 +10212,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/ImageTimelineElementViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModelImpl, de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel$Image {
-	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Lde/connect2x/trixnity/core/model/events/m/room/ImageInfo;Ljava/lang/String;)V
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Lde/connect2x/trixnity/core/model/events/m/room/ImageInfo;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource;Ljava/lang/String;)V
 	public fun getBlurhash ()Ljava/lang/String;
 	public fun getHeight ()Ljava/lang/Integer;
 	public fun getThumbnail ()Lkotlinx/coroutines/flow/StateFlow;
@@ -10224,7 +10224,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/VideoTimelineElementViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModelImpl, de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel$Video {
-	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Lde/connect2x/trixnity/core/model/events/m/room/VideoInfo;Ljava/lang/String;)V
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Lde/connect2x/trixnity/core/model/events/m/room/VideoInfo;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource;Ljava/lang/String;)V
 	public fun getDuration ()Ljava/lang/Long;
 	public fun getHeight ()Ljava/lang/Integer;
 	public fun getThumbnail ()Lkotlinx/coroutines/flow/StateFlow;
@@ -11441,46 +11441,80 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 	public fun registerBackCallback (Lde/connect2x/trixnity/messenger/util/BackCallback;)V
 }
 
-public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails {
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JJJJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$File;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$File;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Image;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Image;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Video;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Video;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun mapProgressToProgressElement (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLimits {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLimits;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLimits;JJILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDownload ()J
+	public final fun getMemory ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
-public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails$DefaultImpls {
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JJJJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$File;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$File;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Image;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Image;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Video;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static fun loadThumbnail (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails;Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Video;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLoader {
+	public fun <init> (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/media/MediaService;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLimits;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/media/MediaService;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLimits;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun loadThumbnailOnly (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun loadThumbnailOrOriginal (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource;IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun loadThumbnailOrOriginal$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailLoader;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
-public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailsImpl : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/Thumbnails {
-	public static final field Companion Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailsImpl$Companion;
-	public fun <init> ()V
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JJJJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/ThumbnailInfo;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/String;Lde/connect2x/trixnity/core/model/events/m/room/FileBasedInfo;JLkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$File;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$File;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Image;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Image;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Video;Lkotlin/jvm/functions/Function1;JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun loadThumbnail (Lkotlinx/coroutines/CoroutineScope;Lde/connect2x/trixnity/client/MatrixClient;Lde/connect2x/trixnity/core/model/events/m/room/RoomMessageEventContent$FileBased$Video;Lkotlin/jvm/functions/Function1;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun mapProgressToProgressElement (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource {
 }
 
-public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailsImpl$Companion {
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource {
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;)V
+	public final fun component1 ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;
+	public final fun component2 ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;
+	public final fun copy (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOriginal ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;
+	public final fun getThumbnail ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File {
+	public fun <init> (Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/Long;)V
+	public final fun component1 ()Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/Long;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;Ljava/lang/Long;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Encrypted$File;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lde/connect2x/trixnity/core/model/events/m/room/EncryptedFile;
+	public final fun getSize ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource {
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;)V
+	public final fun component1 ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;
+	public final fun component2 ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;
+	public final fun copy (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOriginal ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;
+	public final fun getThumbnail ()Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/util/ThumbnailSource$Unencrypted$File;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSize ()Ljava/lang/Long;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/roomlist/AccountViewModel {

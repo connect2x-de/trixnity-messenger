@@ -25,7 +25,7 @@ import de.connect2x.trixnity.messenger.createTestDefaultTrixnityMessengerModules
 import de.connect2x.trixnity.messenger.resetMocks
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.util.BasicFileDescriptor
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
+import de.connect2x.trixnity.messenger.util.InMemoryPlatformMedia
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.utils.toByteArrayFlow
 import dev.mokkery.answering.calls
@@ -61,7 +61,6 @@ class ImagePackViewModelTest {
     private val roomService = mock<RoomService>()
     private val userService = mock<UserService>()
     private val mediaService = mock<MediaService>()
-    private val thumbnails = mock<Thumbnails>()
     private val roomName = mock<RoomName>()
     private val api = mock<MatrixClientServerApiClient>()
     private val roomApi = mock<RoomApiClient>()
@@ -70,7 +69,7 @@ class ImagePackViewModelTest {
     private val roomPacks = MutableStateFlow<Map<String, Flow<StateBaseEvent<ImagePackEventContent>?>>>(emptyMap())
 
     init {
-        resetMocks(matrixClient, roomService, userService, mediaService, thumbnails, roomName, api, roomApi, userApi)
+        resetMocks(matrixClient, roomService, userService, mediaService, roomName, api, roomApi, userApi)
         every { matrixClient.di } returns
             koinApplication {
                     modules(
@@ -78,12 +77,13 @@ class ImagePackViewModelTest {
                             single { roomService }
                             single { userService }
                             single { mediaService }
-                            single { thumbnails }
                             single { configuration }
                         }
                     )
                 }
                 .koin
+        everySuspend { mediaService.isMediaCached(any()) } returns false
+        everySuspend { mediaService.isThumbnailCached(any(), any(), any(), any()) } returns false
         every { matrixClient.userId } returns userId
         every { matrixClient.api } returns api
         every { api.room } returns roomApi
@@ -135,26 +135,11 @@ class ImagePackViewModelTest {
         var requests = 0
         val bytes = byteArrayOf(1, 2, 3)
         everySuspend {
-            thumbnails.loadThumbnail(
-                coroutineScope = any(),
-                matrixClient = matrixClient,
-                thumbnailFile = any(),
-                thumbnailUrl = any(),
-                thumbnailInfo = any(),
-                file = any(),
-                fileUrl = any(),
-                fileInfo = any(),
-                sizeInBytes = any(),
-                onProgress = any(),
-                maxMediaSizeInMemory = 4L * 1024 * 1024,
-                maxDownloadSize = 4L * 1024 * 1024,
-                width = 256L,
-                height = 256L,
-            )
+            mediaService.getThumbnail(any(), 256L, 256L, 4L * 1024 * 1024, method = any(), onProgress = any())
         } calls
             {
                 requests++
-                bytes
+                Result.success(InMemoryPlatformMedia(bytes))
             }
         val cut = cut()
         backgroundScope.launch { cut.packs.collect() }
@@ -656,7 +641,6 @@ class ImagePackViewModelTest {
                                     createTestDefaultTrixnityMessengerModules(mapOf(userId to matrixClient)) +
                                         module {
                                             single<RoomName> { roomName }
-                                            single<Thumbnails> { thumbnails }
                                             single { configuration }
                                         }
                                 )
