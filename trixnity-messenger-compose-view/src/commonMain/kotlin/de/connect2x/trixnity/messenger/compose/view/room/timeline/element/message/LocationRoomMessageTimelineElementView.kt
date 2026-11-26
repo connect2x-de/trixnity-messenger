@@ -44,8 +44,13 @@ class LocationRoomMessageTimelineElementViewImpl : LocationRoomMessageTimelineEl
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Location, index: Int) {
-        LocationMessageElement(holder, element, isPreview = true, index = index)
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Location) {
+        LocationMessageElement(holder, element, isPreview = true, index = 0)
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Location) {
+        LocationMessageElement(holder, element, isPreview = true, index = 0)
     }
 
     @Composable

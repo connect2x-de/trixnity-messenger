@@ -63,7 +63,14 @@ class VerificationDoneMessageTimelineElementViewImpl : VerificationDoneMessageTi
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: VerificationDoneTimelineElementViewModel,
-        index: Int,
+    ) {
+        VerificationDoneElement(holder, element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: VerificationDoneTimelineElementViewModel,
     ) {
         VerificationDoneElement(holder, element)
     }

@@ -139,7 +139,5 @@ private fun ColumnScope.MessageContentHistorySwitch(
 private fun MessageContent(messageHolder: TimelineElementHolderViewModel) {
     val element = messageHolder.element.collectAsState().value
     val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
-    Column {
-        element?.let { element -> timelineElementViewSelector.createAsPreview(messageHolder, element, index = 0) }
-    }
+    Column { element?.let { element -> timelineElementViewSelector.createInMetadata(messageHolder, element) } }
 }

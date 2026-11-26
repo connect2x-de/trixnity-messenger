@@ -78,12 +78,25 @@ class VideoRoomMessageTimelineElementViewImpl : VideoRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Video, index: Int) {
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Video) {
         FileBasedRoomMessageTimelineElement(
             holder,
             element,
             isPreview = true,
-            index = index,
+            index = 0,
+            overlay = { VideoMessageElementOverlay(element) },
+        ) { openActionMenu, saveAttachment ->
+            VideoMessageContent(holder, element, openActionMenu, saveAttachment)
+        }
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Video) {
+        FileBasedRoomMessageTimelineElement(
+            holder,
+            element,
+            isPreview = true,
+            index = 0,
             overlay = { VideoMessageElementOverlay(element) },
         ) { openActionMenu, saveAttachment ->
             VideoMessageContent(holder, element, openActionMenu, saveAttachment)

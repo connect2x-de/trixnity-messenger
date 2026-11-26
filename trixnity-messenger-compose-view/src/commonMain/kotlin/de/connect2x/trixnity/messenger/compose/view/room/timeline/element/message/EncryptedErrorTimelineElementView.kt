@@ -50,9 +50,18 @@ class EncryptedErrorTimelineElementViewImpl : EncryptedErrorTimelineElementView 
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: EncryptedErrorTimelineElementViewModel,
-        index: Int,
     ) {
-        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = index) { _ ->
+        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = 0) { _ ->
+            EncryptedMessageErrorElement()
+        }
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: EncryptedErrorTimelineElementViewModel,
+    ) {
+        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = 0) { _ ->
             EncryptedMessageErrorElement()
         }
     }

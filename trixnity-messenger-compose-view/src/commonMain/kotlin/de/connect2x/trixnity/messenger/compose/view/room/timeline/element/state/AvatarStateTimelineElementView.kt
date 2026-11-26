@@ -41,10 +41,14 @@ class AvatarStateTimelineElementViewImpl : AvatarStateTimelineElementView {
     }
 
     @Composable
-    override fun createAsPreview(
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: AvatarStateTimelineElementViewModel) {
+        StateElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
         holder: TimelineElementHolderViewModel,
         element: AvatarStateTimelineElementViewModel,
-        index: Int,
     ) {
         StateElement(element)
     }

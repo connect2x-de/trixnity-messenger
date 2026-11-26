@@ -24,7 +24,9 @@ interface TimelineElementView<V : TimelineElementViewModel<*>> {
 
     @Composable fun createInTimeline(holder: BaseTimelineElementHolderViewModel, element: V, index: Int)
 
-    @Composable fun createAsPreview(holder: TimelineElementHolderViewModel, element: V, index: Int)
+    @Composable fun createAsPreview(holder: TimelineElementHolderViewModel, element: V)
+
+    @Composable fun createInMetadata(holder: TimelineElementHolderViewModel, element: V)
 
     @Composable
     fun createReplyInTimeline(
@@ -77,11 +79,10 @@ object EmptyTimelineElementView : TimelineElementView<TimelineElementViewModel<*
     ) {}
 
     @Composable
-    override fun createAsPreview(
-        holder: TimelineElementHolderViewModel,
-        element: TimelineElementViewModel<*>,
-        index: Int,
-    ) {}
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: TimelineElementViewModel<*>) {}
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: TimelineElementViewModel<*>) {}
 
     @Composable
     override fun createReplyInSendMessage(

@@ -195,7 +195,7 @@ class AppearanceSettingsSizeViewImpl : AppearanceSettingsSizeView {
 private fun MessagePreviewContent(messageHolder: TimelineElementHolderViewModel) {
     val element = messageHolder.element.collectAsState().value
     val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
-    Column { element?.let { element -> timelineElementViewSelector.createAsPreview(messageHolder, element, 0) } }
+    Column { element?.let { element -> timelineElementViewSelector.createAsPreview(messageHolder, element) } }
 }
 
 private class PreviewTimelineElementViewModel1 : TimelineElementHolderViewModel {

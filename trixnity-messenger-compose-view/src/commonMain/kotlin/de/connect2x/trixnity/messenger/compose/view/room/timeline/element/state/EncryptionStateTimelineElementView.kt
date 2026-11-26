@@ -45,7 +45,14 @@ class EncryptionStateTimelineElementViewImpl : EncryptionStateTimelineElementVie
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: EncryptionStateTimelineElementViewModel,
-        index: Int,
+    ) {
+        StateElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: EncryptionStateTimelineElementViewModel,
     ) {
         StateElement(element)
     }

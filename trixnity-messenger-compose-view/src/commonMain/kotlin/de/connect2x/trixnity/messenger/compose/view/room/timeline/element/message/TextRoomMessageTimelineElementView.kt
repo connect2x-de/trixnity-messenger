@@ -32,8 +32,13 @@ class TextRoomMessageTimelineElementViewImpl : TextRoomMessageTimelineElementVie
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Text, index: Int) {
-        TextBasedRoomMessageTimelineElementView(holder, element, isPreview = true, index = index)
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Text) {
+        TextBasedRoomMessageTimelineElementView(holder, element, isPreview = true, index = 0)
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Text) {
+        TextBasedRoomMessageTimelineElementView(holder, element, isPreview = true, index = 0)
     }
 
     @Composable

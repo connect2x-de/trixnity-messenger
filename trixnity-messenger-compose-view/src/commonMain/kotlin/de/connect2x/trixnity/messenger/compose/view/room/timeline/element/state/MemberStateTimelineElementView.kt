@@ -71,10 +71,15 @@ class MemberStateTimelineElementViewImpl : MemberStateTimelineElementView {
     }
 
     @Composable
-    override fun createAsPreview(
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: MemberStateTimelineElementViewModel) {
+        StateElement(element)
+        RejoinRoomInfoSwitcher(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
         holder: TimelineElementHolderViewModel,
         element: MemberStateTimelineElementViewModel,
-        index: Int,
     ) {
         StateElement(element)
         RejoinRoomInfoSwitcher(element)
