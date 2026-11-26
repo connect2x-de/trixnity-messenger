@@ -1231,6 +1231,22 @@ open class I18nView(
         DE - "Zeige Nachrichtenhistorie"
     }
 
+    open fun timelineElementMetadataTrustBackup() = translate {
+        EN - "This message was restored from a backup. Its authenticity cannot be fully verified."
+        DE -
+            "Diese Nachricht wurde aus einer Sicherung wiederhergestellt. Ihre Echtheit kann nicht vollständig überprüft werden."
+    }
+
+    open fun timelineElementMetadataTrustShared() = translate {
+        EN - "This message was shared with you."
+        DE - "Diese Nachricht wurde mit Ihnen geteilt."
+    }
+
+    open fun timelineElementMetadataTrustSharedBy() = translate {
+        EN - "Shared by"
+        DE - "Geteilt von"
+    }
+
     open fun timelineElementMetadataReadersAndReactions() = translate {
         EN - "Seen and reacted by"
         DE - "Leser und Reaktionen"

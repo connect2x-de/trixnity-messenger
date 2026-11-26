@@ -69,7 +69,14 @@ class EncryptedWaitTimelineElementViewImpl : EncryptedWaitTimelineElementView {
         holder: TimelineElementHolderViewModel,
         element: EncryptedWaitTimelineElementViewModel,
     ) {
-        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = 0) { _ ->
+        MessageBubble(
+            holder,
+            needsMaxWidth = false,
+            isPreview = true,
+            isMentioned = false,
+            index = 0,
+            showTrustState = true,
+        ) { _ ->
             EncryptedMessageWaitElement()
         }
     }

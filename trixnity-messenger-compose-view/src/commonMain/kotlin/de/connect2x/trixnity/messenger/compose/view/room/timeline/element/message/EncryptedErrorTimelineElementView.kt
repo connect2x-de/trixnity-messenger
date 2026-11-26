@@ -61,7 +61,14 @@ class EncryptedErrorTimelineElementViewImpl : EncryptedErrorTimelineElementView 
         holder: TimelineElementHolderViewModel,
         element: EncryptedErrorTimelineElementViewModel,
     ) {
-        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = 0) { _ ->
+        MessageBubble(
+            holder,
+            needsMaxWidth = false,
+            isPreview = true,
+            isMentioned = false,
+            index = 0,
+            showTrustState = true,
+        ) { _ ->
             EncryptedMessageErrorElement()
         }
     }

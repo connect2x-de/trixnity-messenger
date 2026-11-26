@@ -64,7 +64,7 @@ class StickerTimelineElementViewImpl : StickerTimelineElementView {
 
     @Composable
     override fun createInMetadata(holder: TimelineElementHolderViewModel, element: StickerTimelineElementViewModel) {
-        StickerMessageBubble(holder, element, index = 0, isPreview = true)
+        StickerMessageBubble(holder, element, index = 0, isPreview = true, showTrustState = true)
     }
 
     @Composable
@@ -116,6 +116,7 @@ private fun StickerMessageBubble(
     element: StickerTimelineElementViewModel,
     index: Int,
     isPreview: Boolean,
+    showTrustState: Boolean = false,
 ) {
     val defaultStyle =
         if (holder.isByMe) {
@@ -139,6 +140,7 @@ private fun StickerMessageBubble(
         isMentioned = element.isMentioned,
         index = index,
         messageBubbleStyle = transparentStyle,
+        showTrustState = showTrustState,
     )
 }
 

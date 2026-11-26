@@ -98,6 +98,7 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
             displayProgressOverElement = true,
             index = 0,
             overlay = { ImageMessageElementOverlay(element) },
+            showTrustState = true,
         ) { showActionMenu, onSave ->
             MessageImage(element, showActionMenu, onSave)
         }

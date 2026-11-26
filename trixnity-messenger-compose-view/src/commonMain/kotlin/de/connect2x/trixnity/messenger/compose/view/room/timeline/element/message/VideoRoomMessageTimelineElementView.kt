@@ -98,6 +98,7 @@ class VideoRoomMessageTimelineElementViewImpl : VideoRoomMessageTimelineElementV
             isPreview = true,
             index = 0,
             overlay = { VideoMessageElementOverlay(element) },
+            showTrustState = true,
         ) { openActionMenu, saveAttachment ->
             VideoMessageContent(holder, element, openActionMenu, saveAttachment)
         }

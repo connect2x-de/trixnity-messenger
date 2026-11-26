@@ -31,6 +31,7 @@ interface MessageBubbleView {
         isPreview: Boolean,
         isMentioned: Boolean,
         index: Int,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
     )
 
@@ -43,6 +44,7 @@ interface MessageBubbleView {
         isMentioned: Boolean,
         index: Int,
         messageBubbleStyle: SurfaceStyle,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
     )
 }
@@ -55,10 +57,11 @@ fun MessageBubble(
     isPreview: Boolean,
     isMentioned: Boolean,
     index: Int,
+    showTrustState: Boolean = false,
     content: @Composable (showActionMenu: () -> Unit) -> Unit,
 ) {
     DI.get<MessageBubbleView>()
-        .create(holder, needsMaxWidth, additionalContextActions, isPreview, isMentioned, index, content)
+        .create(holder, needsMaxWidth, additionalContextActions, isPreview, isMentioned, index, showTrustState, content)
 }
 
 @Composable
@@ -70,10 +73,20 @@ internal fun MessageBubble(
     isMentioned: Boolean,
     index: Int,
     messageBubbleStyle: SurfaceStyle?,
+    showTrustState: Boolean = false,
     content: @Composable (showActionMenu: () -> Unit) -> Unit,
 ) {
     if (messageBubbleStyle == null) {
-        MessageBubble(holder, needsMaxWidth, additionalContextActions, isPreview, isMentioned, index, content)
+        MessageBubble(
+            holder,
+            needsMaxWidth,
+            additionalContextActions,
+            isPreview,
+            isMentioned,
+            index,
+            showTrustState,
+            content,
+        )
         return
     }
     DI.get<MessageBubbleView>()
@@ -85,6 +98,7 @@ internal fun MessageBubble(
             isMentioned,
             index,
             messageBubbleStyle,
+            showTrustState,
             content,
         )
 }
@@ -98,6 +112,7 @@ class MessageBubbleViewImpl : MessageBubbleView {
         isPreview: Boolean,
         isMentioned: Boolean,
         index: Int,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
     ) {
         createMessageBubble(
@@ -108,6 +123,7 @@ class MessageBubbleViewImpl : MessageBubbleView {
             isMentioned,
             index,
             null,
+            showTrustState,
             content,
         )
     }
@@ -121,6 +137,7 @@ class MessageBubbleViewImpl : MessageBubbleView {
         isMentioned: Boolean,
         index: Int,
         messageBubbleStyle: SurfaceStyle,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
     ) {
         createMessageBubble(
@@ -131,6 +148,7 @@ class MessageBubbleViewImpl : MessageBubbleView {
             isMentioned,
             index,
             messageBubbleStyle,
+            showTrustState,
             content,
         )
     }
@@ -144,6 +162,7 @@ class MessageBubbleViewImpl : MessageBubbleView {
         isMentioned: Boolean,
         index: Int,
         messageBubbleStyle: SurfaceStyle?,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
     ) {
         val timelineElementHolder = holder.asTimelineElementHolder()
@@ -177,6 +196,7 @@ class MessageBubbleViewImpl : MessageBubbleView {
                     index = index,
                     messageBubbleStyle = messageBubbleStyle,
                     onRedact = { timelineElementHolder?.redact() },
+                    showTrustState = showTrustState,
                     content = content,
                 )
                 if (isPreview.not()) {

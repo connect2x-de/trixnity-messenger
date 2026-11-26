@@ -66,7 +66,9 @@ class FileRoomMessageTimelineElementViewImpl : FileRoomMessageTimelineElementVie
 
     @Composable
     override fun createInMetadata(holder: TimelineElementHolderViewModel, element: File) {
-        FileBasedRoomMessageTimelineElement(holder, element, isPreview = true, index = 0) { showActionMenu, onSave ->
+        FileBasedRoomMessageTimelineElement(holder, element, isPreview = true, index = 0, showTrustState = true) {
+            showActionMenu,
+            onSave ->
             MessageFile(element, showActionMenu, onSave)
         }
     }

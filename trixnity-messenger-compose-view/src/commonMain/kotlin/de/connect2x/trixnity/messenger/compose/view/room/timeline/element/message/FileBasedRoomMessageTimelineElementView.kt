@@ -20,6 +20,7 @@ interface FileBasedRoomMessageTimelineElementView {
         displayProgressOverElement: Boolean,
         index: Int,
         overlay: (@Composable BoxScope.() -> Unit)?,
+        showTrustState: Boolean,
         content: @Composable ColumnScope.(showActionMenu: () -> Unit, onSave: () -> Unit) -> Unit,
     )
 }
@@ -33,10 +34,21 @@ fun FileBasedRoomMessageTimelineElement(
     displayProgressOverElement: Boolean = false,
     index: Int,
     overlay: (@Composable BoxScope.() -> Unit)? = null,
+    showTrustState: Boolean = false,
     content: @Composable ColumnScope.(showActionMenu: () -> Unit, onSave: () -> Unit) -> Unit,
 ) {
     DI.get<FileBasedRoomMessageTimelineElementView>()
-        .create(holder, element, isPreview, displayProgress, displayProgressOverElement, index, overlay, content)
+        .create(
+            holder,
+            element,
+            isPreview,
+            displayProgress,
+            displayProgressOverElement,
+            index,
+            overlay,
+            showTrustState,
+            content,
+        )
 }
 
 class FileBasedRoomMessageTimelineElementViewImpl : FileBasedRoomMessageTimelineElementView {
@@ -49,6 +61,7 @@ class FileBasedRoomMessageTimelineElementViewImpl : FileBasedRoomMessageTimeline
         displayProgressOverElement: Boolean,
         index: Int,
         overlay: (@Composable BoxScope.() -> Unit)?,
+        showTrustState: Boolean,
         content: @Composable ColumnScope.(showActionMenu: () -> Unit, onSave: () -> Unit) -> Unit,
     ) {
         FileBasedTimelineElement(
@@ -73,6 +86,7 @@ class FileBasedRoomMessageTimelineElementViewImpl : FileBasedRoomMessageTimeline
                     onClose = onClose,
                 )
             },
+            showTrustState = showTrustState,
         )
     }
 }
