@@ -78,12 +78,12 @@ public interface LocalMedia {
   public fun selectAudioDevice(audioDevice: AudioDevice)
 
   /** Selects the camera to be used. */
-  public fun selectCamera(deviceName: String)
+  public suspend fun selectCamera(deviceName: String)
 
   /**
    * Switches the position of the camera, if able.
    *
    * @see switchCamera
    */
-  public fun switchCamera()
+  public suspend fun switchCamera()
 }

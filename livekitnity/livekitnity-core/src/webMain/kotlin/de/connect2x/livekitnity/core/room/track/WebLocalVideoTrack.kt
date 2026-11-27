@@ -3,8 +3,11 @@ package de.connect2x.livekitnity.core.room.track
 import de.connect2x.livekitnity.api.room.track.CameraPosition
 import de.connect2x.livekitnity.api.room.track.WebLocalVideoTrack
 import de.connect2x.livekitnity.api.room.track.WebTrack
+import de.connect2x.livekitnity.core.WebCameraEnumerator
 import de.connect2x.livekitnity.core.platform.Converter
+import kotlin.js.toJsString
 import org.w3c.dom.HTMLVideoElement
+import org.w3c.dom.mediacapture.ConstrainDOMStringParameters
 
 internal fun WebLocalVideoTrack(
     localVideoTrack: livekit.LocalVideoTrack,
@@ -55,11 +58,36 @@ private constructor(
     localVideoTrack.detach(element)
   }
 
-  // TODO(fhilgers): implement switchCamera
-  override fun switchCamera(
+  override suspend fun switchCamera(
       deviceId: String?,
       position: CameraPosition?,
   ) {
-    println("An operation is not implemented: WebLocalVideoTrack.switchCamera")
+    var targetDeviceId = deviceId
+    if (deviceId == null && position == null) {
+      // select next camera
+      val enumerator = WebCameraEnumerator()
+      val cameras = enumerator.getDeviceIds()
+      if (cameras.size < 2) return
+      targetDeviceId = cameras[(cameras.indexOf(this.deviceId) + 1) % cameras.size]
+    }
+    if (targetDeviceId != null) {
+      val constraint =
+          livekit.DeviceConstraint(
+              ConstrainDOMStringParameters(exact = targetDeviceId.toJsString()),
+          )
+      check(Converter.await(localVideoTrack.setDeviceId(constraint)).toBoolean()) {
+        "The requested camera could not be selected"
+      }
+    } else {
+      val options = livekit.VideoCaptureOptions {
+        this.facingMode =
+            when (position) {
+              CameraPosition.FRONT -> livekit.FacingModes.User
+              CameraPosition.BACK -> livekit.FacingModes.Environment
+              null -> null
+            }
+      }
+      Converter.await(localVideoTrack.restartTrack(options))
+    }
   }
 }

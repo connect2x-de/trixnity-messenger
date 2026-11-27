@@ -54,8 +54,8 @@ internal class LocalMediaImpl(
     private val setCameraFn: suspend (Boolean) -> Boolean,
     private val setScreenShareFn: suspend (Boolean) -> Boolean,
     private val selectAudioDeviceFn: (AudioDevice) -> Unit?,
-    private val selectCameraFn: (String) -> Unit?,
-    private val switchCameraFn: () -> Unit?,
+    private val selectCameraFn: suspend (String) -> Unit,
+    private val switchCameraFn: suspend () -> Unit,
     override val cameraEnumerator: CameraEnumerator,
 ) : LocalMedia {
   override val microphoneTrack by microphoneTrackState
@@ -88,11 +88,11 @@ internal class LocalMediaImpl(
     selectAudioDeviceFn(audioDevice)
   }
 
-  override fun selectCamera(deviceName: String) {
+  override suspend fun selectCamera(deviceName: String) {
     selectCameraFn(deviceName)
   }
 
-  override fun switchCamera() {
+  override suspend fun switchCamera() {
     switchCameraFn()
   }
 }
@@ -186,14 +186,15 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
 
   val selectCameraFn =
       remember(room) {
-        { deviceName: String ->
+        val fn: suspend (String) -> Unit = { deviceName: String ->
           val cameraTrack = cameraState.value?.publication?.track as? LocalVideoTrack
           cameraTrack?.switchCamera(deviceId = deviceName)
         }
+        return@remember fn
       }
   val switchCameraFn =
       remember(room) {
-        {
+        val fn: suspend () -> Unit = {
           val cameraTrack = cameraState.value?.publication?.track as? LocalVideoTrack
           if (cameraTrack != null) {
             val newPosition = cameraTrack.position?.flipped()
@@ -202,6 +203,7 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
             }
           }
         }
+        return@remember fn
       }
 
   val setMicrophoneFn =
