@@ -62,14 +62,6 @@ public interface LocalMedia {
    */
   public val selectedCameraId: String?
 
-  /**
-   * Whether the camera can switch position (i.e. from front facing to back facing camera, and
-   * vice-versa).
-   *
-   * @see switchCamera
-   */
-  public val cameraCanSwitchPosition: Boolean
-
   // Should this be here?
   public val cameraEnumerator: CameraEnumerator
 

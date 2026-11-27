@@ -18,6 +18,7 @@ package de.connect2x.livekitnity.compose.state
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -46,10 +47,9 @@ internal class LocalMediaImpl(
     isCameraEnabledState: State<Boolean>,
     isScreenShareEnabledState: State<Boolean>,
     audioDevicesState: SnapshotStateList<AudioDevice>,
-    cameraDevicesState: SnapshotStateList<String>,
+    cameraDevicesState: State<List<String>>,
     selectedAudioDeviceState: State<AudioDevice?>,
     selectedCameraState: State<String?>,
-    canSwitchPositionState: State<Boolean>,
     private val setMicrophoneFn: suspend (Boolean) -> Boolean,
     private val setCameraFn: suspend (Boolean) -> Boolean,
     private val setScreenShareFn: suspend (Boolean) -> Boolean,
@@ -67,11 +67,10 @@ internal class LocalMediaImpl(
   override val isScreenShareEnabled by isScreenShareEnabledState
 
   override val audioDevices = audioDevicesState
-  override val cameraDevices = cameraDevicesState
+  override val cameraDevices by cameraDevicesState
 
   override val selectedAudioDevice by selectedAudioDeviceState
   override val selectedCameraId by selectedCameraState
-  override val cameraCanSwitchPosition by canSwitchPositionState
 
   override suspend fun setMicrophoneEnabled(enabled: Boolean) {
     setMicrophoneFn(enabled)
@@ -174,9 +173,9 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
   val enumerator = remember {
     liveKit.createCameraEnumerator()
   }
-  val availableCameras = remember {
-    val devices = enumerator.deviceNames
-    mutableStateListOf(*devices.toTypedArray())
+  val availableCameras = remember { mutableStateOf(emptyList<String>()) }
+  LaunchedEffect(enumerator, isCameraEnabledState.value) {
+    availableCameras.value = enumerator.getDeviceIds()
   }
   val selectedCameraState = remember {
     derivedStateOf {
@@ -185,16 +184,6 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
     }
   }
 
-  val canSwitchPositionState = remember {
-    derivedStateOf {
-      val deviceName = selectedCameraState.value
-      if (deviceName == null) {
-        false
-      } else {
-        enumerator.isBackFacing(deviceName) || enumerator.isFrontFacing(deviceName)
-      }
-    }
-  }
   val selectCameraFn =
       remember(room) {
         { deviceName: String ->
@@ -247,7 +236,6 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
             cameraDevicesState = availableCameras,
             selectedAudioDeviceState = selectedAudioDeviceState,
             selectedCameraState = selectedCameraState,
-            canSwitchPositionState = canSwitchPositionState,
             setMicrophoneFn = setMicrophoneFn,
             setCameraFn = setCameraFn,
             setScreenShareFn = setScreenShareFn,

@@ -889,15 +889,12 @@ internal class Converter(private val context: Context) {
 
     fun toCommon(original: livekit.org.webrtc.CameraEnumerator): CameraEnumerator {
       return object : CameraEnumerator {
-        override val deviceNames: List<String>
-          get() = original.deviceNames.toList()
-
-        override fun isBackFacing(deviceName: String): Boolean {
-          return original.isBackFacing(deviceName)
+        override suspend fun getDeviceIds(): List<String> {
+          return original.deviceNames.toList()
         }
 
-        override fun isFrontFacing(deviceName: String): Boolean {
-          return original.isFrontFacing(deviceName)
+        override fun getDeviceLabel(deviceId: String): String {
+          return deviceId
         }
       }
     }

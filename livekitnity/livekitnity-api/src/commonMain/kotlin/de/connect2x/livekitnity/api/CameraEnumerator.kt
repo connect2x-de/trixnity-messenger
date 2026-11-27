@@ -1,9 +1,7 @@
 package de.connect2x.livekitnity.api
 
 public interface CameraEnumerator {
-  public val deviceNames: List<String>
+  public suspend fun getDeviceIds(): List<String>
 
-  public fun isBackFacing(deviceName: String): Boolean
-
-  public fun isFrontFacing(deviceName: String): Boolean
+  public fun getDeviceLabel(deviceId: String): String
 }
