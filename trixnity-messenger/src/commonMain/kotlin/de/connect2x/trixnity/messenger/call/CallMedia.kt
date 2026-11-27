@@ -41,6 +41,15 @@ data class CallParticipant(
     val video: CallVideo?,
 )
 
+@TrixnityMessengerCallApi data class CallCameraDevice(val id: String, val label: String)
+
+@TrixnityMessengerCallApi
+data class CallCameraSelection(
+    val devices: List<CallCameraDevice> = emptyList(),
+    val selectedId: String? = null,
+    val loading: Boolean = false,
+)
+
 @TrixnityMessengerCallApi
 data class CallMediaState(
     val connection: CallConnectionState = CallConnectionState.CONNECTING,
@@ -50,6 +59,7 @@ data class CallMediaState(
     val changingMedia: Boolean = false,
     val error: CallMediaError? = null,
     val participantsUnavailable: Boolean = false,
+    val cameraSelection: CallCameraSelection? = null,
 )
 
 @TrixnityMessengerCallApi
@@ -61,6 +71,10 @@ interface CallMedia {
     fun toggleMicrophone()
 
     fun toggleCamera()
+
+    fun refreshCameras()
+
+    fun selectCamera(deviceId: String? = null)
 }
 
 @TrixnityMessengerCallApi

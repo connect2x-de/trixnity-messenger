@@ -48,6 +48,10 @@ interface CallSession : AutoCloseable {
     fun toggleMicrophone()
 
     fun toggleCamera()
+
+    fun refreshCameras()
+
+    fun selectCamera(deviceId: String? = null)
 }
 
 @TrixnityMessengerCallApi
@@ -109,6 +113,14 @@ internal class CallSessionImpl(
 
     override fun toggleMicrophone() {
         media.value?.toggleMicrophone()
+    }
+
+    override fun refreshCameras() {
+        media.value?.refreshCameras()
+    }
+
+    override fun selectCamera(deviceId: String?) {
+        media.value?.selectCamera(deviceId)
     }
 
     override fun toggleCamera() {
