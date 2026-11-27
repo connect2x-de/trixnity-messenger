@@ -11,7 +11,11 @@ actual fun platformMatrixMessengerSettingsHolderModule(): Module = module {
     single<MatrixMessengerSettingsHolder> {
             val rootPath = get<RootPath>().path
             MatrixMessengerSettingsHolderImpl(
-                FileSystemSettingsStorage(path = rootPath.resolve("settings.json"), fileSystem = get())
+                FileSystemSettingsStorage(
+                    path = rootPath.resolve("settings.json"),
+                    tmpPath = rootPath.resolve("settings.json.tmp"),
+                    fileSystem = get(),
+                )
             )
         }
         .bind<SettingsHolder<*>>()

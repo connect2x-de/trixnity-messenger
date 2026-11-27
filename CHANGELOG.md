@@ -31,6 +31,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK,ANDROID: Disabled various notification services by default in manifest and only enable when needed
 - INTERNAL: Reuse the client layout for profile selection
 - SDK, UI: Display a custom room list preview for supported events, including a simplified rich text
+- SDK: Guard file based settings against corruption due to crash induced unfinished writes
 
 ### Deprecated
 - `RoomListElementViewModel.lastMessage` in favor of configurable last messages via

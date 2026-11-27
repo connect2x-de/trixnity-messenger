@@ -18903,7 +18903,7 @@ final class de.connect2x.trixnity.messenger.export/OkioFileBasedExportRoomSinkWr
 
 // Targets: [ios]
 final class de.connect2x.trixnity.messenger.settings/FileSystemSettingsStorage : de.connect2x.trixnity.messenger.settings/SettingsStorage { // de.connect2x.trixnity.messenger.settings/FileSystemSettingsStorage|null[0]
-    constructor <init>(okio/Path, okio/FileSystem) // de.connect2x.trixnity.messenger.settings/FileSystemSettingsStorage.<init>|<init>(okio.Path;okio.FileSystem){}[0]
+    constructor <init>(okio/Path, okio/Path, okio/FileSystem) // de.connect2x.trixnity.messenger.settings/FileSystemSettingsStorage.<init>|<init>(okio.Path;okio.Path;okio.FileSystem){}[0]
 
     final suspend fun read(): kotlin/String? // de.connect2x.trixnity.messenger.settings/FileSystemSettingsStorage.read|read(){}[0]
     final suspend fun write(kotlin/String) // de.connect2x.trixnity.messenger.settings/FileSystemSettingsStorage.write|write(kotlin.String){}[0]
