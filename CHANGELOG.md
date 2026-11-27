@@ -50,6 +50,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Offer users who knocked on a room for invitation and hide banned users when adding members
 - SDK,UI: User unable to browse sticker packs in readonly rooms
 - SDK,UI: Fix visual layout of the sticker picker
+- ANDROID: Match the landscape camera cutout bar to the light or dark appearance
 
 ### Security
 
