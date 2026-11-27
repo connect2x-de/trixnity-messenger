@@ -11,6 +11,7 @@ import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.lognity.api.logger.warn
 import de.connect2x.trixnity.core.MSC4143
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerCallApi
+import de.connect2x.trixnity.messenger.call.CallCameraSelection
 import de.connect2x.trixnity.messenger.call.CallConnectionState
 import de.connect2x.trixnity.messenger.call.CallMedia
 import de.connect2x.trixnity.messenger.call.CallMediaError
@@ -23,6 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +63,9 @@ internal class LiveKitCallMedia(
     private val rooms = MutableStateFlow<Rooms?>(null)
     private val controls = CallMediaControls(requestPermission)
     private val publishingFailed = MutableStateFlow(false)
+
+    private val cameraSelection = MutableStateFlow(CallCameraSelection())
+    private var cameraScope: CoroutineScope? = null
 
     init {
         scope.launch {
@@ -336,7 +341,45 @@ internal class LiveKitCallMedia(
                     participantsUnavailable = flags.unavailable,
                 )
             }
+            .combine(cameraSelection) { media, selection -> media.copy(cameraSelection = selection) }
             .stateIn(scope, SharingStarted.Eagerly, CallMediaState())
+
+    override fun refreshCameras() {
+        cameraOperation { room ->
+            cameraSelection.value = cameraSelection.value.copy(loading = true)
+            try {
+                val devices = callCameraDevices(liveKit)
+                val selectedId = cameraTrack(room)?.deviceId?.takeIf { id -> devices.any { it.id == id } }
+                cameraSelection.value = CallCameraSelection(devices, selectedId)
+            } finally {
+                cameraSelection.value = cameraSelection.value.copy(loading = false)
+            }
+        }
+    }
+
+    override fun selectCamera(deviceId: String?) {
+        cameraOperation { room ->
+            if (!controls.cameraEnabled.value || !room.localParticipant.isCameraEnabled.value) return@cameraOperation
+            val track = cameraTrack(room) ?: return@cameraOperation
+            track.switchCamera(deviceId = deviceId)
+            cameraSelection.value = cameraSelection.value.copy(selectedId = deviceId ?: track.deviceId)
+        }
+    }
+
+    private fun cameraOperation(operation: suspend (Room) -> Unit) {
+        cameraScope?.launch {
+            val room = rooms.value?.publishing?.room ?: return@launch
+            try {
+                operation(room)
+                controls.error.compareAndSet(CallMediaError.CAMERA, null)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Throwable) {
+                log.warn { "Camera operation failed: ${failure.message}" }
+                controls.error.value = CallMediaError.CAMERA
+            }
+        }
+    }
 
     override fun toggleMicrophone() {
         controls.toggle(CallPermissionKind.MICROPHONE)
@@ -350,9 +393,22 @@ internal class LiveKitCallMedia(
         controls.onPermissionRequestResult(kind, granted)
     }
 
-    private suspend fun bindMedia(room: Room): Unit = coroutineScope {
-        launch { bindMicrophone(room) }
-        launch { bindCamera(room) }
+    private suspend fun bindMedia(room: Room) {
+        coroutineScope {
+            cameraScope = this
+            try {
+                launch { bindMicrophone(room) }
+                launch { bindCamera(room) }
+                launch { bindCameraDevices(room) }
+                awaitCancellation()
+            } finally {
+                cameraScope = null
+            }
+        }
+    }
+
+    private suspend fun bindCameraDevices(room: Room) {
+        room.localParticipant.isCameraEnabled.collectLatest { enabled -> if (enabled) refreshCameras() }
     }
 
     private suspend fun bindMicrophone(room: Room) {
@@ -420,7 +476,7 @@ internal class LiveKitCallMedia(
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                     controls.onMediaChangeFailure(CallPermissionKind.CAMERA, enabled, participant.isCameraEnabled.value)
                 }
             }
