@@ -27,6 +27,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI: Added loading state to room settings join rule tab
 - INTERNAL: Enable Nav3 in Android staging builds
 - SDK,ANDROID: Disabled various notification services by default in manifest and only enable when needed
+- INTERNAL: Reuse the client layout for profile selection
 
 ### Deprecated
 

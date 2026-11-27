@@ -1,14 +1,11 @@
 package de.connect2x.trixnity.messenger.compose.view.profiles
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
+import de.connect2x.trixnity.messenger.compose.view.ClientViewLayout
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.multi.ProfileCreationViewModelFactory
@@ -31,7 +28,7 @@ class ProfilesViewImpl : ProfilesView {
         val profileManager = DI.get<ProfileManager>()
         val multiProfile = profileManager.isMultiProfileEnabled.collectAsState().value
         val existingProfiles = profileManager.profiles.collectAsState().value
-        Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+        ClientViewLayout {
             if (existingProfiles.isEmpty() || multiProfile == false) {
                 createAndUseDefaultUserProfile()
             } else {
