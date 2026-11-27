@@ -1459,6 +1459,12 @@ open class I18n(
         DE - "Verschlüsselungsalgorithmus wird nicht unterstützt."
     }
 
+    open fun timelineElementDecryptionErrorWithheld(reason: String?) = translate {
+        EN - "The sender intentionally did not share the keys for this message. Reason: ${reason?:commonUnknown()}"
+        DE -
+            "Der Absender hat die Schlüssel für diese Nachricht absichtlich nicht geteilt. Grund: ${reason?:commonUnknown()}"
+    }
+
     open fun timelineElementDecryptionErrorTimeout() = translate {
         EN - "Decryption took too much time."
         DE - "Entschlüsselung hat zu lange gedauert."

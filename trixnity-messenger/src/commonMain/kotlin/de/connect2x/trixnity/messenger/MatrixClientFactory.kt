@@ -139,6 +139,7 @@ class MatrixClientFactoryImpl(
     private fun MatrixClientConfiguration.configureDefault() {
         markOwnMessageAsRead = true
         enableExternalNotifications = true
+        excludeUntrustedDevices = false // TODO this line should be removed in future to exclude untrusted devices
         httpClientEngine = messengerConfiguration.httpClientEngine
         httpClientConfig = messengerConfiguration.httpClientConfig
         @OptIn(MSC3814::class)

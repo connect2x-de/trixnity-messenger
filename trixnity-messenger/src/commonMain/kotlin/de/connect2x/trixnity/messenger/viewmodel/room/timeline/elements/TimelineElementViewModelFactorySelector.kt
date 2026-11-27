@@ -1,11 +1,14 @@
 package de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements
 
 import de.connect2x.lognity.api.logger.Logger
+import de.connect2x.trixnity.client.room.RoomEventEncryptionServiceError
 import de.connect2x.trixnity.client.store.TimelineEvent
+import de.connect2x.trixnity.client.store.TimelineEvent.TimelineEventContentError
 import de.connect2x.trixnity.core.model.RoomId
 import de.connect2x.trixnity.core.model.events.MessageEventContent
 import de.connect2x.trixnity.core.model.events.RoomEventContent
 import de.connect2x.trixnity.core.model.events.m.RelatesTo
+import de.connect2x.trixnity.crypto.olm.MegolmEncryptionService
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.EncryptedErrorTimelineElementViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.EncryptedWaitTimelineElementViewModelFactory
@@ -111,10 +114,23 @@ class TimelineElementViewModelFactorySelectorImpl(
             else ->
                 content.fold(
                     onFailure = { error ->
-                        encryptedErrorTimelineElementViewModelFactory.create(
-                            viewModelContext = viewModelContext,
-                            error = error,
-                        ) ?: TimelineElementViewModel.Empty
+                        val decryptMegolmError =
+                            ((error as? TimelineEventContentError.DecryptionError)?.error
+                                    as? RoomEventEncryptionServiceError)
+                                ?.cause as? MegolmEncryptionService.DecryptMegolmError
+                        when (decryptMegolmError) {
+                            is MegolmEncryptionService.DecryptMegolmError.MegolmKeyUnknownMessageIndex,
+                            is MegolmEncryptionService.DecryptMegolmError.MegolmKeyNotFound -> {
+                                encryptedWaitTimelineElementViewModelFactory.create(viewModelContext = viewModelContext)
+                                    ?: TimelineElementViewModel.Empty
+                            }
+                            else -> {
+                                encryptedErrorTimelineElementViewModelFactory.create(
+                                    viewModelContext = viewModelContext,
+                                    error = error,
+                                ) ?: TimelineElementViewModel.Empty
+                            }
+                        }
                     },
                     onSuccess = { decryptedContent ->
                         val factory = findFactory(decryptedContent, ignoreReplacedEvents)
