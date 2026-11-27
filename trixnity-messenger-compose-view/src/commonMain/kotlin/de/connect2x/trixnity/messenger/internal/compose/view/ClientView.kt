@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import com.arkivanov.decompose.ExperimentalDecomposeApi
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerPrivateApi
 import de.connect2x.trixnity.messenger.compose.view.ClientView
-import de.connect2x.trixnity.messenger.compose.view.ClientViewLayout
+import de.connect2x.trixnity.messenger.compose.view.MessengerLayout
 import de.connect2x.trixnity.messenger.viewmodel.RootViewModel
 
 internal fun ClientView(navigationView: NavigationView): ClientView {
@@ -17,6 +17,6 @@ internal fun ClientView(navigationView: NavigationView): ClientView {
 private class ClientViewImpl(private val navigationView: NavigationView) : ClientView {
     @Composable
     override fun create(rootViewModel: RootViewModel) {
-        ClientViewLayout { navigationView.Content() }
+        MessengerLayout { navigationView.Content() }
     }
 }

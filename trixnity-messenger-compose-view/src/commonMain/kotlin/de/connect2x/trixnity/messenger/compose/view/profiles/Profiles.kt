@@ -5,8 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import de.connect2x.trixnity.messenger.compose.view.ClientViewLayout
 import de.connect2x.trixnity.messenger.compose.view.DI
+import de.connect2x.trixnity.messenger.compose.view.MessengerLayout
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.multi.ProfileCreationViewModelFactory
 import de.connect2x.trixnity.messenger.multi.ProfileManager
@@ -28,7 +28,7 @@ class ProfilesViewImpl : ProfilesView {
         val profileManager = DI.get<ProfileManager>()
         val multiProfile = profileManager.isMultiProfileEnabled.collectAsState().value
         val existingProfiles = profileManager.profiles.collectAsState().value
-        ClientViewLayout {
+        MessengerLayout {
             if (existingProfiles.isEmpty() || multiProfile == false) {
                 createAndUseDefaultUserProfile()
             } else {
