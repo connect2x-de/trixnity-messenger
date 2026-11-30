@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.Flow
 @Composable
 internal fun AvatarStyle.Companion.space() =
     MaterialTheme.components.avatar.copy(
-        imageBackgroundColor = Color.Transparent,
         outerBorder = BorderStroke(0.dp, Color.Transparent),
         innerBorder = BorderStroke(0.dp, Color.Transparent),
         shape = RoundedCornerShape(20),

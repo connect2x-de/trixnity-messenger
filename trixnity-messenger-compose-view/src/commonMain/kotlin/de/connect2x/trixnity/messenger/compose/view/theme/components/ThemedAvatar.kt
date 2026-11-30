@@ -53,7 +53,7 @@ data class AvatarStyle(
     val shape: Shape,
     val badgeSize: Dp,
     val badgeShape: Shape,
-    val imageBackgroundColor: Color? = null,
+    val imageBackgroundColor: Color? = Color.Transparent,
 ) {
     companion object {
         @Composable
