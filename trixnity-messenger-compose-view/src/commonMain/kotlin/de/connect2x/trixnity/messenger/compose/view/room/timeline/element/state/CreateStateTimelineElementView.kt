@@ -15,6 +15,7 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.T
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.CreateStateTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -82,13 +83,14 @@ class CreateStateTimelineElementViewImpl : CreateStateTimelineElementView {
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: CreateStateTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val message = element.message.collectAsState().value
 
-        message?.let { TextLastMessagePreview(message, prefix, style, true) }
+        message?.let { TextLastMessagePreview(roomListElementViewModel, holder, message, style, true) }
     }
 
     @Composable

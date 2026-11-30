@@ -53,6 +53,7 @@ import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.VerificationRequest
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.VerificationRouter
 import de.connect2x.trixnity.messenger.viewmodel.verification.VerificationStepRequestViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.VerificationViewModel
@@ -100,10 +101,21 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
     ) {}
 
     @Composable
-    override fun createPreviewInRoomList(element: VerificationRequest, prefix: String?, style: TextStyle) {
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: VerificationRequest,
+        style: TextStyle,
+    ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentVerificationRequest(element.to.full), prefix, style, true)
+        TextLastMessagePreview(
+            roomListElementViewModel,
+            holder,
+            i18n.roomListContentVerificationRequest(element.to.full),
+            style,
+            true,
+        )
     }
 
     @Composable

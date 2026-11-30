@@ -24,6 +24,7 @@ import de.connect2x.trixnity.messenger.compose.view.util.toClipEntry
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.Location
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface LocationRoomMessageTimelineElementView : TimelineElementView<Location>
@@ -68,10 +69,15 @@ class LocationRoomMessageTimelineElementViewImpl : LocationRoomMessageTimelineEl
     }
 
     @Composable
-    override fun createPreviewInRoomList(element: Location, prefix: String?, style: TextStyle) {
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Location,
+        style: TextStyle,
+    ) {
         val i18n = DI.current.get<I18nView>()
 
-        TextLastMessagePreview(i18n.commonLocation(), prefix, style, false)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.commonLocation(), style, false)
     }
 
     @Composable

@@ -35,6 +35,7 @@ import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.VerificationDoneTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface VerificationDoneMessageTimelineElementView : TimelineElementView<VerificationDoneTimelineElementViewModel>
@@ -85,13 +86,20 @@ class VerificationDoneMessageTimelineElementViewImpl : VerificationDoneMessageTi
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: VerificationDoneTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentVerificationCompleted(), prefix, style, true)
+        TextLastMessagePreview(
+            roomListElementViewModel,
+            holder,
+            i18n.roomListContentVerificationCompleted(),
+            style,
+            true,
+        )
     }
 
     @Composable

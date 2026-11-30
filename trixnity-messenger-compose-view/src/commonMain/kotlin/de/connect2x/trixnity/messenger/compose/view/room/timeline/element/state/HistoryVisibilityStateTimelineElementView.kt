@@ -15,6 +15,7 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.T
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.HistoryVisibilityStateTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -84,13 +85,14 @@ class HistoryVisibilityStateTimelineElementViewImpl : HistoryVisibilityStateTime
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: HistoryVisibilityStateTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val changeMessage = element.changeMessage.collectAsState().value
 
-        changeMessage?.let { TextLastMessagePreview(changeMessage, prefix, style, true) }
+        changeMessage?.let { TextLastMessagePreview(roomListElementViewModel, holder, changeMessage, style, true) }
     }
 
     @Composable

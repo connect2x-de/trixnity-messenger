@@ -38,6 +38,7 @@ import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.FileBased.Image
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -106,10 +107,15 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createPreviewInRoomList(element: Image, prefix: String?, style: TextStyle) {
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Image,
+        style: TextStyle,
+    ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentImage(), prefix, style, false)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.roomListContentImage(), style, false)
     }
 
     @Composable

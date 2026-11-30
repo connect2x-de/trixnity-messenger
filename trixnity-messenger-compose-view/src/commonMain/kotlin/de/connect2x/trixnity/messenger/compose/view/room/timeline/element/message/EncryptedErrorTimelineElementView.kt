@@ -20,6 +20,7 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.T
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.EncryptedErrorTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface EncryptedErrorTimelineElementView : TimelineElementView<EncryptedErrorTimelineElementViewModel>
@@ -90,13 +91,14 @@ class EncryptedErrorTimelineElementViewImpl : EncryptedErrorTimelineElementView 
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: EncryptedErrorTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val i18n = DI.get<I18nView>()
 
-        TextLastMessagePreview(i18n.messageContentNoDecryption(), prefix, style, true)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.messageContentNoDecryption(), style, true)
     }
 
     @Composable

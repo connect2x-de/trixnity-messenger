@@ -48,6 +48,7 @@ import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.FileBased.Video
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.util.formatDuration
 import kotlin.reflect.KClass
 import kotlin.time.Duration.Companion.milliseconds
@@ -110,10 +111,15 @@ class VideoRoomMessageTimelineElementViewImpl : VideoRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createPreviewInRoomList(element: Video, prefix: String?, style: TextStyle) {
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Video,
+        style: TextStyle,
+    ) {
         val i18n = DI.current.get<I18n>()
 
-        TextLastMessagePreview(i18n.roomListContentVideo(), prefix, style, false)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.roomListContentVideo(), style, false)
     }
 
     @Composable

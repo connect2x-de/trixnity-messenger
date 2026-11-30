@@ -33,6 +33,7 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.Redacted
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.RedactedStateTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.RedactedTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -107,13 +108,14 @@ class RedactedMessageTimelineElementViewImpl : RedactedMessageTimelineElementVie
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: RedactedMessageTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val message = element.message.collectAsState().value
 
-        message?.let { TextLastMessagePreview(it, prefix, style, true) }
+        message?.let { TextLastMessagePreview(roomListElementViewModel, holder, it, style, true) }
     }
 
     @Composable
@@ -184,13 +186,14 @@ class RedactedStateTimelineElementViewImpl : RedactedStateTimelineElementView {
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: RedactedStateTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val message = element.message.collectAsState().value
 
-        message?.let { TextLastMessagePreview(it, prefix, style, true) }
+        message?.let { TextLastMessagePreview(roomListElementViewModel, holder, it, style, true) }
     }
 
     @Composable

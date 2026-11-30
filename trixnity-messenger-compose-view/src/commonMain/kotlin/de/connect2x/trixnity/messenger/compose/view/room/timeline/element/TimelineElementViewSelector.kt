@@ -14,6 +14,7 @@ import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,10 +54,11 @@ interface TimelineElementViewSelector :
 
     @Composable
     fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: TimelineElementViewModel<*>,
-        prefix: String?,
         style: TextStyle = LocalTextStyle.current,
-    ) = rememberFactory(element).createPreviewInRoomList(element, prefix, style)
+    ) = rememberFactory(element).createPreviewInRoomList(roomListElementViewModel, holder, element, style)
 
     @Composable
     fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: TimelineElementViewModel<*>): ClipEntry? =

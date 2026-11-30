@@ -15,6 +15,7 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.T
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.state.TombstoneStateTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -83,13 +84,14 @@ class TombstoneStateTimelineElementViewImpl : TombstoneStateTimelineElementView 
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: TombstoneStateTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val changeMessage = element.changeMessage.collectAsState().value
 
-        TextLastMessagePreview(changeMessage, prefix, style, true)
+        TextLastMessagePreview(roomListElementViewModel, holder, changeMessage, style, true)
     }
 
     @Composable

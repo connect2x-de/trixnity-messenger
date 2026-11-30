@@ -35,6 +35,7 @@ import de.connect2x.trixnity.messenger.util.SupportedMimeTypes
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.StickerTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import io.ktor.http.*
 import kotlin.reflect.KClass
 
@@ -86,10 +87,15 @@ class StickerTimelineElementViewImpl : StickerTimelineElementView {
     }
 
     @Composable
-    override fun createPreviewInRoomList(element: StickerTimelineElementViewModel, prefix: String?, style: TextStyle) {
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: StickerTimelineElementViewModel,
+        style: TextStyle,
+    ) {
         val i18n = DI.current.get<I18nView>()
 
-        TextLastMessagePreview(i18n.commonSticker(), prefix, style, false)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.commonSticker(), style, false)
     }
 
     @Composable

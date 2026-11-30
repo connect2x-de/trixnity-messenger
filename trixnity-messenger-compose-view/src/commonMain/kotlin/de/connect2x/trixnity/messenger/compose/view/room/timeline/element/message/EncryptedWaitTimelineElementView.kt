@@ -29,6 +29,7 @@ import de.connect2x.trixnity.messenger.compose.view.theme.dp
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.EncryptedWaitTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface EncryptedWaitTimelineElementView : TimelineElementView<EncryptedWaitTimelineElementViewModel>
@@ -98,13 +99,14 @@ class EncryptedWaitTimelineElementViewImpl : EncryptedWaitTimelineElementView {
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: EncryptedWaitTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
         val i18n = DI.get<I18nView>()
 
-        TextLastMessagePreview(i18n.messageContentWaitForKeys(), prefix, style, true)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.messageContentWaitForKeys(), style, true)
     }
 
     @Composable

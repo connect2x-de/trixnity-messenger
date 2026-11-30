@@ -27,6 +27,7 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.T
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RtcMemberMessageTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface RtcMemberMessageTimelineElementView : TimelineElementView<RtcMemberMessageTimelineElementViewModel>
@@ -81,11 +82,12 @@ class RtcMemberMessageTimelineElementViewImpl : RtcMemberMessageTimelineElementV
 
     @Composable
     override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
         element: RtcMemberMessageTimelineElementViewModel,
-        prefix: String?,
         style: TextStyle,
     ) {
-        TextLastMessagePreview(element.message, prefix, style, true)
+        TextLastMessagePreview(roomListElementViewModel, holder, element.message, style, true)
     }
 
     @Composable

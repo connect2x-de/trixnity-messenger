@@ -19,8 +19,6 @@ import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementViewSelector
-import de.connect2x.trixnity.messenger.i18n.I18n
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 
 @Composable
@@ -64,25 +62,15 @@ private fun TypingPreviewOrLastMessage(
             val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
             val timelineElementHolderViewModel = roomListElementViewModel.lastEventViewModel.collectAsState().value
             val timelineElementViewModel = timelineElementHolderViewModel?.element?.collectAsState()?.value
-            val sender = timelineElementHolderViewModel?.sender?.collectAsState()?.value
-            val isDraft =
-                (timelineElementHolderViewModel as? OutboxElementHolderViewModel)?.isDraft?.collectAsState()?.value
-            val isDirect = roomListElementViewModel.isDirect.collectAsState().value
             val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
-            val i18n = DI.current.get<I18n>()
 
             Box(Modifier.heightIn(lineHeight, lineHeight * maxLines)) {
                 if (timelineElementViewModel != null) {
                     timelineElementViewSelector.createPreviewInRoomList(
+                        roomListElementViewModel,
+                        timelineElementHolderViewModel,
                         timelineElementViewModel,
-                        prefix =
-                            when {
-                                isDraft == true -> i18n.roomListDraft()
-                                (isDirect == true) && !timelineElementHolderViewModel.isByMe -> null
-                                timelineElementHolderViewModel.isByMe -> i18n.roomListYou()
-                                else -> sender?.name
-                            },
-                        style = style,
+                        style,
                     )
                 }
             }

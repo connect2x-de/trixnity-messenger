@@ -37,6 +37,7 @@ import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.FileBased.Audio
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.util.formatDuration
 import kotlin.reflect.KClass
 
@@ -87,9 +88,14 @@ class AudioRoomMessageTimelineElementViewImpl : AudioRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createPreviewInRoomList(element: Audio, prefix: String?, style: TextStyle) {
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Audio,
+        style: TextStyle,
+    ) {
         val i18n = DI.current.get<I18n>()
-        TextLastMessagePreview(i18n.roomListContentAudio(), prefix, style, false)
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.roomListContentAudio(), style, false)
     }
 
     @Composable
