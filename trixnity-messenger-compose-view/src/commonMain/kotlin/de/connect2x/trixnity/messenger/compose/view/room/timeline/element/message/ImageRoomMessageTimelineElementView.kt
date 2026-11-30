@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.customClickable
@@ -28,13 +29,16 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.I
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.ImageTimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.timelineImageAspectRatio
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.shortenFileName
 import de.connect2x.trixnity.messenger.compose.view.theme.messengerColors
 import de.connect2x.trixnity.messenger.compose.view.util.ifNotNull
 import de.connect2x.trixnity.messenger.compose.view.util.toClipEntry
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.FileBased.Image
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -100,6 +104,18 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
         interactionSource: MutableInteractionSource,
     ) {
         ImageReplyElement(holder, element, modifier, interactionSource)
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Image,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18n>()
+
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.roomListContentImage(), style, false)
     }
 
     @Composable

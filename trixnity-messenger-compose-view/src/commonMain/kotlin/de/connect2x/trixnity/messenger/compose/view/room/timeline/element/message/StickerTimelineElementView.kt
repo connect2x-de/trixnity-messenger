@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
@@ -28,12 +29,14 @@ import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.F
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.ImageTimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.file.timelineImageAspectRatio
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.util.SupportedMimeTypes
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.StickerTimelineElementViewModel
-import io.ktor.http.ContentType
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
+import io.ktor.http.*
 import kotlin.reflect.KClass
 
 interface StickerTimelineElementView : TimelineElementView<StickerTimelineElementViewModel>
@@ -81,6 +84,18 @@ class StickerTimelineElementViewImpl : StickerTimelineElementView {
         interactionSource: MutableInteractionSource,
     ) {
         StickerReply(holder, element, modifier, interactionSource)
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: StickerTimelineElementViewModel,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18nView>()
+
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.commonSticker(), style, false)
     }
 
     @Composable

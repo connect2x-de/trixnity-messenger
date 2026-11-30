@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
@@ -36,15 +37,18 @@ import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.shortenFileName
 import de.connect2x.trixnity.messenger.compose.view.theme.dp
 import de.connect2x.trixnity.messenger.compose.view.theme.messengerColors
 import de.connect2x.trixnity.messenger.compose.view.theme.messengerIcons
 import de.connect2x.trixnity.messenger.compose.view.util.ifNotNull
 import de.connect2x.trixnity.messenger.compose.view.util.toClipEntry
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.FileBased.Video
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.util.formatDuration
 import kotlin.reflect.KClass
 import kotlin.time.Duration.Companion.milliseconds
@@ -104,6 +108,18 @@ class VideoRoomMessageTimelineElementViewImpl : VideoRoomMessageTimelineElementV
         interactionSource: MutableInteractionSource,
     ) {
         VideoReplyElement(holder, element, interactionSource, modifier)
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Video,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18n>()
+
+        TextLastMessagePreview(roomListElementViewModel, holder, i18n.roomListContentVideo(), style, false)
     }
 
     @Composable

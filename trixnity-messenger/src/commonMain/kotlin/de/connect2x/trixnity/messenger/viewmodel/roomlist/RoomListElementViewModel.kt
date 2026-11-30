@@ -1,5 +1,8 @@
 package de.connect2x.trixnity.messenger.viewmodel.roomlist
 
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.destroy
+import com.arkivanov.essenty.lifecycle.start
 import de.connect2x.lognity.api.logger.error
 import de.connect2x.trixnity.client.media
 import de.connect2x.trixnity.client.notification
@@ -8,6 +11,9 @@ import de.connect2x.trixnity.client.room.getState
 import de.connect2x.trixnity.client.rtc
 import de.connect2x.trixnity.client.store.RoomOutboxMessage
 import de.connect2x.trixnity.client.store.TimelineEvent
+import de.connect2x.trixnity.client.store.eventId
+import de.connect2x.trixnity.client.store.originTimestamp
+import de.connect2x.trixnity.client.store.sender
 import de.connect2x.trixnity.client.user
 import de.connect2x.trixnity.clientserverapi.client.SyncState
 import de.connect2x.trixnity.core.MSC4143
@@ -40,6 +46,11 @@ import de.connect2x.trixnity.messenger.util.getNotificationDisplayCount
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.UserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.i18n
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModelFactory
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.isReplacementFor
 import de.connect2x.trixnity.messenger.viewmodel.toUserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.util.Initials
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomInviter
@@ -47,6 +58,8 @@ import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomPresence
 import de.connect2x.trixnity.messenger.viewmodel.util.UserBlocking
 import de.connect2x.trixnity.messenger.viewmodel.util.avatarSize
+import de.connect2x.trixnity.messenger.viewmodel.util.formatDate
+import de.connect2x.trixnity.messenger.viewmodel.util.formatTime
 import de.connect2x.trixnity.messenger.viewmodel.util.formatTimestamp
 import de.connect2x.trixnity.messenger.viewmodel.util.hasConnection
 import de.connect2x.trixnity.messenger.viewmodel.util.previewImageByteArray
@@ -63,6 +76,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flattenConcat
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
@@ -71,6 +85,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.core.component.get
 import org.koin.core.component.inject
 
@@ -101,7 +116,11 @@ interface RoomListElementViewModel {
     val roomName: StateFlow<String?>
     val roomImageInitials: StateFlow<String?>
     val roomImage: StateFlow<ByteArray?>
+    @Deprecated(
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+    )
     val lastMessage: StateFlow<String?>
+    val lastEventViewModel: StateFlow<BaseTimelineElementHolderViewModel?>
     val usersTyping: StateFlow<String?>
     val time: StateFlow<String?>
     val isUnread: StateFlow<Boolean?>
@@ -145,6 +164,9 @@ open class RoomListElementViewModelImpl(
     private val timeZone = get<TimeZone>()
     private val userBlocking = get<UserBlocking>()
     private val leaveRoom = get<LeaveRoom>()
+
+    private val timelineElementViewModelFactorySelector = get<TimelineElementHolderViewModelFactory>()
+    private val outboxElementViewModelFactorySelector = get<OutboxElementHolderViewModelFactory>()
 
     private val roomFlow =
         matrixClient.room.getById(roomId).filterNotNull().shareIn(coroutineScope, WhileSubscribed(), 1)
@@ -259,46 +281,84 @@ open class RoomListElementViewModelImpl(
             flowOf(null)
         }
 
-    private val lastRelevantTimelineEventMessage =
+    private val draftMessage =
         draftFlow
-            .flatMapLatest { draft ->
+            .map { draft ->
                 val draftMessageContent = getDraftMessageContent(draft)
                 if (draftMessageContent != null) {
-                    flowOf(("${i18n.roomListDraft()}: $draftMessageContent"))
-                } else {
-                    roomFlow
-                        .flatMapLatest { room ->
-                            val lastRelevantEventId = room.lastRelevantEventId
-                            if (lastRelevantEventId != null)
-                                matrixClient.room.getTimelineEvent(roomId = roomId, eventId = lastRelevantEventId)
-                            else flowOf(null)
-                        }
-                        .distinctUntilChanged()
-                        .flatMapLatest { lastTimelineEvent ->
-                            if (lastTimelineEvent != null) {
-                                combine(
-                                    matrixClient.user.getById(roomId, lastTimelineEvent.event.sender),
-                                    matrixClient.room
-                                        .getById(roomId)
-                                        .map { it?.isDirect == true }
-                                        .distinctUntilChanged(),
-                                ) { lastTimelineEventSender, isDirect ->
-                                    val message = timelineEventTypeDescription(lastTimelineEvent)
-                                    val isByMe = matrixClient.userId == lastTimelineEvent.event.sender
-                                    val sender =
-                                        if (isByMe) {
-                                            i18n.roomListYou()
-                                        } else {
-                                            lastTimelineEventSender?.name ?: lastTimelineEvent.event.sender.full
-                                        }
-                                    if (isDirect && isByMe.not()) message else "${sender}: $message"
-                                }
-                            } else flowOf("")
-                        }
-                }
+                    "${i18n.roomListDraft()}: $draftMessageContent"
+                } else null
             }
+            .stateIn(coroutineScope, WhileSubscribed(), null)
+
+    private val lastRelevantTimelineEvent =
+        roomFlow
+            .map { room ->
+                val lastRelevantEventId = room.lastRelevantEventId
+                if (lastRelevantEventId != null)
+                    matrixClient.room.getTimelineEvent(roomId = roomId, eventId = lastRelevantEventId)
+                else flowOf(null)
+            }
+            .distinctUntilChanged()
             .shareIn(coroutineScope, WhileSubscribed(), 1)
 
+    private val lastRelevantOutboxEvent = draftFlow.flatMapLatest { draft ->
+        if (draft != null) {
+            flowOf(flowOf(draft))
+        } else {
+            combine(matrixClient.room.getOutbox(roomId), lastRelevantTimelineEvent.flattenConcat()) {
+                outbox,
+                lastRelevantEvent ->
+                outbox.lastOrNull {
+                    it.map { outboxMessage ->
+                            val replacesLastEvent =
+                                lastRelevantEvent?.eventId?.let { outboxMessage?.isReplacementFor(roomId, it) } ?: false
+                            outboxMessage?.content?.relatesTo !is RelatesTo.Replace || replacesLastEvent
+                        }
+                        .firstOrNull() == true
+                }
+            }
+        }
+    }
+    private val lastMessageSender =
+        combine(lastRelevantTimelineEvent.flattenConcat(), draftMessage) { lastTimelineEvent, draft ->
+                if (draft != null || lastTimelineEvent == null) {
+                    flowOf(null)
+                } else {
+                    combine(
+                        matrixClient.user.getById(roomId, lastTimelineEvent.event.sender),
+                        matrixClient.room.getById(roomId).map { it?.isDirect == true }.distinctUntilChanged(),
+                    ) { lastTimelineEventSender, isDirect ->
+                        val isByMe = matrixClient.userId == lastTimelineEvent.event.sender
+                        val sender =
+                            if (isByMe) {
+                                i18n.roomListYou()
+                            } else {
+                                lastTimelineEventSender?.name ?: lastTimelineEvent.event.sender.full
+                            }
+                        if (isDirect && isByMe.not()) null else sender
+                    }
+                }
+            }
+            .flatMapLatest { it }
+            .stateIn(coroutineScope, WhileSubscribed(), null)
+
+    private val lastRelevantTimelineEventMessage = draftMessage.flatMapLatest { draftMessage ->
+        if (draftMessage != null) {
+            flowOf(draftMessage)
+        } else {
+            combine(lastRelevantTimelineEvent.flattenConcat(), lastMessageSender) { lastTimelineEvent, sender ->
+                if (lastTimelineEvent != null) {
+                    val message = timelineEventTypeDescription(lastTimelineEvent)
+                    sender?.let { "$it: $message" } ?: message
+                } else ""
+            }
+        }
+    }
+
+    @Deprecated(
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+    )
     override val lastMessage: StateFlow<String?> =
         combine(lastRelevantTimelineEventMessage, isInvite.filterNotNull()) { message, isInvite ->
                 if (isInvite) {
@@ -306,6 +366,76 @@ open class RoomListElementViewModelImpl(
                     i18n.roomListInvitationFrom(inviter)
                 } else {
                     message
+                }
+            }
+            .stateIn(coroutineScope, WhileSubscribed(), null)
+
+    private val currentTimelineElementViewModelLifecycle = MutableStateFlow<LifecycleRegistry?>(null)
+
+    override val lastEventViewModel =
+        lastRelevantOutboxEvent
+            .flatMapLatest { lastOutboxEvent ->
+                if (lastOutboxEvent != null) {
+                    val originalOutboxEvent = lastOutboxEvent.filterNotNull().first()
+                    currentTimelineElementViewModelLifecycle.value?.destroy()
+                    val formattedDate = formatDate(originalOutboxEvent.createdAt.toLocalDateTime(timeZone))
+                    val formattedTime = formatTime(originalOutboxEvent.createdAt.toLocalDateTime(timeZone))
+                    val lifecycle = LifecycleRegistry()
+                    lifecycle.start()
+                    val viewModel =
+                        outboxElementViewModelFactorySelector.create(
+                            viewModelContext.childContextWithOwnLifecycle(originalOutboxEvent.transactionId, lifecycle),
+                            originalOutboxEvent.transactionId,
+                            lastOutboxEvent,
+                            roomId,
+                            originalOutboxEvent.transactionId,
+                            formattedDate,
+                            formattedTime,
+                            { _, _ -> },
+                            { _, _ -> },
+                            ignoreReplacedEvents = false,
+                        )
+                    flowOf(viewModel)
+                } else {
+                    lastRelevantTimelineEvent.map { lastRelevantEvent ->
+                        currentTimelineElementViewModelLifecycle.value?.destroy()
+                        val lastRelevantEventFiltered = lastRelevantEvent.filterNotNull()
+                        val originalEvent = lastRelevantEventFiltered.firstOrNull()
+                        originalEvent?.let {
+                            val lifecycle = LifecycleRegistry()
+                            lifecycle.start()
+                            val context = viewModelContext.childContextWithOwnLifecycle(it.eventId.full, lifecycle)
+                            val formattedDate =
+                                formatDate(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
+                            val formattedTime =
+                                formatTime(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
+
+                            currentTimelineElementViewModelLifecycle.value = lifecycle
+                            timelineElementViewModelFactorySelector
+                                .create(
+                                    context,
+                                    it.eventId.full,
+                                    lastRelevantEventFiltered,
+                                    roomId,
+                                    it.eventId,
+                                    originalEvent.sender,
+                                    formattedDate,
+                                    formattedTime,
+                                    flowOf(false),
+                                    flowOf(false),
+                                    flowOf(false),
+                                    false,
+                                    { flowOf() },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    {},
+                                    { _, _ -> },
+                                )
+                                .also { println("Setting to $it") }
+                        }
+                    }
                 }
             }
             .stateIn(coroutineScope, WhileSubscribed(), null)
@@ -616,6 +746,9 @@ class PreviewRoomListElementViewModel1 : RoomListElementViewModel {
     override val roomName: MutableStateFlow<String?> = MutableStateFlow("Benedict")
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("B")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(null)
+    @Deprecated(
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+    )
     override val lastMessage: MutableStateFlow<String?> = MutableStateFlow("Gute Entscheidung!")
     override val usersTyping: MutableStateFlow<String?> = MutableStateFlow(null)
     override val time: MutableStateFlow<String?> = MutableStateFlow("20:46")
@@ -624,6 +757,7 @@ class PreviewRoomListElementViewModel1 : RoomListElementViewModel {
     override val presence: MutableStateFlow<Presence?> = MutableStateFlow(Presence.ONLINE)
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
 
     override fun unknock() {}
 
@@ -662,6 +796,9 @@ class PreviewRoomListElementViewModel2 : RoomListElementViewModel {
     override val roomName: MutableStateFlow<String?> = MutableStateFlow("Allgemein")
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("A")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(null)
+    @Deprecated(
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+    )
     override val lastMessage: MutableStateFlow<String?> =
         MutableStateFlow(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
@@ -673,6 +810,7 @@ class PreviewRoomListElementViewModel2 : RoomListElementViewModel {
     override val presence: MutableStateFlow<Presence?> = MutableStateFlow(Presence.ONLINE)
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
 
     override fun unknock() {}
 
@@ -711,6 +849,9 @@ class PreviewRoomListElementViewModel3 : RoomListElementViewModel {
     override val roomName: MutableStateFlow<String?> = MutableStateFlow("Martin")
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("M")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(previewImageByteArray())
+    @Deprecated(
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+    )
     override val lastMessage: MutableStateFlow<String?> =
         MutableStateFlow(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
@@ -722,6 +863,7 @@ class PreviewRoomListElementViewModel3 : RoomListElementViewModel {
     override val presence: MutableStateFlow<Presence?> = MutableStateFlow(Presence.ONLINE)
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
 
     override fun unknock() {}
 
@@ -760,6 +902,9 @@ class PreviewRoomListElementViewModel4 : RoomListElementViewModel {
     override val roomName: MutableStateFlow<String?> = MutableStateFlow("Martin")
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("M")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(previewImageByteArray())
+    @Deprecated(
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+    )
     override val lastMessage: MutableStateFlow<String?> =
         MutableStateFlow(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
@@ -771,6 +916,7 @@ class PreviewRoomListElementViewModel4 : RoomListElementViewModel {
     override val presence: MutableStateFlow<Presence?> = MutableStateFlow(Presence.OFFLINE)
     override val accountColor: StateFlow<Long?> = MutableStateFlow(null)
     override val rejectInvitationInProgress: StateFlow<Boolean> = MutableStateFlow(false)
+    override val lastEventViewModel: StateFlow<TimelineElementHolderViewModel?> = MutableStateFlow(null)
 
     override fun unknock() {}
 

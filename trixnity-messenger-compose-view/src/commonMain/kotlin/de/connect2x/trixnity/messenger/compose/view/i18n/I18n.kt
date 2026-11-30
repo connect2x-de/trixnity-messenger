@@ -1461,6 +1461,11 @@ open class I18nView(
         DE - "Aus $roomName"
     }
 
+    open fun commonSticker() = translate {
+        EN - "Sticker"
+        DE - "Sticker"
+    }
+
     open fun stickerAnimatedOrUnsupportedWarning() = translate {
         EN - "Animated or unsupported sticker formats may not be displayed correctly."
         DE - "Animierte oder nicht unterstützte Stickerformate werden möglicherweise nicht korrekt angezeigt."
@@ -4345,6 +4350,21 @@ open class I18nView(
     open fun callYou() = translate {
         EN - "You"
         DE - "Du"
+    }
+
+    open fun simplifiedRichTextTable() = translate {
+        EN - "Table"
+        DE - "Tabelle"
+    }
+
+    open fun simplifiedRichTextDetails() = translate {
+        EN - "Details"
+        DE - "Details"
+    }
+
+    open fun simplifiedRichTextQuote() = translate {
+        EN - "Quote"
+        DE - "Zitat"
     }
 
     fun actionCancel() = commonCancel().capitalize(Locale.current)

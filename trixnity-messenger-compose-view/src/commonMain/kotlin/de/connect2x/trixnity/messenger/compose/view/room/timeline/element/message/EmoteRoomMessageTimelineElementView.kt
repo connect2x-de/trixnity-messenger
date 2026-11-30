@@ -4,12 +4,15 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextBasedTimelineElementLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.util.toClipEntry
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.TextBased.Emote
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface EmoteRoomMessageTimelineElementView : TimelineElementView<Emote>
@@ -51,6 +54,16 @@ class EmoteRoomMessageTimelineElementViewImpl : EmoteRoomMessageTimelineElementV
         interactionSource: MutableInteractionSource,
     ) {
         TextReplyInSendMessage(holder, element, modifier, interactionSource)
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: Emote,
+        style: TextStyle,
+    ) {
+        TextBasedTimelineElementLastMessagePreview(roomListElementViewModel, holder, element, style)
     }
 
     @Composable

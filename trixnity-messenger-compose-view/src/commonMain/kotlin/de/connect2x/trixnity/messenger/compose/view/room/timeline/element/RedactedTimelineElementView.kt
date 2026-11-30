@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,12 +26,14 @@ import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.Indicator
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.MessageBubble
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.theme.dp
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.RedactedMessageTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.RedactedStateTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.RedactedTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -104,6 +107,18 @@ class RedactedMessageTimelineElementViewImpl : RedactedMessageTimelineElementVie
     }
 
     @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: RedactedMessageTimelineElementViewModel,
+        style: TextStyle,
+    ) {
+        val message = element.message.collectAsState().value
+
+        message?.let { TextLastMessagePreview(roomListElementViewModel, holder, it, style, true) }
+    }
+
+    @Composable
     override fun getClipEntry(
         holder: BaseTimelineElementHolderViewModel,
         element: RedactedMessageTimelineElementViewModel,
@@ -167,6 +182,18 @@ class RedactedStateTimelineElementViewImpl : RedactedStateTimelineElementView {
             interactionSource = interactionSource,
             content = { RedactedMessageElement(element) },
         )
+    }
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: RedactedStateTimelineElementViewModel,
+        style: TextStyle,
+    ) {
+        val message = element.message.collectAsState().value
+
+        message?.let { TextLastMessagePreview(roomListElementViewModel, holder, it, style, true) }
     }
 
     @Composable

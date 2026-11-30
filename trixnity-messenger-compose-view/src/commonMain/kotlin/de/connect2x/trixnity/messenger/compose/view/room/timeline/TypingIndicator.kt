@@ -96,6 +96,7 @@ private object NoopHolder : OutboxElementHolderViewModel {
     override val showSender: StateFlow<Boolean?> = MutableStateFlow(false)
     override val showBigGapBefore: StateFlow<Boolean?> = MutableStateFlow(false)
     override val sendError: StateFlow<String?> = MutableStateFlow(null)
+    override val isDraft: StateFlow<Boolean?> = MutableStateFlow(null)
 
     override fun openSenderProfile() {}
 

@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message
 
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
+import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent
 import de.connect2x.trixnity.messenger.util.html.HtmlNode
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementMention
@@ -73,6 +74,7 @@ sealed interface RoomMessageTimelineElementViewModel<C : RoomMessageEventContent
     interface VerificationRequest : RoomMessageTimelineElementViewModel<RoomMessageEventContent.VerificationRequest> {
         val isActive: StateFlow<Boolean?>
         val stack: Value<ChildStack<VerificationRouter.Config, VerificationRouter.Wrapper>>
+        val to: UserId
 
         fun cancel()
     }

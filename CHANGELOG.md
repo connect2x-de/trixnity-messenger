@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Show the no results hint in the new add members search if only room members match
 - SDK,UI: Expose `MessengerLayout` for extensions that provide their own client content
 - UI,SDK: The app can now be used while a call is ongoing
+- SDK: Add specific members for draft messages and last message sender to `RoomListElementViewModel`
 
 ### Changed
 
@@ -29,8 +30,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - INTERNAL: Enable Nav3 in Android staging builds
 - SDK,ANDROID: Disabled various notification services by default in manifest and only enable when needed
 - INTERNAL: Reuse the client layout for profile selection
+- SDK, UI: Display a custom room list preview for supported events, including a simplified rich text
 
 ### Deprecated
+- `RoomListElementViewModel.lastMessage` in favor of configurable last messages via
+  `RoomListElementViewModel.lastEventViewModel`
 
 ### Removed
 

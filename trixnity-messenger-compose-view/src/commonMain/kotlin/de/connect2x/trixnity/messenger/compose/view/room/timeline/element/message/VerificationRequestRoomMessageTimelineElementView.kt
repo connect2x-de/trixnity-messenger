@@ -37,6 +37,7 @@ import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedButton
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedIconButton
@@ -48,9 +49,11 @@ import de.connect2x.trixnity.messenger.compose.view.verification.SelectVerificat
 import de.connect2x.trixnity.messenger.compose.view.verification.VerificationCancelled
 import de.connect2x.trixnity.messenger.compose.view.verification.VerificationRejected
 import de.connect2x.trixnity.messenger.compose.view.verification.VerificationTimeout
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel.VerificationRequest
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.VerificationRouter
 import de.connect2x.trixnity.messenger.viewmodel.verification.VerificationStepRequestViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.VerificationViewModel
@@ -96,6 +99,24 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
         modifier: Modifier,
         interactionSource: MutableInteractionSource,
     ) {}
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: VerificationRequest,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18n>()
+
+        TextLastMessagePreview(
+            roomListElementViewModel,
+            holder,
+            i18n.roomListContentVerificationRequest(element.to.full),
+            style,
+            true,
+        )
+    }
 
     @Composable
     override fun getClipEntry(holder: BaseTimelineElementHolderViewModel, element: VerificationRequest): ClipEntry? =

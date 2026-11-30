@@ -65,61 +65,81 @@ internal fun CompoundText(
     modifier: Modifier = Modifier,
     content: AnnotatedString,
     onMeasure: CompoundTextContext.(String, Constraints) -> Placeholder?,
+    context: RichTextContext,
     onRender: @Composable (String, Constraints) -> Unit,
 ) {
-    val replaceables = remember(content) { content.getStringAnnotations(INLINE_CONTENT_TAG, 0, content.length) }
+    val isSimplified = context.styleConfig.renderSimplified
 
-    val density = LocalDensity.current
-    val textStyle = LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified, color = LocalContentColor.current)
-    val layoutDirection = LocalLayoutDirection.current
-    val measurer = rememberTextMeasurer()
+    if (content.isNotBlank()) {
+        if (isSimplified) {
+            RichText(content, textStyle = LocalTextStyle.current.copy(color = LocalContentColor.current))
+        } else {
+            val textStyle =
+                LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified, color = LocalContentColor.current)
+            val replaceables = remember(content) { content.getStringAnnotations(INLINE_CONTENT_TAG, 0, content.length) }
 
-    val context =
-        remember(density, textStyle, layoutDirection, measurer) {
-            CompoundTextContext(density, textStyle, layoutDirection, measurer)
-        }
+            val density = LocalDensity.current
+            val layoutDirection = LocalLayoutDirection.current
+            val measurer = rememberTextMeasurer()
 
-    BoxWithConstraints {
-        val containerConstraints = constraints
+            val compoundContext =
+                remember(density, textStyle, layoutDirection, measurer) {
+                    CompoundTextContext(density, textStyle, layoutDirection, measurer)
+                }
+            BoxWithConstraints {
+                val containerConstraints = constraints
 
-        val inlineContent =
-            remember(replaceables, context, onMeasure, containerConstraints) {
-                buildMap {
-                    for (replaceable in replaceables) {
-                        val measurement = context.onMeasure(replaceable.item, containerConstraints)
-                        if (measurement != null) {
-                            put(replaceable.item, InlineTextContent(measurement, {}))
+                val inlineContent =
+                    remember(replaceables, compoundContext, onMeasure, containerConstraints) {
+                        buildMap {
+                            for (replaceable in replaceables) {
+                                val measurement = compoundContext.onMeasure(replaceable.item, containerConstraints)
+                                if (measurement != null) {
+                                    put(replaceable.item, InlineTextContent(measurement, {}))
+                                }
+                            }
                         }
                     }
-                }
-            }
-        val placeholders = remember(inlineContent, content) { content.resolveInlineContent(inlineContent) }
-        val policy = remember(content, placeholders, context) { MentionMeasurePolicy(content, placeholders, context) }
-        if (content.isNotBlank()) {
-            Box(modifier) {
-                BasicText(
-                    text = content,
-                    inlineContent = inlineContent,
-                    style = textStyle,
-                    onTextLayout = null,
-                    overflow = TextOverflow.Clip,
-                    softWrap = true,
-                    maxLines = Int.MAX_VALUE,
-                    minLines = 1,
-                )
-                if (placeholders.isNotEmpty()) {
-                    Layout(
-                        measurePolicy = policy,
-                        content = {
-                            for (index in placeholders.indices) {
-                                onRender(placeholders[index].first, containerConstraints)
-                            }
-                        },
-                    )
+                val placeholders = remember(inlineContent, content) { content.resolveInlineContent(inlineContent) }
+                val policy =
+                    remember(content, placeholders, compoundContext) {
+                        MentionMeasurePolicy(content, placeholders, compoundContext)
+                    }
+
+                Box(modifier) {
+                    RichText(content, inlineContent, textStyle)
+                    if (placeholders.isNotEmpty()) {
+                        Layout(
+                            measurePolicy = policy,
+                            content = {
+                                for (index in placeholders.indices) {
+                                    onRender(placeholders[index].first, containerConstraints)
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun RichText(
+    content: AnnotatedString,
+    inlineContent: Map<String, InlineTextContent> = mapOf(),
+    textStyle: TextStyle,
+) {
+    BasicText(
+        text = content,
+        inlineContent = inlineContent,
+        style = textStyle,
+        onTextLayout = null,
+        overflow = TextOverflow.Ellipsis,
+        softWrap = true,
+        maxLines = Int.MAX_VALUE,
+        minLines = 1,
+    )
 }
 
 internal class MentionMeasurePolicy(

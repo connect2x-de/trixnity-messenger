@@ -30,9 +30,12 @@ import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.TextLastMessagePreview
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.VerificationDoneTimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 
 interface VerificationDoneMessageTimelineElementView : TimelineElementView<VerificationDoneTimelineElementViewModel>
@@ -80,6 +83,24 @@ class VerificationDoneMessageTimelineElementViewImpl : VerificationDoneMessageTi
         modifier: Modifier,
         interactionSource: MutableInteractionSource,
     ) {}
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: VerificationDoneTimelineElementViewModel,
+        style: TextStyle,
+    ) {
+        val i18n = DI.current.get<I18n>()
+
+        TextLastMessagePreview(
+            roomListElementViewModel,
+            holder,
+            i18n.roomListContentVerificationCompleted(),
+            style,
+            true,
+        )
+    }
 
     @Composable
     override fun getClipEntry(
