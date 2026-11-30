@@ -54,6 +54,7 @@ fun MessageBubbleContainer(
     interactionSource: MutableInteractionSource,
     index: Int,
     onRedact: () -> Unit,
+    showTrustState: Boolean = false,
     content: @Composable (showActionMenu: () -> Unit) -> Unit,
 ) {
     StyledMessageBubbleContainer(
@@ -67,6 +68,7 @@ fun MessageBubbleContainer(
         index = index,
         messageBubbleStyle = null,
         onRedact = onRedact,
+        showTrustState = showTrustState,
         content = content,
     )
 }
@@ -83,6 +85,7 @@ internal fun StyledMessageBubbleContainer(
     index: Int,
     messageBubbleStyle: SurfaceStyle?,
     onRedact: () -> Unit,
+    showTrustState: Boolean = false,
     content: @Composable (showActionMenu: () -> Unit) -> Unit,
 ) {
     val sendError = holder.asOutboxElementHolder()?.sendError?.collectAsState()?.value
@@ -176,11 +179,12 @@ internal fun StyledMessageBubbleContainer(
 
             Box(Modifier.align(Alignment.BottomStart)) {
                 MessageBubbleContent(
-                    holder,
-                    needsMaxWidth,
-                    isMentioned,
-                    { showActionMenu.value = ThemedActionMenuState.Anchored },
-                    content,
+                    holder = holder,
+                    needsMaxWidth = needsMaxWidth,
+                    isMentioned = isMentioned,
+                    showActionMenu = { showActionMenu.value = ThemedActionMenuState.Anchored },
+                    showTrustState = showTrustState,
+                    content = content,
                 )
             }
         }

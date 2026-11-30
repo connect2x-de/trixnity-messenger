@@ -52,6 +52,7 @@ fun TextBasedRoomMessageTimelineElementView(
     element: RoomMessageTimelineElementViewModel.TextBased<*>,
     isPreview: Boolean,
     index: Int,
+    showTrustState: Boolean = false,
 ) {
     MessageBubble(
         holder,
@@ -59,6 +60,7 @@ fun TextBasedRoomMessageTimelineElementView(
         isPreview = isPreview,
         isMentioned = element.isMentioned,
         index = index,
+        showTrustState = showTrustState,
     ) { showActionMenu ->
         TextRoomMessageTimelineElementView(holder, element, showActionMenu)
     }

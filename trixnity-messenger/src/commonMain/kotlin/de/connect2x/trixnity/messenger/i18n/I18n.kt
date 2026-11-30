@@ -1158,6 +1158,55 @@ open class I18n(
         DE - "Fehler beim Löschen der Nachricht."
     }
 
+    open fun timelineElementTrustUnencrypted() = translate {
+        EN -
+            "This message was sent without end-to-end encryption. Its content could have been read or altered by third parties, and the sender cannot be verified."
+        DE -
+            "Diese Nachricht wurde ohne Ende-zu-Ende-Verschlüsselung gesendet. Ihr Inhalt könnte daher von Dritten mitgelesen oder verändert worden sein und der Absender lässt sich nicht überprüfen."
+    }
+
+    open fun timelineElementTrustSenderNotCrossSigned() = translate {
+        EN -
+            "This message was sent from an device that has not been confirmed by the sender's account. Therefore, the authenticity of the message cannot be verified."
+        DE -
+            "Diese Nachricht wurde von einem Gerät gesendet, das nicht durch das Konto des Absenders bestätigt wurde. Die Echtheit der Nachricht kann daher nicht überprüft werden."
+    }
+
+    open fun timelineElementTrustSenderBlocked() = translate {
+        EN -
+            "This message was sent from a device that has been blocked. Therefore, it cannot be trusted and its authenticity cannot be guaranteed."
+        DE -
+            "Diese Nachricht wurde von einem Gerät gesendet, das als blockiert markiert wurde. Sie gilt daher als nicht vertrauenswürdig und ihre Echtheit kann nicht gewährleistet werden."
+    }
+
+    open fun timelineElementTrustSenderUnknown() = translate {
+        EN -
+            "This message was sent from an unknown device. Therefore, the authenticity of the message cannot be verified."
+        DE -
+            "Diese Nachricht wurde von einem unbekannten Gerät gesendet. Die Echtheit der Nachricht kann daher nicht überprüft werden."
+    }
+
+    open fun timelineElementTrustSharedNotCrossSigned() = translate {
+        EN -
+            "The encryption key for this message was shared by an unverified device. Therefore, the authenticity of the message cannot be guaranteed."
+        DE -
+            "Der Schlüssel für diese Nachricht wurde von einem nicht verifizierten Gerät geteilt. Die Echtheit der Nachricht kann daher nicht gewährleistet werden."
+    }
+
+    open fun timelineElementTrustSharedBlocked() = translate {
+        EN -
+            "The encryption key for this message was shared by a device that has been blocked. Therefore, the message cannot be trusted and its authenticity cannot be guaranteed."
+        DE -
+            "Der Schlüssel für diese Nachricht wurde von einem Gerät geteilt, das als blockiert markiert wurde. Die Nachricht gilt daher als nicht vertrauenswürdig und ihre Echtheit kann nicht gewährleistet werden."
+    }
+
+    open fun timelineElementTrustSharedUnknown() = translate {
+        EN -
+            "The encryption key for this message was shared by an unknown device whose identity could not be retrieved. Therefore, the authenticity of the message cannot be verified."
+        DE -
+            "Der Schlüssel für diese Nachricht wurde von einem unbekannten Gerät geteilt, dessen Identität nicht abgerufen werden konnte. Die Echtheit der Nachricht kann daher nicht überprüft werden."
+    }
+
     open fun serverDiscoveryFailed() = translate {
         EN - "Server could not be determined or is not valid."
         DE - "Server konnte nicht ermittelt werden oder ist nicht gültig."

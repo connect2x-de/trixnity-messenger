@@ -1881,6 +1881,13 @@ public class de/connect2x/trixnity/messenger/i18n/I18n : de/connect2x/trixnity/m
 	public fun timelineElementDecryptionErrorTimeout ()Ljava/lang/String;
 	public fun timelineElementReadBy ()Ljava/lang/String;
 	public fun timelineElementRedactError ()Ljava/lang/String;
+	public fun timelineElementTrustSenderBlocked ()Ljava/lang/String;
+	public fun timelineElementTrustSenderNotCrossSigned ()Ljava/lang/String;
+	public fun timelineElementTrustSenderUnknown ()Ljava/lang/String;
+	public fun timelineElementTrustSharedBlocked ()Ljava/lang/String;
+	public fun timelineElementTrustSharedNotCrossSigned ()Ljava/lang/String;
+	public fun timelineElementTrustSharedUnknown ()Ljava/lang/String;
+	public fun timelineElementTrustUnencrypted ()Ljava/lang/String;
 	public fun timelineLeaveRoomError (Ljava/lang/String;)Ljava/lang/String;
 	public fun timelineLeaveRoomErrorOffline ()Ljava/lang/String;
 	public fun uiaCancelledByUser ()Ljava/lang/String;
@@ -8393,19 +8400,19 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/s
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory {
 	public static final field Companion Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory$Companion;
-	public fun create-9La_VII (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel;
+	public fun create-P6uI6f0 (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory$Companion : de/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory {
-	public fun create-9La_VII (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel;
+	public fun create-P6uI6f0 (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory$DefaultImpls {
-	public static fun create-9La_VII (Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel;
+	public static fun create-P6uI6f0 (Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext, de/connect2x/trixnity/messenger/viewmodel/room/settings/TimelineElementMetadataViewModel {
-	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun back ()V
 	public fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;
 	public synthetic fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
@@ -9542,6 +9549,8 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 	public synthetic fun getShowSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getShowUnreadMarker ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getShowUnreadMarker ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun getTrustState ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getTrustState ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun isByMe ()Z
 	public fun isFirstInUserSequence ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun isFirstInUserSequence ()Lkotlinx/coroutines/flow/StateFlow;
@@ -9612,6 +9621,8 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 	public synthetic fun getShowSender ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getShowUnreadMarker ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun getShowUnreadMarker ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun getTrustState ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getTrustState ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun isByMe ()Z
 	public fun isFirstInUserSequence ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public synthetic fun isFirstInUserSequence ()Lkotlinx/coroutines/flow/StateFlow;
@@ -9817,6 +9828,7 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/t
 	public abstract fun getShowLoadingIndicatorBefore ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getShowRedactionWarning ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getShowUnreadMarker ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getTrustState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun isRead ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun isReplaced ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun openTimelineElementMetadata ()V
@@ -9825,6 +9837,48 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/t
 	public abstract fun replace ()V
 	public abstract fun reply ()V
 	public abstract fun report ()V
+}
+
+public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState {
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Backup : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Backup;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Neutral : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Neutral;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Shared : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Shared;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Shared;Ljava/util/List;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Shared;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSenders ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Warning : de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Warning;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Warning;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModel$TrustState$Warning;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getSenders ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/TimelineElementHolderViewModelFactory {
@@ -9892,6 +9946,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/room/timeline/eleme
 	public fun getShowUnreadMarker ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getStateKeeper ()Lcom/arkivanov/essenty/statekeeper/StateKeeper;
 	public fun getTrixnityMessengerBackHandler ()Lde/connect2x/trixnity/messenger/util/BackHandler;
+	public fun getTrustState ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getUserId-hu1aZbM ()Ljava/lang/String;
 	public fun isByMe ()Z
 	public fun isFirstInUserSequence ()Lkotlinx/coroutines/flow/StateFlow;

@@ -41,10 +41,14 @@ class PowerLevelTimelineElementViewImpl : PowerLevelTimelineElementView {
     }
 
     @Composable
-    override fun createAsPreview(
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: PowerLevelsTimelineElementViewModel) {
+        StateElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
         holder: TimelineElementHolderViewModel,
         element: PowerLevelsTimelineElementViewModel,
-        index: Int,
     ) {
         StateElement(element)
     }

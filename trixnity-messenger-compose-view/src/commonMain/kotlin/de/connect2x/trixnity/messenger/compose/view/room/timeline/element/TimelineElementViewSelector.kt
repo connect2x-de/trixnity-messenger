@@ -33,8 +33,12 @@ interface TimelineElementViewSelector :
         rememberFactory(element).createInTimeline(holder, element, index)
 
     @Composable
-    fun createAsPreview(holder: TimelineElementHolderViewModel, element: TimelineElementViewModel<*>, index: Int) =
-        rememberFactory(element).createAsPreview(holder, element, index)
+    fun createAsPreview(holder: TimelineElementHolderViewModel, element: TimelineElementViewModel<*>) =
+        rememberFactory(element).createAsPreview(holder, element)
+
+    @Composable
+    fun createInMetadata(holder: TimelineElementHolderViewModel, element: TimelineElementViewModel<*>) =
+        rememberFactory(element).createInMetadata(holder, element)
 
     @Composable
     fun createReplyInTimeline(

@@ -46,7 +46,14 @@ class HistoryVisibilityStateTimelineElementViewImpl : HistoryVisibilityStateTime
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: HistoryVisibilityStateTimelineElementViewModel,
-        index: Int,
+    ) {
+        StateElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: HistoryVisibilityStateTimelineElementViewModel,
     ) {
         StateElement(element)
     }

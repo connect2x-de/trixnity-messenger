@@ -80,7 +80,12 @@ class VerificationRequestRoomMessageTimelineElementViewImpl : VerificationReques
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: VerificationRequest, index: Int) {
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: VerificationRequest) {
+        UserVerification(holder, element)
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: VerificationRequest) {
         UserVerification(holder, element)
     }
 

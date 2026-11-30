@@ -55,7 +55,14 @@ class RtcMemberMessageTimelineElementViewImpl : RtcMemberMessageTimelineElementV
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: RtcMemberMessageTimelineElementViewModel,
-        index: Int,
+    ) {
+        GenericElement(holder, element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: RtcMemberMessageTimelineElementViewModel,
     ) {
         GenericElement(holder, element)
     }

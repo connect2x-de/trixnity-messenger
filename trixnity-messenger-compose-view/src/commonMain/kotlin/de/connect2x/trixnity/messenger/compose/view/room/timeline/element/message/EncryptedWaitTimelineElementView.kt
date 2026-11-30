@@ -58,9 +58,25 @@ class EncryptedWaitTimelineElementViewImpl : EncryptedWaitTimelineElementView {
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: EncryptedWaitTimelineElementViewModel,
-        index: Int,
     ) {
-        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = index) { _ ->
+        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = 0) { _ ->
+            EncryptedMessageWaitElement()
+        }
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: EncryptedWaitTimelineElementViewModel,
+    ) {
+        MessageBubble(
+            holder,
+            needsMaxWidth = false,
+            isPreview = true,
+            isMentioned = false,
+            index = 0,
+            showTrustState = true,
+        ) { _ ->
             EncryptedMessageWaitElement()
         }
     }

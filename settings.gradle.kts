@@ -10,7 +10,7 @@ pluginManagement {
     }
 }
 
-plugins { id("de.connect2x.conventions.c2x-settings-plugin") version "20261116.171406" }
+plugins { id("de.connect2x.conventions.c2x-settings-plugin") version "20261127.140753" }
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 

@@ -45,7 +45,14 @@ class CanonicalAliasStateTimelineElementViewImpl : CanonicalAliasStateTimelineEl
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: CanonicalAliasStateTimelineElementViewModel,
-        index: Int,
+    ) {
+        StateElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: CanonicalAliasStateTimelineElementViewModel,
     ) {
         StateElement(element)
     }

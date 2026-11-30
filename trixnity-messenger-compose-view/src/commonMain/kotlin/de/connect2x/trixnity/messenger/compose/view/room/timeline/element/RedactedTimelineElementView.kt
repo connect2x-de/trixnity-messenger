@@ -67,9 +67,25 @@ class RedactedMessageTimelineElementViewImpl : RedactedMessageTimelineElementVie
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: RedactedMessageTimelineElementViewModel,
-        index: Int,
     ) {
-        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = index) { _ ->
+        MessageBubble(holder, needsMaxWidth = false, isPreview = true, isMentioned = false, index = 0) { _ ->
+            RedactedMessageElement(element, 10.dp)
+        }
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: RedactedMessageTimelineElementViewModel,
+    ) {
+        MessageBubble(
+            holder,
+            needsMaxWidth = false,
+            isPreview = true,
+            isMentioned = false,
+            index = 0,
+            showTrustState = true,
+        ) { _ ->
             RedactedMessageElement(element, 10.dp)
         }
     }
@@ -147,7 +163,14 @@ class RedactedStateTimelineElementViewImpl : RedactedStateTimelineElementView {
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: RedactedStateTimelineElementViewModel,
-        index: Int,
+    ) {
+        Indicator(MaterialTheme.colorScheme.tertiary, focusable = true) { RedactedMessageElement(element) }
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: RedactedStateTimelineElementViewModel,
     ) {
         Indicator(MaterialTheme.colorScheme.tertiary, focusable = true) { RedactedMessageElement(element) }
     }

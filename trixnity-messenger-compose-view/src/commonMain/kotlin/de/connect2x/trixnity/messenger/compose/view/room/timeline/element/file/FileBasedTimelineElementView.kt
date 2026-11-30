@@ -61,6 +61,7 @@ interface FileBasedTimelineElementView {
         needsMaxWidth: Boolean,
         isMentioned: Boolean,
         openSaveDialogOnClick: Boolean,
+        showTrustState: Boolean,
     )
 }
 
@@ -80,6 +81,7 @@ fun FileBasedTimelineElement(
     needsMaxWidth: Boolean = true,
     isMentioned: Boolean = false,
     openSaveDialogOnClick: Boolean = false,
+    showTrustState: Boolean = false,
 ) {
     DI.get<FileBasedTimelineElementView>()
         .create(
@@ -97,6 +99,7 @@ fun FileBasedTimelineElement(
             needsMaxWidth,
             isMentioned,
             openSaveDialogOnClick,
+            showTrustState,
         )
 }
 
@@ -117,6 +120,7 @@ class FileBasedTimelineElementViewImpl : FileBasedTimelineElementView {
         needsMaxWidth: Boolean,
         isMentioned: Boolean,
         openSaveDialogOnClick: Boolean,
+        showTrustState: Boolean,
     ) {
         val error = element.downloadMediaError.collectAsState().value
         val saveDialogOpen = element.saveDialogOpen.collectAsState().value
@@ -142,6 +146,7 @@ class FileBasedTimelineElementViewImpl : FileBasedTimelineElementView {
             needsMaxWidth = needsMaxWidth,
             isMentioned = isMentioned,
             openSaveDialogOnClick = openSaveDialogOnClick,
+            showTrustState = showTrustState,
         )
     }
 }
@@ -163,6 +168,7 @@ fun FileBasedTimelineElementMessageBubble(
     needsMaxWidth: Boolean = true,
     isMentioned: Boolean = false,
     openSaveDialogOnClick: Boolean = false,
+    showTrustState: Boolean = false,
 ) {
     val i18n = DI.get<I18nView>()
     val configuration = DI.get<MatrixMessengerConfiguration>()
@@ -194,6 +200,7 @@ fun FileBasedTimelineElementMessageBubble(
         isMentioned = isMentioned,
         index = index,
         messageBubbleStyle = messageBubbleStyle,
+        showTrustState = showTrustState,
     ) { showActionMenu ->
         Column {
             FileBasedView(

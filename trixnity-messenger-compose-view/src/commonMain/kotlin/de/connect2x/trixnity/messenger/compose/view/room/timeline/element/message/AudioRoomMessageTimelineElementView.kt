@@ -60,9 +60,17 @@ class AudioRoomMessageTimelineElementViewImpl : AudioRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Audio, index: Int) {
-        FileBasedRoomMessageTimelineElement(holder, element, isPreview = true, index = index) { showActionMenu, onSave
-            ->
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Audio) {
+        FileBasedRoomMessageTimelineElement(holder, element, isPreview = true, index = 0) { showActionMenu, onSave ->
+            MessageAudio(element, showActionMenu, onSave)
+        }
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Audio) {
+        FileBasedRoomMessageTimelineElement(holder, element, isPreview = true, index = 0, showTrustState = true) {
+            showActionMenu,
+            onSave ->
             MessageAudio(element, showActionMenu, onSave)
         }
     }

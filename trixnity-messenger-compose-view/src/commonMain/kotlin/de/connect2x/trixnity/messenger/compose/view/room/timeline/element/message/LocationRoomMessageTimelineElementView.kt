@@ -44,8 +44,13 @@ class LocationRoomMessageTimelineElementViewImpl : LocationRoomMessageTimelineEl
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Location, index: Int) {
-        LocationMessageElement(holder, element, isPreview = true, index = index)
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Location) {
+        LocationMessageElement(holder, element, isPreview = true, index = 0)
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Location) {
+        LocationMessageElement(holder, element, isPreview = true, index = 0, showTrustState = true)
     }
 
     @Composable
@@ -95,9 +100,16 @@ fun LocationMessageElement(
     element: Location,
     isPreview: Boolean,
     index: Int,
+    showTrustState: Boolean = false,
 ) {
-    MessageBubble(holder, needsMaxWidth = false, isPreview = isPreview, isMentioned = false, index = index) {
-        showMenuAction ->
+    MessageBubble(
+        holder,
+        needsMaxWidth = false,
+        isPreview = isPreview,
+        isMentioned = false,
+        index = index,
+        showTrustState = showTrustState,
+    ) { showMenuAction ->
         // on Desktop and Web, it makes sense to select text and copy it;
         // on Android and iOS, this will consume long tap events, which we use for the context menu
         when (Platform.current) {

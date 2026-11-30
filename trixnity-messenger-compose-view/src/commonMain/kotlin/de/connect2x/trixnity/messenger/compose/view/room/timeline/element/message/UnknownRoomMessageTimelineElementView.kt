@@ -40,7 +40,12 @@ class UnknownRoomMessageTimelineElementViewImpl : UnknownRoomMessageTimelineElem
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Unknown, index: Int) {
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Unknown) {
+        UnknownMessageElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Unknown) {
         UnknownMessageElement(element)
     }
 

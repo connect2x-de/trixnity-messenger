@@ -1,9 +1,11 @@
 package de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements
 
 import de.connect2x.trixnity.client.MatrixClient
+import de.connect2x.trixnity.client.key.KeyService
 import de.connect2x.trixnity.client.media.MediaService
 import de.connect2x.trixnity.client.room.RoomService
 import de.connect2x.trixnity.client.room.message.MessageBuilder
+import de.connect2x.trixnity.client.store.Room
 import de.connect2x.trixnity.client.store.RoomOutboxMessage
 import de.connect2x.trixnity.client.store.RoomUser
 import de.connect2x.trixnity.client.store.ServerData
@@ -25,6 +27,7 @@ import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.core.model.events.ClientEvent
 import de.connect2x.trixnity.core.model.events.ClientEvent.RoomEvent.MessageEvent
 import de.connect2x.trixnity.core.model.events.MessageEventContent
+import de.connect2x.trixnity.core.model.events.RedactedMessageEventContentImpl
 import de.connect2x.trixnity.core.model.events.RoomEventContent
 import de.connect2x.trixnity.core.model.events.UnknownEventContent
 import de.connect2x.trixnity.core.model.events.block.EventContentBlocks
@@ -41,6 +44,8 @@ import de.connect2x.trixnity.core.model.events.m.room.RoomMessageEventContent.Te
 import de.connect2x.trixnity.core.model.keys.MegolmMessageValue
 import de.connect2x.trixnity.core.serialization.events.EventContentSerializerMappings
 import de.connect2x.trixnity.core.serialization.events.default
+import de.connect2x.trixnity.crypto.key.DeviceTrustLevel
+import de.connect2x.trixnity.crypto.key.EventTrustLevel
 import de.connect2x.trixnity.messenger.MatrixMessengerAccountSettingsBase
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.configureTestLogging
@@ -49,10 +54,12 @@ import de.connect2x.trixnity.messenger.coroutineDispatcher
 import de.connect2x.trixnity.messenger.createTestDefaultTrixnityMessengerModules
 import de.connect2x.trixnity.messenger.createTestMatrixMessengerSettingsHolder
 import de.connect2x.trixnity.messenger.eventually
+import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.update
 import de.connect2x.trixnity.messenger.viewmodel.UserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId.Companion.EventIdOrTransactionId
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel.TrustState
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.EncryptedWaitTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.timeline
@@ -154,12 +161,15 @@ class TimelineElementHolderViewModelTest {
     val matrixClientMock = mock<MatrixClient>()
     val roomServiceMock = mock<RoomService>()
     val userServiceMock = mock<UserService>()
+    val keyServiceMock = mock<KeyService>()
     val matrixClientServerApiClientMock = mock<MatrixClientServerApiClient>()
     val mediaServiceMock = mock<MediaService>()
     val roomApiClientMock = mock<RoomApiClient>()
     val getEventReactionsMock = mock<GetEventReactions>()
 
     val reactionsFlow = MutableStateFlow(EventReactions(setOf()))
+    val roomFlow = MutableStateFlow<Room?>(Room(roomId = roomId, encrypted = false))
+    val trustLevelFlow = MutableStateFlow<EventTrustLevel>(EventTrustLevel.Unauthenticated)
 
     val timelineEvent =
         TimelineEvent(
@@ -191,15 +201,17 @@ class TimelineElementHolderViewModelTest {
             }
             .koin
     private val config by lazy { di.get<MatrixMessengerConfiguration>() }
+    private val i18n by lazy { di.get<I18n>() }
 
     init {
-        resetCalls(matrixClientMock, roomServiceMock, userServiceMock, roomApiClientMock)
+        resetCalls(matrixClientMock, roomServiceMock, userServiceMock, keyServiceMock, roomApiClientMock)
         every { matrixClientMock.di } returns
             koinApplication {
                     modules(
                         module {
                             single { roomServiceMock }
                             single { userServiceMock }
+                            single { keyServiceMock }
                             single { EventContentSerializerMappings.default }
                         }
                     )
@@ -231,6 +243,8 @@ class TimelineElementHolderViewModelTest {
                     )
                 )
             }
+        every { roomServiceMock.getById(roomId) } returns roomFlow
+        every { keyServiceMock.getTrustLevel(roomId, any<EventId>()) } returns trustLevelFlow
         every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(null)
         every { roomServiceMock.getDraftMessage(any()) } returns flowOf(null)
         every { matrixClientMock.api } returns matrixClientServerApiClientMock
@@ -252,6 +266,8 @@ class TimelineElementHolderViewModelTest {
     fun setup() {
         configureTestLogging()
         serverData.value = ServerData(GetVersions.Response(), GetMediaConfig.Response(), null, null)
+        roomFlow.value = Room(roomId = roomId, encrypted = false)
+        trustLevelFlow.value = EventTrustLevel.Unauthenticated
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -1222,6 +1238,198 @@ class TimelineElementHolderViewModelTest {
             removedMessage shouldBe EventIdOrTransactionId(EventId("123"))
             removedNew shouldBe true
         }
+
+    @Test
+    fun `trustState should reflect Unauthenticated and room encryption state`() = runTest {
+        every { roomServiceMock.getOutbox(roomId) } returns flowOf(listOf())
+        val timelineMock = timeline(roomServiceMock, roomId) { +timelineEvent }
+
+        val cut = cut()
+        backgroundScope.launch { cut.trustState.collect() }
+
+        eventually(1.seconds) { cut.trustState.value shouldBe TrustState.Neutral }
+
+        timelineMock.room.value = Room(roomId = roomId, encrypted = true)
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustUnencrypted())
+        }
+    }
+
+    @Test
+    fun `trustState should resolve Creator UnauthenticatedBackup and Unknown trust levels`() = runTest {
+        every { roomServiceMock.getOutbox(roomId) } returns flowOf(listOf())
+        val timelineMock = timeline(roomServiceMock, roomId) { +timelineEvent }
+        timelineMock.room.value = Room(roomId = roomId, encrypted = true)
+
+        val cut = cut()
+        backgroundScope.launch { cut.trustState.collect() }
+
+        trustLevelFlow.value = EventTrustLevel.Creator(DeviceTrustLevel.CrossSigned(verified = true))
+        eventually(1.seconds) { cut.trustState.value shouldBe TrustState.Neutral }
+
+        trustLevelFlow.value = EventTrustLevel.Creator(DeviceTrustLevel.Valid(verified = false))
+        eventually(1.seconds) { cut.trustState.value shouldBe TrustState.Neutral }
+
+        trustLevelFlow.value = EventTrustLevel.Creator(DeviceTrustLevel.NotCrossSigned)
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustSenderNotCrossSigned())
+        }
+
+        trustLevelFlow.value = EventTrustLevel.Creator(DeviceTrustLevel.Blocked)
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustSenderBlocked())
+        }
+
+        trustLevelFlow.value = EventTrustLevel.Creator(DeviceTrustLevel.Invalid("bad key"))
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustSenderUnknown())
+        }
+
+        trustLevelFlow.value = EventTrustLevel.Creator(DeviceTrustLevel.Unknown)
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustSenderUnknown())
+        }
+
+        trustLevelFlow.value = EventTrustLevel.UnauthenticatedBackup(DeviceTrustLevel.CrossSigned(verified = true))
+        eventually(1.seconds) { cut.trustState.value shouldBe TrustState.Backup }
+
+        trustLevelFlow.value = EventTrustLevel.UnauthenticatedBackup(DeviceTrustLevel.NotCrossSigned)
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustSenderNotCrossSigned())
+        }
+
+        trustLevelFlow.value = EventTrustLevel.Unknown
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustSenderUnknown())
+        }
+    }
+
+    @Test
+    fun `trustState should resolve Shared trust levels and forwarding senders`() = runTest {
+        every { roomServiceMock.getOutbox(roomId) } returns flowOf(listOf())
+        val timelineMock = timeline(roomServiceMock, roomId) { +timelineEvent }
+        timelineMock.room.value = Room(roomId = roomId, encrypted = true)
+        every { userServiceMock.getById(roomId, aliceId) } returns flowOf(alice.copy(name = "Alice"))
+        every { userServiceMock.getById(roomId, bobId) } returns flowOf(bob.copy(name = bobId.full))
+
+        val aliceInfo = UserInfoElement(userId = aliceId, name = "Alice", initials = "A")
+        val bobInfo = UserInfoElement(userId = bobId, name = bobId.full, initials = "@")
+        val aliceDev1 = EventTrustLevel.Shared.Sender(aliceId, "DEV1")
+        val aliceDev2 = EventTrustLevel.Shared.Sender(aliceId, "DEV2")
+        val bobDev = EventTrustLevel.Shared.Sender(bobId, "DEV3")
+
+        val cut = cut()
+        backgroundScope.launch { cut.trustState.collect() }
+
+        // Untrusted original sender takes precedence over sharing senders
+        trustLevelFlow.value =
+            EventTrustLevel.Shared(
+                senderTrustLevel = DeviceTrustLevel.Blocked,
+                sharingTrustLevels = mapOf(aliceDev1 to DeviceTrustLevel.CrossSigned(true)),
+            )
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe
+                TrustState.Warning(message = i18n.timelineElementTrustSenderBlocked(), senders = null)
+        }
+
+        // Empty sharing senders -> Warning without senders
+        trustLevelFlow.value =
+            EventTrustLevel.Shared(
+                senderTrustLevel = DeviceTrustLevel.CrossSigned(true),
+                sharingTrustLevels = emptyMap(),
+            )
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe
+                TrustState.Warning(message = i18n.timelineElementTrustSenderUnknown(), senders = null)
+        }
+
+        // Highest trust level among sharing senders is CrossSigned/Valid -> Shared with deduplicated senders
+        trustLevelFlow.value =
+            EventTrustLevel.Shared(
+                senderTrustLevel = DeviceTrustLevel.CrossSigned(true),
+                sharingTrustLevels =
+                    mapOf(
+                        aliceDev1 to DeviceTrustLevel.CrossSigned(true),
+                        aliceDev2 to DeviceTrustLevel.Valid(false),
+                        bobDev to DeviceTrustLevel.Blocked,
+                    ),
+            )
+        eventually(1.seconds) { cut.trustState.value shouldBe TrustState.Shared(senders = listOf(aliceInfo, bobInfo)) }
+
+        // Highest trust level is Unknown over Blocked -> Warning with senders
+        trustLevelFlow.value =
+            EventTrustLevel.Shared(
+                senderTrustLevel = DeviceTrustLevel.CrossSigned(true),
+                sharingTrustLevels = mapOf(aliceDev1 to DeviceTrustLevel.Unknown, bobDev to DeviceTrustLevel.Blocked),
+            )
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe
+                TrustState.Warning(
+                    message = i18n.timelineElementTrustSharedUnknown(),
+                    senders = listOf(aliceInfo, bobInfo),
+                )
+        }
+
+        // Highest trust level is NotCrossSigned over Blocked -> Warning with senders
+        trustLevelFlow.value =
+            EventTrustLevel.Shared(
+                senderTrustLevel = DeviceTrustLevel.CrossSigned(true),
+                sharingTrustLevels =
+                    mapOf(aliceDev1 to DeviceTrustLevel.NotCrossSigned, bobDev to DeviceTrustLevel.Blocked),
+            )
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe
+                TrustState.Warning(
+                    message = i18n.timelineElementTrustSharedNotCrossSigned(),
+                    senders = listOf(aliceInfo, bobInfo),
+                )
+        }
+
+        // Only Blocked sharing sender -> Warning with senders
+        trustLevelFlow.value =
+            EventTrustLevel.Shared(
+                senderTrustLevel = DeviceTrustLevel.CrossSigned(true),
+                sharingTrustLevels = mapOf(aliceDev1 to DeviceTrustLevel.Blocked),
+            )
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe
+                TrustState.Warning(message = i18n.timelineElementTrustSharedBlocked(), senders = listOf(aliceInfo))
+        }
+    }
+
+    @Test
+    fun `trustState should be Neutral for redacted events in encrypted rooms`() = runTest {
+        every { roomServiceMock.getOutbox(roomId) } returns flowOf(listOf())
+        val timelineEventFlow = MutableStateFlow(timelineEvent)
+        val timelineMock = timeline(roomServiceMock, roomId) { +timelineEvent }
+        timelineMock.room.value = Room(roomId = roomId, encrypted = true)
+
+        val cut = cut(timelineEventFlow = timelineEventFlow)
+        backgroundScope.launch { cut.trustState.collect() }
+
+        eventually(1.seconds) {
+            cut.trustState.value shouldBe TrustState.Warning(message = i18n.timelineElementTrustUnencrypted())
+        }
+
+        val redactedContent = RedactedMessageEventContentImpl("m.room.encrypted")
+        timelineEventFlow.value =
+            TimelineEvent(
+                event =
+                    MessageEvent(
+                        content = redactedContent,
+                        id = eventId,
+                        sender = aliceId,
+                        roomId = roomId,
+                        originTimestamp = 0L,
+                    ),
+                content = Result.success(redactedContent),
+                previousEventId = null,
+                nextEventId = null,
+                gap = null,
+            )
+
+        eventually(1.seconds) { cut.trustState.value shouldBe TrustState.Neutral }
+    }
 
     private fun TestScope.cut(
         timelineEvent: TimelineEvent = this@TimelineElementHolderViewModelTest.timelineEvent,

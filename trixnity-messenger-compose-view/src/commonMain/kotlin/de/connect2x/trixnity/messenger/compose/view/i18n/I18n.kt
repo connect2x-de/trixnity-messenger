@@ -1231,6 +1231,22 @@ open class I18nView(
         DE - "Zeige Nachrichtenhistorie"
     }
 
+    open fun timelineElementMetadataTrustBackup() = translate {
+        EN - "This message was restored from a backup. Its authenticity cannot be fully verified."
+        DE -
+            "Diese Nachricht wurde aus einer Sicherung wiederhergestellt. Ihre Echtheit kann nicht vollständig überprüft werden."
+    }
+
+    open fun timelineElementMetadataTrustShared() = translate {
+        EN - "This message was shared with you."
+        DE - "Diese Nachricht wurde mit Ihnen geteilt."
+    }
+
+    open fun timelineElementMetadataTrustSharedBy() = translate {
+        EN - "Shared by"
+        DE - "Geteilt von"
+    }
+
     open fun timelineElementMetadataReadersAndReactions() = translate {
         EN - "Seen and reacted by"
         DE - "Leser und Reaktionen"
@@ -1611,6 +1627,23 @@ open class I18nView(
     open fun messageBubbleSent() = translate {
         EN - "sent"
         DE - "gesendet"
+    }
+
+    open fun messageTrustWarningTooltip() = translate {
+        EN - "The sender of this message cannot be trusted. Check the message details for more information."
+        DE -
+            "Dem Absender dieser Nachricht kann nicht vertraut werden. Weitere Informationen finden Sie in den Nachrichtendetails."
+    }
+
+    open fun messageTrustSharedTooltip() = translate {
+        EN - "This message was shared with you. Check the message details for more information."
+        DE - "Diese Nachricht wurde mit Ihnen geteilt. Weitere Informationen finden Sie in den Nachrichtendetails."
+    }
+
+    open fun messageTrustBackupTooltip() = translate {
+        EN - "This message was restored from a backup. Check the message details for more information."
+        DE -
+            "Diese Nachricht wurde aus einer Sicherung wiederhergestellt. Weitere Informationen finden Sie in den Nachrichtendetails."
     }
 
     open fun userWasMentioned() = translate {

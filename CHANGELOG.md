@@ -15,6 +15,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK,UI: Expose `MessengerLayout` for extensions that provide their own client content
 - UI,SDK: The app can now be used while a call is ongoing
 - SDK: Add specific members for draft messages and last message sender to `RoomListElementViewModel`
+- UI: Support clicking mentions in event metadata
+- SDK,UI: Support timeline element trust state in timeline and metadata
 
 ### Changed
 

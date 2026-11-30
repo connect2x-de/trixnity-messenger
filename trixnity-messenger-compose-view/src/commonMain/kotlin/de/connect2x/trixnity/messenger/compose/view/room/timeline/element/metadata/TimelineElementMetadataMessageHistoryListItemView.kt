@@ -1,6 +1,7 @@
 package de.connect2x.trixnity.messenger.compose.view.room.timeline.element.metadata
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -88,13 +89,14 @@ private fun MessageHistory(elementHistory: List<TimelineElementHolderViewModel>)
         // The max height is required here due to this component being a nested scroll container; no max height results
         // in a crash
         Box(Modifier.heightIn(max = 400.dp)) {
-            LazyColumn(Modifier.fillMaxWidth().padding(end = 10.dp), state = scrollState) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().padding(end = 10.dp),
+                state = scrollState,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 elementHistoryGrouped.forEach { (date, viewModel) ->
                     if (date != null) {
-                        item("date-$date-${viewModel.key}") {
-                            DateStickyHeader(date, focusable = true)
-                            Spacer(Modifier.height(8.dp))
-                        }
+                        item("date-$date-${viewModel.key}") { DateStickyHeader(date, focusable = true) }
                     }
                     item(viewModel.key) { MessageContent(viewModel) }
                 }
@@ -139,7 +141,5 @@ private fun ColumnScope.MessageContentHistorySwitch(
 private fun MessageContent(messageHolder: TimelineElementHolderViewModel) {
     val element = messageHolder.element.collectAsState().value
     val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
-    Column {
-        element?.let { element -> timelineElementViewSelector.createAsPreview(messageHolder, element, index = 0) }
-    }
+    Column { element?.let { element -> timelineElementViewSelector.createInMetadata(messageHolder, element) } }
 }

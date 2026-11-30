@@ -70,7 +70,7 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
     }
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Image, index: Int) {
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: Image) {
         val thumbnailLoaded = element.thumbnail.collectAsState().value != null
 
         FileBasedRoomMessageTimelineElement(
@@ -79,8 +79,26 @@ class ImageRoomMessageTimelineElementViewImpl : ImageRoomMessageTimelineElementV
             isPreview = true,
             displayProgress = thumbnailLoaded,
             displayProgressOverElement = true,
-            index = index,
+            index = 0,
             overlay = { ImageMessageElementOverlay(element) },
+        ) { showActionMenu, onSave ->
+            MessageImage(element, showActionMenu, onSave)
+        }
+    }
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: Image) {
+        val thumbnailLoaded = element.thumbnail.collectAsState().value != null
+
+        FileBasedRoomMessageTimelineElement(
+            holder,
+            element,
+            isPreview = true,
+            displayProgress = thumbnailLoaded,
+            displayProgressOverElement = true,
+            index = 0,
+            overlay = { ImageMessageElementOverlay(element) },
+            showTrustState = true,
         ) { showActionMenu, onSave ->
             MessageImage(element, showActionMenu, onSave)
         }

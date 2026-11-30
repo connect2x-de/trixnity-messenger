@@ -295,6 +295,7 @@ class ExtrasRouterImpl(
                                 viewModelContext.childContext("TimelineElementMetadata", componentContext),
                             eventId = config.eventId,
                             roomId = config.roomId,
+                            onOpenMention = onOpenMention,
                             onOpenUserProfile = { onOpenUserProfile(it, config.roomId) },
                             onOpenDevInfo = { onOpenTimelineElementDevInfo(config.eventId, config.roomId) },
                             onBack = ::onBack,

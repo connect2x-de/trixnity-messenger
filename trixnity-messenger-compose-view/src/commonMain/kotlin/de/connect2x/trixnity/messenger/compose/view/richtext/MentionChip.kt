@@ -49,6 +49,23 @@ internal fun MentionChip(
 ) {
     val density = LocalDensity.current
     val maxWidth = with(density) { constraints.maxWidth.toDp() }
+    MentionChip(
+        mention = mention,
+        i18n = i18n,
+        modifier = Modifier.requiredWidthIn(max = maxWidth),
+        style = style,
+        onMentionClick = onMentionClick,
+    )
+}
+
+@Composable
+internal fun MentionChip(
+    mention: TimelineElementMention,
+    i18n: I18nView,
+    modifier: Modifier = Modifier,
+    style: ChipStyle = MaterialTheme.components.mentionChip,
+    onMentionClick: ((TimelineElementMention) -> Unit)? = null,
+) {
     DisableSelection {
         ThemedSuggestionChip(
             style = style,
@@ -65,8 +82,11 @@ internal fun MentionChip(
                         Icon(Icons.Default.Person, contentDescription = null, modifier = iconModifier)
                 }
             },
-            onClick = { onMentionClick(mention) },
-            modifier = Modifier.requiredWidthIn(max = maxWidth).pointerHoverIcon(PointerIcon.Hand).padding(all = 1.dp),
+            onClick = { onMentionClick?.invoke(mention) },
+            modifier =
+                modifier
+                    .then(if (onMentionClick != null) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+                    .padding(all = 1.dp),
         )
     }
 }

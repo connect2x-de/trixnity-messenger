@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +34,15 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.MessageTrustIndicator
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.ReadMarker
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.metadata.MessageTrustInfo
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.util.asTimelineElementHolder
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedProgressIndicator
 import de.connect2x.trixnity.messenger.compose.view.theme.messengerColors
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel.TrustState
 
 internal object MessageBubbleMeasurePolicy : MeasurePolicy {
     val spacing = 10.dp
@@ -95,13 +100,21 @@ fun MessageBubbleContent(
     needsMaxWidth: Boolean,
     isMentioned: Boolean,
     showActionMenu: () -> Unit,
+    showTrustState: Boolean = false,
     content: @Composable (showActionMenu: () -> Unit) -> Unit,
 ) {
-    val highlight = holder.asTimelineElementHolder()?.highlight?.collectAsState()?.value == true
+    val timelineElementHolder = holder.asTimelineElementHolder()
+    val highlight = timelineElementHolder?.highlight?.collectAsState()?.value == true
     val sendError = holder.sendError.collectAsState().value
     val showSender = holder.showSender.collectAsState().value == true
-    val isReplaced = holder.asTimelineElementHolder()?.isReplaced?.collectAsState()?.value == true
+    val isReplaced = timelineElementHolder?.isReplaced?.collectAsState()?.value == true
     val hasRepliedElement = holder.isReply.collectAsState().value == true
+    val trustState =
+        if (showTrustState) {
+            timelineElementHolder?.trustState?.collectAsState()?.value?.takeUnless { it is TrustState.Neutral }
+        } else {
+            null
+        }
     val messageBubbleStyle =
         when {
             sendError != null -> MaterialTheme.components.messageBubbleError
@@ -158,11 +171,13 @@ fun MessageBubbleContent(
                 }
             }
 
-            // Replies and media keep their separate metadata row. Compact messages measure
-            // the sender together with the body without querying intrinsic sizes.
-            if (needsMaxWidth || hasRepliedElement) {
+            // Replies, media, and bubbles with trust state keep their separate metadata row.
+            // Compact messages measure the sender together with the body without querying intrinsic sizes.
+            if (needsMaxWidth || hasRepliedElement || trustState != null) {
                 senderContent()
-                RepliedElement(holder)
+                if (hasRepliedElement) {
+                    RepliedElement(holder)
+                }
                 content(showActionMenu)
                 Row(Modifier.align(Alignment.End).padding(5.dp), verticalAlignment = Alignment.Bottom) {
                     MessageBubbleContentInfo(isReplaced, holder)
@@ -186,9 +201,21 @@ fun MessageBubbleContent(
             }
 
             if (sendError != null) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.25f),
+                )
                 Box(Modifier.padding(start = 10.dp, end = 10.dp)) {
                     Text(text = sendError, style = MaterialTheme.typography.labelSmall)
                 }
+            }
+
+            if (trustState != null) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.25f),
+                )
+                MessageTrustInfo(trustState = trustState)
             }
         }
     }
@@ -198,7 +225,8 @@ fun MessageBubbleContent(
 private fun MessageBubbleContentInfo(isReplaced: Boolean, holder: BaseTimelineElementHolderViewModel) {
     val i18n = DI.get<I18nView>()
 
-    Row {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MessageTrustIndicator(holder)
         if (isReplaced) {
             Text(
                 i18n.messageBubbleEdited(),

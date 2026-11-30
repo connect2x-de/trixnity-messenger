@@ -64,7 +64,14 @@ class VerificationCancelTimelineElementViewImpl : VerificationCancelTimelineElem
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: VerificationCancelTimelineElementViewModel,
-        index: Int,
+    ) {
+        VerificationCancelElement(holder, element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: VerificationCancelTimelineElementViewModel,
     ) {
         VerificationCancelElement(holder, element)
     }

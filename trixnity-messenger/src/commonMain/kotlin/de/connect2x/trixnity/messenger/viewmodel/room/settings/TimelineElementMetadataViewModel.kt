@@ -17,6 +17,7 @@ import de.connect2x.trixnity.messenger.util.html.HtmlNode
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.UserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId.Companion.EventIdOrTransactionId
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OpenMentionCallback
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.PreviewTimelineElementViewModel1
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
@@ -55,6 +56,7 @@ interface TimelineElementMetadataViewModelFactory {
         viewModelContext: MatrixClientViewModelContext,
         eventId: EventId,
         roomId: RoomId,
+        onOpenMention: OpenMentionCallback,
         onOpenUserProfile: (UserId) -> Unit,
         onOpenDevInfo: () -> Unit,
         onBack: () -> Unit,
@@ -63,6 +65,7 @@ interface TimelineElementMetadataViewModelFactory {
             viewModelContext = viewModelContext,
             eventId = eventId,
             roomId = roomId,
+            onOpenMention = onOpenMention,
             onOpenUserProfile = onOpenUserProfile,
             onOpenDevInfo = onOpenDevInfo,
             onBack = onBack,
@@ -86,6 +89,7 @@ class TimelineElementMetadataViewModelImpl(
     viewModelContext: MatrixClientViewModelContext,
     eventId: EventId,
     roomId: RoomId,
+    private val onOpenMention: OpenMentionCallback,
     private val onOpenUserProfile: (UserId) -> Unit,
     private val onOpenDevInfo: () -> Unit,
     private val onBack: () -> Unit,
@@ -149,7 +153,7 @@ class TimelineElementMetadataViewModelImpl(
                         onMessageReplace = { _, _ -> },
                         onMessageReply = { _, _ -> },
                         onMessageReport = { _, _ -> },
-                        onOpenMention = { _, _ -> },
+                        onOpenMention = onOpenMention,
                         onOpenMetadata = {},
                         jumpTo = { _, _ -> },
                     )
@@ -207,7 +211,7 @@ class TimelineElementMetadataViewModelImpl(
                             onMessageReplace = { _, _ -> },
                             onMessageReply = { _, _ -> },
                             onMessageReport = { _, _ -> },
-                            onOpenMention = { _, _ -> },
+                            onOpenMention = onOpenMention,
                             onOpenMetadata = {},
                             jumpTo = { _, _ -> },
                         )

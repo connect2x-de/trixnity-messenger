@@ -45,7 +45,14 @@ class TombstoneStateTimelineElementViewImpl : TombstoneStateTimelineElementView 
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: TombstoneStateTimelineElementViewModel,
-        index: Int,
+    ) {
+        StateElement(element)
+    }
+
+    @Composable
+    override fun createInMetadata(
+        holder: TimelineElementHolderViewModel,
+        element: TombstoneStateTimelineElementViewModel,
     ) {
         StateElement(element)
     }

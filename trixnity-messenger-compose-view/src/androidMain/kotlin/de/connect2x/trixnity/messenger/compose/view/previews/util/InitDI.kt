@@ -16,6 +16,7 @@ import de.connect2x.trixnity.messenger.compose.view.PlatformType
 import de.connect2x.trixnity.messenger.compose.view.composeViewModule
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.root.IsSinglePane
+import de.connect2x.trixnity.messenger.compose.view.theme.IsFocusHighlighting
 import de.connect2x.trixnity.messenger.compose.view.theme.MessengerTheme
 import de.connect2x.trixnity.messenger.i18n.DefaultLanguages
 import de.connect2x.trixnity.messenger.i18n.GetSystemLang
@@ -26,6 +27,7 @@ import de.connect2x.trixnity.messenger.update
 import de.connect2x.trixnity.messenger.util.CloseApp
 import de.connect2x.trixnity.messenger.util.DownloadManager
 import de.connect2x.trixnity.messenger.util.DownloadManagerImpl
+import de.connect2x.trixnity.messenger.util.UriCaller
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.Thumbnails
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.ThumbnailsImpl
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +54,7 @@ internal fun InitMessengerPreview(
         Platform provides PlatformType.ANDROID,
         IsSinglePane provides false,
         DI provides koinApplication.koin,
+        IsFocusHighlighting provides false,
     ) {
         MessengerTheme(
             typography = MaterialTheme.typography
@@ -93,6 +96,13 @@ fun createKoinApplication(): KoinApplication {
                 single<CloseApp> { CloseApp {} }
                 single<DownloadManager> { DownloadManagerImpl() }
                 single<Thumbnails> { ThumbnailsImpl() }
+                single<UriCaller> {
+                    object : UriCaller {
+                        override fun invoke(uri: String, external: Boolean) {
+                            TODO("Not yet implemented")
+                        }
+                    }
+                }
             },
             composeViewModule(MatrixMessengerConfiguration()),
         )
