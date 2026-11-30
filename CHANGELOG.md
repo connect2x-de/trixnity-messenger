@@ -34,6 +34,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - INTERNAL: Reuse the client layout for profile selection
 - SDK, UI: Display a custom room list preview for supported events, including a simplified rich text
 - SDK: Guard file based settings against corruption due to crash induced unfinished writes
+- SDK: Add whitespaces when selecting a mention
 
 ### Deprecated
 - `RoomListElementViewModel.lastMessage` in favor of configurable last messages via

@@ -562,14 +562,27 @@ open class InputAreaViewModelImpl(
         val idLocalPartBeforeCursor = textFieldValue.mentionBeforeCursor()
         if (idLocalPartBeforeCursor != null && selection != null) {
             val userIdStart = selection.last - idLocalPartBeforeCursor.length - 2 // 1 for @ and 1 for cursor
+            val textBefore = text.substring(0..userIdStart)
+            val textAfter = text.substring(selection.last.coerceAtMost(text.length))
+            val needsWhiteSpaceBefore = textBefore.isNotEmpty() && textBefore.lastOrNull()?.isWhitespace() != true
+            val needsWhiteSpaceAfter = textAfter.firstOrNull()?.isWhitespace() != true
             textField.update(
                 text =
                     buildString {
-                        append(text.substring(0..userIdStart))
+                        append(textBefore)
+                        if (needsWhiteSpaceBefore) append(' ')
                         append(id)
-                        append(text.substring(selection.last.coerceAtMost(text.length)))
+                        if (needsWhiteSpaceAfter) append(' ')
+                        append(textAfter)
                     },
-                selection = IntRange(userIdStart + id.length + 1),
+                selection =
+                    IntRange(
+                        userIdStart +
+                            needsWhiteSpaceBefore.let { if (it) 1 else 0 } +
+                            id.length +
+                            needsWhiteSpaceAfter.let { if (it) 1 else 0 } +
+                            2
+                    ),
             )
         }
     }

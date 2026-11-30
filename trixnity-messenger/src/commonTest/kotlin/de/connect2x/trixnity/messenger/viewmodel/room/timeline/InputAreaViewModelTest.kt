@@ -34,7 +34,6 @@ import de.connect2x.trixnity.messenger.configureTestLogging
 import de.connect2x.trixnity.messenger.createTestDefaultTrixnityMessengerModules
 import de.connect2x.trixnity.messenger.eventually
 import de.connect2x.trixnity.messenger.resetMocks
-import de.connect2x.trixnity.messenger.settle
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.util.InMemoryPlatformMedia
 import de.connect2x.trixnity.messenger.viewmodel.media.AudioRecorderViewModel
@@ -676,28 +675,28 @@ class InputAreaViewModelTest {
     fun `set the currently selected user's id when the cursor is not at the end`() = runTest {
         val cut = inputAreaViewModel()
         subscribe(cut)
-        settle()
+        delay(50.milliseconds)
 
         cut.textField.update("@Ali", IntRange(4, 4))
-        settle()
+        delay(50.milliseconds)
 
         cut.selectMention(aliceUserId.full)
-        cut.textField.textValue shouldBe aliceUserId.full
+        cut.textField.textValue shouldBe "${aliceUserId.full} "
 
         cut.textField.update("Hello! @Ali", IntRange(11, 11))
-        settle()
+        delay(50.milliseconds)
 
         cut.selectMention(aliceUserId.full)
-        cut.textField.textValue shouldBe "Hello! ${aliceUserId.full}"
+        cut.textField.textValue shouldBe "Hello! ${aliceUserId.full} "
 
         cut.textField.update("Hello! @Ali something more", IntRange(11, 11))
-        settle()
+        delay(50.milliseconds)
 
         cut.selectMention(aliceUserId.full)
         cut.textField.textValue shouldBe "Hello! ${aliceUserId.full} something more"
 
         cut.textField.update("Hello!\n\nHola.\n@Ali something more", IntRange(18, 18))
-        settle()
+        delay(50.milliseconds)
 
         cut.selectMention(aliceUserId.full)
         cut.textField.textValue shouldBe "Hello!\n\nHola.\n${aliceUserId.full} something more"
@@ -723,6 +722,115 @@ class InputAreaViewModelTest {
         eventually(300.milliseconds) {
             cut.textField.textValue shouldBe "@Ali\n @Ali\n @Ali ${zoopUserId.full} @Alv\n @Alv"
         }
+    }
+
+    @Test
+    fun `selectMention » add whitespace before mention if preceding text does not end with whitespace`() = runTest {
+        val cut = inputAreaViewModel()
+        subscribe(cut)
+        delay(50.milliseconds)
+
+        cut.textField.update("Hello@Ali", IntRange(9, 9))
+        delay(50.milliseconds)
+
+        cut.selectMention(aliceUserId.full)
+        cut.textField.textValue shouldBe "Hello ${aliceUserId.full} "
+        cut.textField.selectionValue shouldBe IntRange(23, 23)
+    }
+
+    @Test
+    fun `selectMention » not add whitespace before mention when preceding text ends with whitespace or is blank or at start`() =
+        runTest {
+            val cut = inputAreaViewModel()
+            subscribe(cut)
+            delay(50.milliseconds)
+
+            // At start of text
+            cut.textField.update("@Ali", IntRange(4, 4))
+            delay(50.milliseconds)
+            cut.selectMention(aliceUserId.full)
+            cut.textField.textValue shouldBe "${aliceUserId.full} "
+            cut.textField.selectionValue shouldBe IntRange(17, 17)
+
+            // Preceded by space
+            cut.textField.update("Hello @Ali", IntRange(10, 10))
+            delay(50.milliseconds)
+            cut.selectMention(aliceUserId.full)
+            cut.textField.textValue shouldBe "Hello ${aliceUserId.full} "
+            cut.textField.selectionValue shouldBe IntRange(23, 23)
+
+            // Preceded by newline
+            cut.textField.update("Hello\n@Ali", IntRange(10, 10))
+            delay(50.milliseconds)
+            cut.selectMention(aliceUserId.full)
+            cut.textField.textValue shouldBe "Hello\n${aliceUserId.full} "
+            cut.textField.selectionValue shouldBe IntRange(23, 23)
+
+            // Preceded by tab
+            cut.textField.update("Hello\t@Ali", IntRange(10, 10))
+            delay(50.milliseconds)
+            cut.selectMention(aliceUserId.full)
+            cut.textField.textValue shouldBe "Hello\t${aliceUserId.full} "
+            cut.textField.selectionValue shouldBe IntRange(23, 23)
+
+            // Preceded only by whitespace (blank textBefore)
+            cut.textField.update("   @Ali", IntRange(7, 7))
+            delay(50.milliseconds)
+            cut.selectMention(aliceUserId.full)
+            cut.textField.textValue shouldBe "   ${aliceUserId.full} "
+            cut.textField.selectionValue shouldBe IntRange(20, 20)
+        }
+
+    @Test
+    fun `selectMention » preserve trailing text and place cursor after inserted trailing space`() = runTest {
+        val cut = inputAreaViewModel()
+        subscribe(cut)
+        delay(50.milliseconds)
+
+        // Without whitespace before and text after not starting with whitespace
+        cut.textField.update("Hey@Ali, how are you?", IntRange(7, 7))
+        delay(50.milliseconds)
+        cut.selectMention(aliceUserId.full)
+        cut.textField.textValue shouldBe "Hey ${aliceUserId.full} , how are you?"
+        cut.textField.selectionValue shouldBe IntRange(22, 22)
+
+        // With whitespace before and text after not starting with whitespace
+        cut.textField.update("Hey @Ali, how are you?", IntRange(8, 8))
+        delay(50.milliseconds)
+        cut.selectMention(aliceUserId.full)
+        cut.textField.textValue shouldBe "Hey ${aliceUserId.full} , how are you?"
+        cut.textField.selectionValue shouldBe IntRange(22, 22)
+
+        // With text after starting with whitespace
+        cut.textField.update("Hey @Ali how are you?", IntRange(8, 8))
+        delay(50.milliseconds)
+        cut.selectMention(aliceUserId.full)
+        cut.textField.textValue shouldBe "Hey ${aliceUserId.full} how are you?"
+        cut.textField.selectionValue shouldBe IntRange(21, 21)
+    }
+
+    @Test
+    fun `selectMention » add whitespace before if needed and whitespace after for room mention`() = runTest {
+        val powerLevel = PowerLevel.User(50L)
+        every { userServiceMock.getPowerLevel(roomId, any()) } returns flowOf(powerLevel)
+
+        val cut = inputAreaViewModel()
+        subscribe(cut)
+        delay(300.milliseconds)
+
+        // Preceded by text without whitespace
+        cut.textField.update("Announcement@roo", IntRange(16, 16))
+        eventually(300.milliseconds) { cut.suggestedMentions.value?.any { it.id == "@room" } shouldBe true }
+        cut.selectMention("@room")
+        cut.textField.textValue shouldBe "Announcement @room "
+        cut.textField.selectionValue shouldBe IntRange(19, 19)
+
+        // At start of text
+        cut.textField.update("@roo", IntRange(4, 4))
+        eventually(300.milliseconds) { cut.suggestedMentions.value?.any { it.id == "@room" } shouldBe true }
+        cut.selectMention("@room")
+        cut.textField.textValue shouldBe "@room "
+        cut.textField.selectionValue shouldBe IntRange(6, 6)
     }
 
     @Test
