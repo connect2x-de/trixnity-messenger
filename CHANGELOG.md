@@ -12,6 +12,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI: Add dedicated space settings
 - SDK: Exclude current room and space members from the new user search when adding members
 - SDK: Show the no results hint in the new add members search if only room members match
+- SDK,UI: Expose `MessengerLayout` for extensions that provide their own client content
 - UI,SDK: The app can now be used while a call is ongoing
 
 ### Changed
@@ -27,6 +28,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI: Added loading state to room settings join rule tab
 - INTERNAL: Enable Nav3 in Android staging builds
 - SDK,ANDROID: Disabled various notification services by default in manifest and only enable when needed
+- INTERNAL: Reuse the client layout for profile selection
 
 ### Deprecated
 
@@ -49,6 +51,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Offer users who knocked on a room for invitation and hide banned users when adding members
 - SDK,UI: User unable to browse sticker packs in readonly rooms
 - SDK,UI: Fix visual layout of the sticker picker
+- ANDROID: Match the landscape camera cutout bar to the light or dark appearance
 
 ### Security
 

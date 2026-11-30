@@ -10,7 +10,9 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import de.connect2x.trixnity.messenger.abi.TrixnityMessengerPrivateApi
 import de.connect2x.trixnity.messenger.compose.view.root.RootSwitch
 import de.connect2x.trixnity.messenger.compose.view.theme.components
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedSurface
@@ -63,7 +65,7 @@ fun Client(rootViewModel: RootViewModel) {
 class ClientViewImpl : ClientView {
     @Composable
     override fun create(rootViewModel: RootViewModel) {
-        ClientViewLayout {
+        MessengerLayout {
             RootSwitch(rootViewModel.stack)
             UiaSwitch(rootViewModel.uiaStack)
         }
@@ -71,10 +73,21 @@ class ClientViewImpl : ClientView {
 }
 
 @Composable
-internal fun ClientViewLayout(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+@TrixnityMessengerPrivateApi
+fun MessengerLayout(
+    modifier: Modifier = Modifier,
+    contentModifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val insets = WindowInsets.safeDrawing
     val headerColor = MaterialTheme.components.systemUi.header
     val footerColor = MaterialTheme.components.systemUi.footer
+    val cutoutColor =
+        if (MaterialTheme.components.systemUi.isDarkMode) {
+            Color.Black
+        } else {
+            Color.White
+        }
 
     ThemedSurface(
         style = MaterialTheme.components.background,
@@ -93,7 +106,9 @@ internal fun ClientViewLayout(modifier: Modifier = Modifier, content: @Composabl
                         size = size.copy(height = bottom.toFloat()),
                     )
                 }
-                .windowInsetsPadding(insets),
+                .drawSideCutoutBar(cutoutColor)
+                .windowInsetsPadding(insets)
+                .then(contentModifier),
     ) {
         content()
     }
