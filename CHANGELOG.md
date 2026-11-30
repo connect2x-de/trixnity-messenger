@@ -57,6 +57,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK,UI: Fix visual layout of the sticker picker
 - ANDROID: Match the landscape camera cutout bar to the light or dark appearance
 - UI: Use transparent backgrounds for avatar images by default
+- INTERNAL: Isolate the Yarn cache per CI job
 
 ### Security
 

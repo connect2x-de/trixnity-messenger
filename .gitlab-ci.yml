@@ -22,6 +22,7 @@ variables:
   FF_USE_FASTZIP: "true"
   ARTIFACT_COMPRESSION_LEVEL: "fastest"
   CONVENTIONS_ALLOW_VERSION_MISMATCH: "true"
+  YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn-cache/$CI_JOB_ID"
 
 .artifact-reports: &artifact-reports
   name: reports
