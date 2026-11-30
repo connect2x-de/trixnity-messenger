@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.compose.view.room.call
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerCallApi
+import de.connect2x.trixnity.messenger.call.CallCameraSelection
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.minHeaderHeight
 import de.connect2x.trixnity.messenger.compose.view.get
@@ -43,12 +45,15 @@ internal fun CallControls(
     onMicrophone: () -> Unit,
     onCamera: () -> Unit,
     onBackground: (() -> Unit)? = null,
+    cameraSelection: CallCameraSelection?,
+    onOpenCameras: () -> Unit,
+    onSelectCamera: (String?) -> Unit,
 ) {
     val i18n = DI.get<I18nView>()
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBackground != null) {
@@ -62,14 +67,9 @@ internal fun CallControls(
                 inactiveDescription = i18n.callUnmute(),
                 onToggle = onMicrophone,
             )
-            MediaControlButton(
-                active = cameraEnabled,
-                activeIcon = Icons.Default.Videocam,
-                inactiveIcon = Icons.Default.VideocamOff,
-                activeDescription = i18n.callCameraOff(),
-                inactiveDescription = i18n.callCameraOn(),
-                onToggle = onCamera,
-            )
+            Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
+                CallCameraControl(cameraEnabled, cameraSelection, onCamera, onOpenCameras, onSelectCamera, i18n)
+            }
             LeaveCallButton(onLeave, i18n.callLeave())
         }
     }

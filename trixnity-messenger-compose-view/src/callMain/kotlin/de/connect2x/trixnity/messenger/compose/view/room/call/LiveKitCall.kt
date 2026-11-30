@@ -39,10 +39,12 @@ internal actual fun LiveKitCall(
     onLeave: () -> Unit,
     onMicrophone: () -> Unit,
     onCamera: () -> Unit,
+    onOpenCameras: () -> Unit,
+    onSelectCamera: (String?) -> Unit,
     onBackground: () -> Unit,
 ) {
     CompositionLocalProvider(VideoTrackRendererLocal provides rememberVideoTrackRenderer()) {
-        LiveKitCallImpl(state, onLeave, onMicrophone, onCamera, onBackground)
+        LiveKitCallImpl(state, onLeave, onMicrophone, onCamera, onOpenCameras, onSelectCamera, onBackground)
     }
 }
 
@@ -53,6 +55,8 @@ private fun LiveKitCallImpl(
     onLeave: () -> Unit,
     onMicrophone: () -> Unit,
     onCamera: () -> Unit,
+    onOpenCameras: () -> Unit,
+    onSelectCamera: (String?) -> Unit,
     onBackground: () -> Unit,
 ) {
     val presentation = state.toCallState(DI.get<I18nView>())
@@ -68,6 +72,9 @@ private fun LiveKitCallImpl(
             onMicrophone = onMicrophone,
             onCamera = onCamera,
             onBackground = onBackground,
+            cameraSelection = state.media.cameraSelection,
+            onOpenCameras = onOpenCameras,
+            onSelectCamera = onSelectCamera,
         )
     }
 }
