@@ -4310,6 +4310,48 @@ open class I18nView(
         DE - "Kamera ausschalten"
     }
 
+    internal fun callCamera(): String {
+        return translate {
+            EN - "Camera"
+            DE - "Kamera"
+        }
+    }
+
+    internal fun callDefaultCamera(): String {
+        return translate {
+            EN - "Default camera"
+            DE - "Standardkamera"
+        }
+    }
+
+    internal fun callSwitchCamera(): String {
+        return translate {
+            EN - "Flip camera"
+            DE - "Kamera wechseln"
+        }
+    }
+
+    internal fun callSelectCamera(): String {
+        return translate {
+            EN - "Select camera"
+            DE - "Kamera auswählen"
+        }
+    }
+
+    internal fun callNoCameras(): String {
+        return translate {
+            EN - "No cameras available"
+            DE - "Keine Kameras verfügbar"
+        }
+    }
+
+    internal fun callCameraDevice(number: Int): String {
+        return translate {
+            EN - "Camera $number"
+            DE - "Kamera $number"
+        }
+    }
+
     open fun callBackground() = translate {
         EN - "Show chat"
         DE - "Chat anzeigen"
