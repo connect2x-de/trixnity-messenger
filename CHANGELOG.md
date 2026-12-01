@@ -78,6 +78,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - ANDROID: Match the landscape camera cutout bar to the light or dark appearance
 - UI: Use transparent backgrounds for avatar images by default
 - INTERNAL: Isolate the Yarn cache per CI job
+- UI: fix compose remembering old state when switching profile
 
 ## 4.11.0
 

@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -33,7 +34,8 @@ private class WithProfileSelectionViewImpl : WithProfileSelectionView {
 
         when (val matrixMessenger = activeMatrixMessenger) {
             null -> Inactive(matrixMultiMessenger, nonActiveMessenger)
-            else -> Active(matrixMessenger, componentContext, activeMessengerOnce, activeMessenger)
+            else ->
+                key(matrixMessenger) { Active(matrixMessenger, componentContext, activeMessengerOnce, activeMessenger) }
         }
     }
 }
