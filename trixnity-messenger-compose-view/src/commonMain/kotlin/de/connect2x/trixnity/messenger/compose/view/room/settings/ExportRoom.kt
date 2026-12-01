@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -68,7 +69,7 @@ class ExportRoomViewImpl : ExportRoomView {
         val canExport by exportRoomViewModel.canExport.collectAsState()
         val isExporting by exportRoomViewModel.isExporting.collectAsState()
 
-        Column {
+        Column(Modifier.safeDrawingBottomPadding()) {
             Header(
                 onBack = exportRoomViewModel::back,
                 title =

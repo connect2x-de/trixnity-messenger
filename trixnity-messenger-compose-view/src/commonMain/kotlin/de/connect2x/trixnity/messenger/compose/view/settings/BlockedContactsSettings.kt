@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,9 +31,11 @@ import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.BottomSafeDrawingSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.focusHighlighting
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusItem
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -61,69 +64,74 @@ class BlockedContactsSettingsViewImpl : BlockedContactsSettingsView {
 
         Column {
             Header(blockedContactsSettingsViewModel::back, i18n.blockedContactsHeader())
-            if (userList.isEmpty()) {
-                ThemedListItem(
-                    style = MaterialTheme.components.settingsItem,
-                    headlineContent = {
-                        Text(
-                            i18n.blockedContactsAccountLabel(blockedContactsSettingsViewModel.account.full),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    },
-                )
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Icon(
-                            Icons.Default.PersonOff,
-                            null,
-                            modifier = Modifier.requiredSize(72.dp),
-                            tint = MaterialTheme.colorScheme.primaryContainer,
-                        )
-                        Spacer(Modifier.height(20.dp))
-                        Text(
-                            i18n.blockedContactsEmptyListLabel(),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                }
-            } else {
-                Box(Modifier.fillMaxSize()) {
-                    LazyColumn(
-                        Modifier.fillMaxSize().rovingFocusContainer(listState = state, focusedItem = focusedItem),
-                        state,
-                    ) {
-                        item("header") {
-                            ThemedListItem(
-                                style = MaterialTheme.components.settingsItem,
-                                headlineContent = {
-                                    Text(
-                                        i18n.blockedContactsAccountLabel(blockedContactsSettingsViewModel.account.full),
-                                        style = MaterialTheme.typography.titleMedium,
-                                    )
-                                },
+            Column(Modifier.safeDrawingHorizontalPadding().imePadding()) {
+                if (userList.isEmpty()) {
+                    ThemedListItem(
+                        style = MaterialTheme.components.settingsItem,
+                        headlineContent = {
+                            Text(
+                                i18n.blockedContactsAccountLabel(blockedContactsSettingsViewModel.account.full),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        },
+                    )
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Icon(
+                                Icons.Default.PersonOff,
+                                null,
+                                modifier = Modifier.requiredSize(72.dp),
+                                tint = MaterialTheme.colorScheme.primaryContainer,
+                            )
+                            Spacer(Modifier.height(20.dp))
+                            Text(
+                                i18n.blockedContactsEmptyListLabel(),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.titleMedium,
                             )
                         }
-                        items(userList, key = { value -> value.userId.full }) { user ->
-                            IgnoredUserListElement(
-                                user = user,
-                                i18n = i18n,
-                                isFocused = { focusedItem.value == user.userId.full },
-                                onFocus = { focusedItem.value = user.userId.full },
-                            ) {
-                                val userListWithoutThisOne = userList.filter { it.userId != user.userId }
-                                blockedContactsSettingsViewModel.unblockContact(user.userId)
-                                if (userListWithoutThisOne.isEmpty()) return@IgnoredUserListElement
-                                focusedItem.value = userListWithoutThisOne[0].userId.full
-                            }
-                        }
                     }
-                    if (state.canScrollForward || state.canScrollBackward) {
-                        VerticalScrollbar(Modifier.align(Alignment.CenterEnd), state, false)
+                } else {
+                    Box(Modifier.fillMaxSize()) {
+                        LazyColumn(
+                            Modifier.fillMaxSize().rovingFocusContainer(listState = state, focusedItem = focusedItem),
+                            state,
+                        ) {
+                            item("header") {
+                                ThemedListItem(
+                                    style = MaterialTheme.components.settingsItem,
+                                    headlineContent = {
+                                        Text(
+                                            i18n.blockedContactsAccountLabel(
+                                                blockedContactsSettingsViewModel.account.full
+                                            ),
+                                            style = MaterialTheme.typography.titleMedium,
+                                        )
+                                    },
+                                )
+                            }
+                            items(userList, key = { value -> value.userId.full }) { user ->
+                                IgnoredUserListElement(
+                                    user = user,
+                                    i18n = i18n,
+                                    isFocused = { focusedItem.value == user.userId.full },
+                                    onFocus = { focusedItem.value = user.userId.full },
+                                ) {
+                                    val userListWithoutThisOne = userList.filter { it.userId != user.userId }
+                                    blockedContactsSettingsViewModel.unblockContact(user.userId)
+                                    if (userListWithoutThisOne.isEmpty()) return@IgnoredUserListElement
+                                    focusedItem.value = userListWithoutThisOne[0].userId.full
+                                }
+                            }
+                            item { BottomSafeDrawingSpacer() }
+                        }
+                        if (state.canScrollForward || state.canScrollBackward) {
+                            VerticalScrollbar(Modifier.align(Alignment.CenterEnd), state, false)
+                        }
                     }
                 }
             }

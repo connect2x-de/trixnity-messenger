@@ -136,6 +136,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI: Use transparent backgrounds for avatar images by default
 - INTERNAL: Isolate the Yarn cache per CI job
 - UI: fix compose remembering old state when switching profile
+- UI: Extend backgrounds behind system bars and cutouts
 
 ## 4.11.0
 

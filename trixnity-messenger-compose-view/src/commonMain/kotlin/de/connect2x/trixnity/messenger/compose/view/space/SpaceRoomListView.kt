@@ -33,6 +33,7 @@ import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.navigation.LocalAppNavigationRailVisible
@@ -139,7 +140,11 @@ internal fun SpaceRoomListView(
                         spaceListItems(viewModel, subspaces)
                     },
                 )
-                VerticalScrollbar(Modifier.align(Alignment.CenterEnd).fillMaxHeight(), listState, false)
+                VerticalScrollbar(
+                    Modifier.align(Alignment.CenterEnd).safeDrawingHorizontalPadding().fillMaxHeight(),
+                    listState,
+                    false,
+                )
             }
         }
     }

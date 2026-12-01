@@ -35,6 +35,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.ErrorDialog
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.focusHighlighting
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.roomlist.search.SearchUsersView
@@ -80,12 +82,12 @@ class CreateNewChatViewImpl : CreateNewChatView {
                 )
             }
 
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().safeDrawingBottomPadding()) {
             Header(createNewChatViewModel::cancel, i18n.createNewChatTitle())
             if (isCreating) {
                 ThemedProgressIndicator(Modifier.fillMaxWidth(), MaterialTheme.components.linearProgressIndicator)
             }
-            Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().safeDrawingHorizontalPadding()) {
                 LazyColumn(Modifier.rovingFocusContainer(listState = listState, focusedItem = focusedItem), listState) {
                     item(key = "AddOrSearchGroup") {
                         AddOrSearchGroup(createNewChatViewModel)

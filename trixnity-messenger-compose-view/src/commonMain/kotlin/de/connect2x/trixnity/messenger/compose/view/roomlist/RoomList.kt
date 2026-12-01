@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.roomlist.header.AccountMenuItem
@@ -60,7 +62,7 @@ class RoomListViewImpl : RoomListView {
             log.debug { "rendering room list items" }
             if (allRooms.isEmpty() && canCreateNewRoomWithAccount && !searchResultsEmpty) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(Modifier.padding(horizontal = 20.dp)) {
+                    Column(Modifier.safeDrawingHorizontalPadding().padding(horizontal = 20.dp)) {
                         Text(i18n.roomListNoRoom())
                         Spacer(Modifier.size(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -81,7 +83,9 @@ class RoomListViewImpl : RoomListView {
                 }
             } else if (searchResultsEmpty) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(Modifier.padding(horizontal = 20.dp)) { Text(i18n.roomListNoSearchResults()) }
+                    Column(Modifier.safeDrawingHorizontalPadding().padding(horizontal = 20.dp)) {
+                        Text(i18n.roomListNoSearchResults())
+                    }
                 }
             } else {
                 RoomListItems(
@@ -96,7 +100,11 @@ class RoomListViewImpl : RoomListView {
                     },
                 )
             }
-            VerticalScrollbar(Modifier.align(Alignment.CenterEnd).fillMaxHeight(), state, false)
+            VerticalScrollbar(
+                Modifier.align(Alignment.CenterEnd).safeDrawingHorizontalPadding().fillMaxHeight(),
+                state,
+                false,
+            )
             CreateRoomFloatingButton(roomListViewModel)
         }
     }
@@ -109,7 +117,12 @@ fun BoxScope.CreateRoomFloatingButton(roomListViewModel: RoomListViewModel) {
     val accounts = roomListViewModel.accountViewModel.accounts.collectAsState().value
     val selectActiveAccount = remember { mutableStateOf(false) }
 
-    Box(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp)) {
+    Box(
+        Modifier.align(Alignment.BottomEnd)
+            .safeDrawingHorizontalPadding()
+            .safeDrawingBottomPadding()
+            .padding(end = 20.dp, bottom = 20.dp)
+    ) {
         CreateNewChatOrGroupFloatingActionButton {
             if (canCreateNewRoomWithAccount) {
                 roomListViewModel.createNewRoom()

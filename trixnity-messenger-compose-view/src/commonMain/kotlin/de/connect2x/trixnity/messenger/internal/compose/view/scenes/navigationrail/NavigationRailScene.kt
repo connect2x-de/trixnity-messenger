@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.internal.compose.view.scenes.navigationr
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavMetadataKey
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.scene.Scene
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.consumeSafeDrawingInsets
 import de.connect2x.trixnity.messenger.compose.view.navigation.LocalAppNavigationRailVisible
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedVerticalDivider
 import de.connect2x.trixnity.messenger.internal.routes.spaces.SpaceListRouteMarker
@@ -41,7 +43,7 @@ internal data class NavigationRailScene<T : Any>(
             Row(Modifier.fillMaxSize()) {
                 rail.Content(selected)
                 ThemedVerticalDivider(Modifier.fillMaxHeight())
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxHeight().consumeSafeDrawingInsets(WindowInsetsSides.Start)) {
                     key(paneScene::class, paneScene.key) { paneScene.content() }
                 }
             }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,7 +38,7 @@ class RemoveMatrixAccountViewImpl : RemoveMatrixAccountView {
         val error = removeMatrixAccountViewModel.error.collectAsState().value
         val i18n = DI.get<I18nView>()
 
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.align(Alignment.Center)) {
                 if (error != null) {
                     Text(error, color = MaterialTheme.colorScheme.error)

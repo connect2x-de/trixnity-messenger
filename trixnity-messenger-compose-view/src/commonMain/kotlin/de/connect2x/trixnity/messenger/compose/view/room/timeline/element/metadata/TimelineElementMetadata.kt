@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +34,7 @@ import de.connect2x.trixnity.messenger.compose.view.common.LoadingSpinner
 import de.connect2x.trixnity.messenger.compose.view.common.MiddleSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.SmallSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.settings.ExtrasPaneHeader
@@ -108,7 +110,9 @@ class TimelineElementMetadataViewImpl : TimelineElementMetadataView {
                         modifier =
                             Modifier.padding(PaddingValues(vertical = 0.dp, horizontal = 20.dp))
                                 .fillMaxSize()
-                                .verticalScroll(scrollState),
+                                .imePadding()
+                                .verticalScroll(scrollState)
+                                .safeDrawingBottomPadding(),
                     ) {
                         DI.current.getSorted<TimelineElementMetadataListItemView>().forEach {
                             with(it) {

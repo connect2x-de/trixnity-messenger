@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.compose.view.root
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.ROOM_LIST_WEIGHT
 import de.connect2x.trixnity.messenger.compose.view.ROOM_WEIGHT
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.consumeSafeDrawingInsets
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.room.RoomSwitch
 import de.connect2x.trixnity.messenger.compose.view.roomlist.RoomListSwitch
@@ -43,7 +45,13 @@ class MessengerViewImpl : MessengerView {
 
             // Room List
             if (!isRoomShown || !isSinglePane)
-                Box(modifier = Modifier.weight(if (isSinglePane) 1F else ROOM_LIST_WEIGHT)) {
+                Box(
+                    modifier =
+                        Modifier.weight(if (isSinglePane) 1F else ROOM_LIST_WEIGHT)
+                            .then(
+                                if (isSinglePane) Modifier else Modifier.consumeSafeDrawingInsets(WindowInsetsSides.End)
+                            )
+                ) {
                     RoomListSwitch(mainViewModel)
                 }
 
@@ -54,7 +62,14 @@ class MessengerViewImpl : MessengerView {
 
             // Room Pane
             if (isRoomShown || !isSinglePane)
-                Box(modifier = Modifier.weight(if (isSinglePane) 1F else ROOM_WEIGHT)) {
+                Box(
+                    modifier =
+                        Modifier.weight(if (isSinglePane) 1F else ROOM_WEIGHT)
+                            .then(
+                                if (isSinglePane) Modifier
+                                else Modifier.consumeSafeDrawingInsets(WindowInsetsSides.Start)
+                            )
+                ) {
                     RoomSwitch(mainViewModel.roomRouterStack)
                 }
         }

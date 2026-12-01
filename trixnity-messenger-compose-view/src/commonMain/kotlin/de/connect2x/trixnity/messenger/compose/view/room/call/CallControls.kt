@@ -31,6 +31,8 @@ import de.connect2x.trixnity.messenger.abi.TrixnityMessengerCallApi
 import de.connect2x.trixnity.messenger.call.CallCameraSelection
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.minHeaderHeight
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomAndHorizontalPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingTopAndHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedIconButton
@@ -52,7 +54,7 @@ internal fun CallControls(
     val i18n = DI.get<I18nView>()
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(8.dp),
+            Modifier.fillMaxWidth().safeDrawingBottomAndHorizontalPadding().heightIn(min = 64.dp).padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -88,6 +90,7 @@ internal fun CompactCall(viewModel: CallControlsViewModel) {
         Row(
             Modifier.fillMaxWidth()
                 .clickable(onClickLabel = i18n.callRestore(), onClick = viewModel::openFullscreenCall)
+                .safeDrawingTopAndHorizontalPadding()
                 .minHeaderHeight()
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.compose.view.roomlist
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,8 +18,10 @@ import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.util.fastAny
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.BottomSafeDrawingSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusItem
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.roomlist.room.RoomListElementContainer
 import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListViewModel
 
@@ -49,6 +52,8 @@ internal fun RoomListItems(
         }
     LazyColumn(
         Modifier.fillMaxSize()
+            .safeDrawingHorizontalPadding()
+            .imePadding()
             .rovingFocusContainer(listState = state, focusedItem = focusedItem, ignoredKeys = ignoredKeys)
             .semantics { collectionInfo = CollectionInfo(rowCount = allRooms.size, columnCount = 0) },
         state,
@@ -65,5 +70,6 @@ internal fun RoomListItems(
             }
         }
         footer()
+        item { BottomSafeDrawingSpacer() }
     }
 }

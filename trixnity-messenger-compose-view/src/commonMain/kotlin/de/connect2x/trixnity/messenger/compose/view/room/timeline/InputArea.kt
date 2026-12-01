@@ -89,6 +89,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.modifier.expandable
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.focusHighlighting
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusItem
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.files.EmptyFileListException
 import de.connect2x.trixnity.messenger.compose.view.files.LoadFileDialog
 import de.connect2x.trixnity.messenger.compose.view.files.NotPasteableException
@@ -242,7 +244,7 @@ class InputAreaViewImpl : InputAreaView {
 
         ThemedSurface(style = MaterialTheme.components.inputAreaSurface) {
             Column(
-                Modifier.fillMaxWidth().onPreviewKeyEvent {
+                Modifier.fillMaxWidth().safeDrawingHorizontalPadding().safeDrawingBottomPadding().onPreviewKeyEvent {
                     dismissMentionsOnEscape(
                         event = it,
                         mentionsDismissed = mentionsDismissed,

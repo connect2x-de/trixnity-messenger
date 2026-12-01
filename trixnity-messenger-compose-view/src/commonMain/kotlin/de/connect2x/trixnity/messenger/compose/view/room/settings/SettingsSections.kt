@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.HeaderBackButtonType.BACK
 import de.connect2x.trixnity.messenger.compose.view.common.HeaderBackButtonType.CLOSE
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
 import de.connect2x.trixnity.messenger.compose.view.util.DevInfoButton
 import de.connect2x.trixnity.messenger.viewmodel.room.settings.RoomSettingsViewModel
 
@@ -39,7 +41,10 @@ internal fun SettingsPane(
     ) {
         Box(Modifier.fillMaxSize()) {
             Column(
-                Modifier.verticalScroll(scroll).padding(PaddingValues(vertical = 0.dp, horizontal = 20.dp)),
+                Modifier.imePadding()
+                    .verticalScroll(scroll)
+                    .safeDrawingBottomPadding()
+                    .padding(PaddingValues(vertical = 0.dp, horizontal = 20.dp)),
                 Arrangement.spacedBy(20.dp),
                 content = content,
             )

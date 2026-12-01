@@ -27,6 +27,7 @@ import de.connect2x.trixnity.messenger.abi.TrixnityMessengerCallApi
 import de.connect2x.trixnity.messenger.call.CallParticipant
 import de.connect2x.trixnity.messenger.call.CallSessionState
 import de.connect2x.trixnity.messenger.compose.view.DI
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 
@@ -61,7 +62,10 @@ private fun LiveKitCallImpl(
 ) {
     val presentation = state.toCallState(DI.get<I18nView>())
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(CallSpacing)) {
-        Column(Modifier.weight(1f).padding(CallSpacing), verticalArrangement = Arrangement.spacedBy(CallSpacing)) {
+        Column(
+            Modifier.weight(1f).safeDrawingHorizontalPadding().padding(CallSpacing),
+            verticalArrangement = Arrangement.spacedBy(CallSpacing),
+        ) {
             presentation.messages.forEach { CallMessage(message = it) }
             CallParticipants(presentation, Modifier.weight(1f))
         }

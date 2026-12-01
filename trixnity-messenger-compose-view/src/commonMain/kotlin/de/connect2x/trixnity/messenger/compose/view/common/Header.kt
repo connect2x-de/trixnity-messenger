@@ -1,5 +1,6 @@
 package de.connect2x.trixnity.messenger.compose.view.common
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import de.connect2x.trixnity.messenger.compose.view.common.HeaderBackButtonType.
 import de.connect2x.trixnity.messenger.compose.view.common.HeaderBackButtonType.CLOSE
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.focusOnFirstRender
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.minHeaderHeight
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingTopAndHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -58,7 +60,7 @@ internal fun HeaderSurface(style: SurfaceStyle = MaterialTheme.components.header
             CompositionLocalProvider(
                 LocalAbsoluteTonalElevation provides LocalAbsoluteTonalElevation.current + localElevation
             ) {
-                content()
+                Box(Modifier.safeDrawingTopAndHorizontalPadding()) { content() }
             }
         }
     }

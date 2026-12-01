@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSizeIn
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -50,6 +51,7 @@ import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.SINGLE_PANE_THRESHOLD
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -137,7 +139,7 @@ fun AdaptiveDialogWrapper(
     style: DialogStyle = MaterialTheme.components.adaptiveDialog,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val isSinglePane = this@BoxWithConstraints.maxWidth < SINGLE_PANE_THRESHOLD.dp
 
         val paddingModifier =
@@ -216,9 +218,9 @@ fun ColumnScope.AdaptiveDialogScrollContent(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.weight(weight = 1f, fill = true).align(Alignment.Start)) {
+    Box(modifier.weight(weight = 1f, fill = true).align(Alignment.Start).safeDrawingHorizontalPadding()) {
         Column(Modifier.padding(style.container.contentPadding).verticalScroll(scrollState)) { content() }
-        VerticalScrollbar(modifier = Modifier.align(Alignment.CenterEnd), scrollState)
+        VerticalScrollbar(modifier = Modifier.align(Alignment.CenterEnd).safeDrawingHorizontalPadding(), scrollState)
     }
 }
 
@@ -270,7 +272,7 @@ fun ThemedModalDialog(
             val horizontalPadding =
                 style.container.padding.calculateStartPadding(layoutDirection) +
                     style.container.padding.calculateEndPadding(layoutDirection)
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                 Surface(
                     modifier =
                         modifier

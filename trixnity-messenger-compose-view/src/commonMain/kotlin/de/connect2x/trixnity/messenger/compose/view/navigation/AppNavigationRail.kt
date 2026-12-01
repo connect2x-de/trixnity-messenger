@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingVerticalAndStartPadding
 
 internal const val APP_NAVIGATION_RAIL_WIDTH = 72
 internal val LocalAppNavigationRailVisible = compositionLocalOf { false }
@@ -42,9 +43,10 @@ internal fun AppNavigationRail(
 ) {
     Column(
         modifier
-            .width(APP_NAVIGATION_RAIL_WIDTH.dp)
             .fillMaxHeight()
             .background(MaterialTheme.colorScheme.surfaceContainer)
+            .safeDrawingVerticalAndStartPadding()
+            .width(APP_NAVIGATION_RAIL_WIDTH.dp)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

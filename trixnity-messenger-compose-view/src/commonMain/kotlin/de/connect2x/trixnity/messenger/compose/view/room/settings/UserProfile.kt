@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +58,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.icons.NeutralVerified
 import de.connect2x.trixnity.messenger.compose.view.common.icons.NotVerifiedIcon
 import de.connect2x.trixnity.messenger.compose.view.common.icons.VerificationLevel
 import de.connect2x.trixnity.messenger.compose.view.common.icons.VerifiedIcon
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.root.IsSinglePane
@@ -124,7 +127,13 @@ fun UserProfileLayout(
         error?.let { ErrorView(it) }
 
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier =
+                Modifier.weight(1f)
+                    .fillMaxWidth()
+                    .safeDrawingHorizontalPadding()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .safeDrawingBottomPadding(),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.messengerDpConstants.middle),
         ) {
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { profile() }

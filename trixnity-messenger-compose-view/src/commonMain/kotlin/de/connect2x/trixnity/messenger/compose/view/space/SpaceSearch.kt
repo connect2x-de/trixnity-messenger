@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -68,6 +69,7 @@ internal fun SpaceSearchBanner(
                     onValueChange = onSearchChange,
                     modifier =
                         Modifier.fillMaxWidth()
+                            .safeDrawingHorizontalPadding()
                             .padding(10.dp)
                             .heightIn(40.dp)
                             .focusRequester(focusRequester)

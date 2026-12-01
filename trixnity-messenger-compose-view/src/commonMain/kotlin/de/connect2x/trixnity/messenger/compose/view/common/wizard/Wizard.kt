@@ -53,6 +53,7 @@ import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.MessengerModalButtonRow
 import de.connect2x.trixnity.messenger.compose.view.common.MiddleSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.VerySmallSpacer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.systemBarsAndCutoutPadding
 import de.connect2x.trixnity.messenger.compose.view.common.wizard.WizardButtons.NextButton
 import de.connect2x.trixnity.messenger.compose.view.common.wizard.WizardNavigationButton.Custom
 import de.connect2x.trixnity.messenger.compose.view.get
@@ -152,7 +153,9 @@ fun Wizard(wizardSteps: List<WizardStep>, useDefaultBackHandler: Boolean = false
                 Surface(Modifier.fillMaxSize().testTag(wizardId), color = MaterialTheme.colorScheme.surface) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(bottom = MaterialTheme.messengerDpConstants.small),
+                        modifier =
+                            Modifier.systemBarsAndCutoutPadding()
+                                .padding(bottom = MaterialTheme.messengerDpConstants.small),
                     ) {
                         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                             WizardContainer(wizardSteps, wizardStep, currentStepId, scrollState)

@@ -4299,6 +4299,12 @@ public final class de/connect2x/trixnity/messenger/compose/view/room/timeline/el
 	public static final fun TextLastMessagePreview (Lde/connect2x/trixnity/messenger/viewmodel/roomlist/RoomListElementViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;ZLandroidx/compose/runtime/Composer;I)V
 }
 
+public final class de/connect2x/trixnity/messenger/compose/view/roomlist/ComposableSingletons$RoomListItemsKt {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/roomlist/ComposableSingletons$RoomListItemsKt;
+	public fun <init> ()V
+	public final fun getLambda$-1571930874$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function3;
+}
+
 public final class de/connect2x/trixnity/messenger/compose/view/roomlist/ComposableSingletons$RoomListKt {
 	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/roomlist/ComposableSingletons$RoomListKt;
 	public fun <init> ()V
@@ -5417,6 +5423,7 @@ public final class de/connect2x/trixnity/messenger/compose/view/settings/Composa
 public final class de/connect2x/trixnity/messenger/compose/view/settings/ComposableSingletons$BlockedContactsSettingsKt {
 	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/settings/ComposableSingletons$BlockedContactsSettingsKt;
 	public fun <init> ()V
+	public final fun getLambda$-1997485548$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function3;
 	public final fun getLambda$346252395$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function2;
 }
 
@@ -5662,6 +5669,18 @@ public final class de/connect2x/trixnity/messenger/compose/view/sharing/ShareDat
 	public static final field $stable I
 	public fun <init> ()V
 	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/sharing/ShareDataViewModel;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class de/connect2x/trixnity/messenger/compose/view/space/ComposableSingletons$SpaceBrowserViewKt {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/space/ComposableSingletons$SpaceBrowserViewKt;
+	public fun <init> ()V
+	public final fun getLambda$-1194921790$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function3;
+}
+
+public final class de/connect2x/trixnity/messenger/compose/view/space/ComposableSingletons$SpaceExploreViewKt {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/space/ComposableSingletons$SpaceExploreViewKt;
+	public fun <init> ()V
+	public final fun getLambda$-215981302$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/space/ComposableSingletons$SpaceHeaderKt {
