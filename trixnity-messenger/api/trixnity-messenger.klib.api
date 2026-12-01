@@ -1289,6 +1289,7 @@ abstract interface de.connect2x.trixnity.messenger.viewmodel.room.call/CallContr
 
     abstract fun leave() // de.connect2x.trixnity.messenger.viewmodel.room.call/CallControlsViewModel.leave|leave(){}[0]
     abstract fun openFullscreenCall() // de.connect2x.trixnity.messenger.viewmodel.room.call/CallControlsViewModel.openFullscreenCall|openFullscreenCall(){}[0]
+    abstract fun toggleCamera() // de.connect2x.trixnity.messenger.viewmodel.room.call/CallControlsViewModel.toggleCamera|toggleCamera(){}[0]
     abstract fun toggleMicrophone() // de.connect2x.trixnity.messenger.viewmodel.room.call/CallControlsViewModel.toggleMicrophone|toggleMicrophone(){}[0]
 }
 

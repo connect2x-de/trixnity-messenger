@@ -101,6 +101,14 @@ internal fun CompactCall(viewModel: CallControlsViewModel) {
                 inactiveDescription = i18n.callUnmute(),
                 onToggle = viewModel::toggleMicrophone,
             )
+            MediaControlButton(
+                active = presentation.cameraEnabled,
+                activeIcon = Icons.Default.Videocam,
+                inactiveIcon = Icons.Default.VideocamOff,
+                activeDescription = i18n.callCameraOff(),
+                inactiveDescription = i18n.callCameraOn(),
+                onToggle = viewModel::toggleCamera,
+            )
             Column(Modifier.weight(1f)) {
                 Text(
                     roomName,

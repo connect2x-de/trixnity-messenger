@@ -28,6 +28,8 @@ interface CallControlsViewModel {
 
     fun toggleMicrophone()
 
+    fun toggleCamera()
+
     fun openFullscreenCall()
 }
 
@@ -63,6 +65,10 @@ internal class CallControlsViewModelImpl(
 
     override fun toggleMicrophone() {
         calls.session.value?.toggleMicrophone()
+    }
+
+    override fun toggleCamera() {
+        calls.session.value?.toggleCamera()
     }
 
     override fun openFullscreenCall() {

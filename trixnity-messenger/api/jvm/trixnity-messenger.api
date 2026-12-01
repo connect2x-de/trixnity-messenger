@@ -6305,6 +6305,7 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/c
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun leave ()V
 	public abstract fun openFullscreenCall ()V
+	public abstract fun toggleCamera ()V
 	public abstract fun toggleMicrophone ()V
 }
 
