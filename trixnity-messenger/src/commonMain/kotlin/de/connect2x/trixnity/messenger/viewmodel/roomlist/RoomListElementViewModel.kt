@@ -117,7 +117,7 @@ interface RoomListElementViewModel {
     val roomImageInitials: StateFlow<String?>
     val roomImage: StateFlow<ByteArray?>
     @Deprecated(
-        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event",
     )
     val lastMessage: StateFlow<String?>
     val lastEventViewModel: StateFlow<BaseTimelineElementHolderViewModel?>
@@ -357,7 +357,7 @@ open class RoomListElementViewModelImpl(
     }
 
     @Deprecated(
-        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event",
     )
     override val lastMessage: StateFlow<String?> =
         combine(lastRelevantTimelineEventMessage, isInvite.filterNotNull()) { message, isInvite ->
@@ -411,29 +411,27 @@ open class RoomListElementViewModelImpl(
                                 formatTime(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
 
                             currentTimelineElementViewModelLifecycle.value = lifecycle
-                            timelineElementViewModelFactorySelector
-                                .create(
-                                    context,
-                                    it.eventId.full,
-                                    lastRelevantEventFiltered,
-                                    roomId,
-                                    it.eventId,
-                                    originalEvent.sender,
-                                    formattedDate,
-                                    formattedTime,
-                                    flowOf(false),
-                                    flowOf(false),
-                                    flowOf(false),
-                                    false,
-                                    { flowOf() },
-                                    { _, _ -> },
-                                    { _, _ -> },
-                                    { _, _ -> },
-                                    { _, _ -> },
-                                    {},
-                                    { _, _ -> },
-                                )
-                                .also { println("Setting to $it") }
+                            timelineElementViewModelFactorySelector.create(
+                                context,
+                                it.eventId.full,
+                                lastRelevantEventFiltered,
+                                roomId,
+                                it.eventId,
+                                originalEvent.sender,
+                                formattedDate,
+                                formattedTime,
+                                flowOf(false),
+                                flowOf(false),
+                                flowOf(false),
+                                false,
+                                { flowOf() },
+                                { _, _ -> },
+                                { _, _ -> },
+                                { _, _ -> },
+                                { _, _ -> },
+                                {},
+                                { _, _ -> },
+                            )
                         }
                     }
                 }
@@ -747,7 +745,7 @@ class PreviewRoomListElementViewModel1 : RoomListElementViewModel {
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("B")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(null)
     @Deprecated(
-        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event",
     )
     override val lastMessage: MutableStateFlow<String?> = MutableStateFlow("Gute Entscheidung!")
     override val usersTyping: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -797,11 +795,11 @@ class PreviewRoomListElementViewModel2 : RoomListElementViewModel {
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("A")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(null)
     @Deprecated(
-        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event",
     )
     override val lastMessage: MutableStateFlow<String?> =
         MutableStateFlow(
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         )
     override val usersTyping: MutableStateFlow<String?> = MutableStateFlow("Martin schreibt...")
     override val time: MutableStateFlow<String?> = MutableStateFlow("24.12.19")
@@ -850,11 +848,11 @@ class PreviewRoomListElementViewModel3 : RoomListElementViewModel {
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("M")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(previewImageByteArray())
     @Deprecated(
-        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event",
     )
     override val lastMessage: MutableStateFlow<String?> =
         MutableStateFlow(
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         )
     override val usersTyping: MutableStateFlow<String?> = MutableStateFlow(null)
     override val time: MutableStateFlow<String?> = MutableStateFlow("12.12.19")
@@ -903,11 +901,11 @@ class PreviewRoomListElementViewModel4 : RoomListElementViewModel {
     override val roomImageInitials: MutableStateFlow<String?> = MutableStateFlow("M")
     override val roomImage: MutableStateFlow<ByteArray?> = MutableStateFlow(previewImageByteArray())
     @Deprecated(
-        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event"
+        "Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event",
     )
     override val lastMessage: MutableStateFlow<String?> =
         MutableStateFlow(
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         )
     override val usersTyping: MutableStateFlow<String?> = MutableStateFlow(null)
     override val time: MutableStateFlow<String?> = MutableStateFlow("12.12.19")
