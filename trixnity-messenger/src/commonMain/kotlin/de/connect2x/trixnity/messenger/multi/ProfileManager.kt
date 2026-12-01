@@ -104,8 +104,6 @@ class ProfileManagerImpl(
                 settingsHolder.update<MatrixMultiMessengerSettingsBase> {
                     if (it.profiles.containsKey(profile)) it.copy(activeProfile = profile) else it
                 }
-                println(settingsHolder.value.base.profiles)
-                println(settingsHolder.value.base.activeProfile)
             }
     }
 
