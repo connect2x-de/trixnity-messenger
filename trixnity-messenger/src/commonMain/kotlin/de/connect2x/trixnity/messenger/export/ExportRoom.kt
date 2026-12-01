@@ -4,7 +4,7 @@ import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.client.MatrixClient
 import de.connect2x.trixnity.client.media
 import de.connect2x.trixnity.client.room
-import de.connect2x.trixnity.client.room.firstWithContent
+import de.connect2x.trixnity.client.room.firstWithKeys
 import de.connect2x.trixnity.client.store.TimelineEvent
 import de.connect2x.trixnity.client.store.eventId
 import de.connect2x.trixnity.client.store.originTimestamp
@@ -153,7 +153,7 @@ class ExportRoomImpl(private val sinkFactories: List<ExportRoomSinkFactory>) : E
                     .buffer(buffer)
                     .takeWhile { !rangeEndCondition(it.first()) }
                     .takeWhileInclusive { it.first().eventId != lastEventId }
-                    .map { flow -> async { flow.firstWithContent() } }
+                    .map { flow -> async { flow.firstWithKeys() } }
                     .chunked(buffer)
                     .map { list ->
                         log.trace { "wait for chunk to be processed (size=${list.size})" }
