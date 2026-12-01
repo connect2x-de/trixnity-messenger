@@ -17,6 +17,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Add specific members for draft messages and last message sender to `RoomListElementViewModel`
 - UI: Support clicking mentions in event metadata
 - SDK,UI: Support timeline element trust state in timeline and metadata
+- UI: Add a camera toggle to compact call controls
 
 ### Changed
 
