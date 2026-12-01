@@ -9,6 +9,20 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## 4.12.0
+
+### Added
+
 - UI: Add dedicated space settings
 - SDK: Exclude current room and space members from the new user search when adding members
 - SDK: Show the no results hint in the new add members search if only room members match
@@ -38,6 +52,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Add whitespaces when selecting a mention
 
 ### Deprecated
+
 - `RoomListElementViewModel.lastMessage` in favor of configurable last messages via
   `RoomListElementViewModel.lastEventViewModel`
 
@@ -63,8 +78,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - ANDROID: Match the landscape camera cutout bar to the light or dark appearance
 - UI: Use transparent backgrounds for avatar images by default
 - INTERNAL: Isolate the Yarn cache per CI job
-
-### Security
 
 ## 4.11.0
 
