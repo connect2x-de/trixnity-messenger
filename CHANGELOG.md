@@ -9,6 +9,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- SDK,UI: Support selecting and switching cameras during calls
+
 ### Changed
 
 ### Deprecated
