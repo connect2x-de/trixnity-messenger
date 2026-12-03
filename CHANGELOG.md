@@ -18,6 +18,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Fixed
 
 - UI: Improve foreground contrast on warning banners
+- UI,ANDROID: Fix a crash when sending or viewing a video with an unreadable thumbnail
 
 ### Security
 
