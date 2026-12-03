@@ -2359,6 +2359,13 @@ public final class de/connect2x/trixnity/messenger/compose/view/room/call/CallCo
 	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/room/call/CallControlsViewModel;Landroidx/compose/runtime/Composer;I)V
 }
 
+public final class de/connect2x/trixnity/messenger/compose/view/room/call/ComposableSingletons$CallCameraControlKt {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/room/call/ComposableSingletons$CallCameraControlKt;
+	public fun <init> ()V
+	public final fun getLambda$-1123664655$trixnity_messenger_compose_view_release ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-1718355008$trixnity_messenger_compose_view_release ()Lkotlin/jvm/functions/Function2;
+}
+
 public final class de/connect2x/trixnity/messenger/compose/view/room/call/ComposableSingletons$RoomCallButtonKt {
 	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/room/call/ComposableSingletons$RoomCallButtonKt;
 	public fun <init> ()V

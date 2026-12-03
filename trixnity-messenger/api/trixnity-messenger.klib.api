@@ -362,6 +362,8 @@ abstract interface de.connect2x.trixnity.messenger.call/CallMedia { // de.connec
         abstract fun <get-state>(): kotlinx.coroutines.flow/StateFlow<de.connect2x.trixnity.messenger.call/CallMediaState> // de.connect2x.trixnity.messenger.call/CallMedia.state.<get-state>|<get-state>(){}[0]
 
     abstract fun onPermissionRequestResult(de.connect2x.trixnity.messenger.call/CallPermissionKind, kotlin/Boolean) // de.connect2x.trixnity.messenger.call/CallMedia.onPermissionRequestResult|onPermissionRequestResult(de.connect2x.trixnity.messenger.call.CallPermissionKind;kotlin.Boolean){}[0]
+    abstract fun refreshCameras() // de.connect2x.trixnity.messenger.call/CallMedia.refreshCameras|refreshCameras(){}[0]
+    abstract fun selectCamera(kotlin/String? = ...) // de.connect2x.trixnity.messenger.call/CallMedia.selectCamera|selectCamera(kotlin.String?){}[0]
     abstract fun toggleCamera() // de.connect2x.trixnity.messenger.call/CallMedia.toggleCamera|toggleCamera(){}[0]
     abstract fun toggleMicrophone() // de.connect2x.trixnity.messenger.call/CallMedia.toggleMicrophone|toggleMicrophone(){}[0]
 }
@@ -383,6 +385,8 @@ abstract interface de.connect2x.trixnity.messenger.call/CallSession : kotlin/Aut
         abstract fun <get-target>(): de.connect2x.trixnity.messenger.call/CallTarget // de.connect2x.trixnity.messenger.call/CallSession.target.<get-target>|<get-target>(){}[0]
 
     abstract fun onPermissionRequestResult(de.connect2x.trixnity.messenger.call/CallPermissionKind, kotlin/Boolean) // de.connect2x.trixnity.messenger.call/CallSession.onPermissionRequestResult|onPermissionRequestResult(de.connect2x.trixnity.messenger.call.CallPermissionKind;kotlin.Boolean){}[0]
+    abstract fun refreshCameras() // de.connect2x.trixnity.messenger.call/CallSession.refreshCameras|refreshCameras(){}[0]
+    abstract fun selectCamera(kotlin/String? = ...) // de.connect2x.trixnity.messenger.call/CallSession.selectCamera|selectCamera(kotlin.String?){}[0]
     abstract fun start(kotlin/Function0<kotlin/Unit>) // de.connect2x.trixnity.messenger.call/CallSession.start|start(kotlin.Function0<kotlin.Unit>){}[0]
     abstract fun toggleCamera() // de.connect2x.trixnity.messenger.call/CallSession.toggleCamera|toggleCamera(){}[0]
     abstract fun toggleMicrophone() // de.connect2x.trixnity.messenger.call/CallSession.toggleMicrophone|toggleMicrophone(){}[0]
@@ -1379,6 +1383,8 @@ abstract interface de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallV
 
     abstract fun back() // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.back|back(){}[0]
     abstract fun leave() // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.leave|leave(){}[0]
+    abstract fun refreshCameras() // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.refreshCameras|refreshCameras(){}[0]
+    abstract fun selectCamera(kotlin/String? = ...) // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.selectCamera|selectCamera(kotlin.String?){}[0]
     abstract fun showChat() // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.showChat|showChat(){}[0]
     abstract fun toggleCamera() // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.toggleCamera|toggleCamera(){}[0]
     abstract fun toggleMicrophone() // de.connect2x.trixnity.messenger.viewmodel.room.call/RoomCallViewModel.toggleMicrophone|toggleMicrophone(){}[0]
@@ -7019,11 +7025,48 @@ final class <#A: de.connect2x.trixnity.messenger.settings/Settings<#A>> de.conne
     final fun asJsReadonlyMapView(): kotlin.js.collections/JsReadonlyMap<kotlin/String, kotlinx.serialization.json/JsonElement> // de.connect2x.trixnity.messenger.settings/MutableSettingsImpl.asJsReadonlyMapView|asJsReadonlyMapView(){}[0]
 }
 
+final class de.connect2x.trixnity.messenger.call/CallCameraDevice { // de.connect2x.trixnity.messenger.call/CallCameraDevice|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // de.connect2x.trixnity.messenger.call/CallCameraDevice.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val id // de.connect2x.trixnity.messenger.call/CallCameraDevice.id|{}id[0]
+        final fun <get-id>(): kotlin/String // de.connect2x.trixnity.messenger.call/CallCameraDevice.id.<get-id>|<get-id>(){}[0]
+    final val label // de.connect2x.trixnity.messenger.call/CallCameraDevice.label|{}label[0]
+        final fun <get-label>(): kotlin/String // de.connect2x.trixnity.messenger.call/CallCameraDevice.label.<get-label>|<get-label>(){}[0]
+
+    final fun component1(): kotlin/String // de.connect2x.trixnity.messenger.call/CallCameraDevice.component1|component1(){}[0]
+    final fun component2(): kotlin/String // de.connect2x.trixnity.messenger.call/CallCameraDevice.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ...): de.connect2x.trixnity.messenger.call/CallCameraDevice // de.connect2x.trixnity.messenger.call/CallCameraDevice.copy|copy(kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallCameraDevice.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.connect2x.trixnity.messenger.call/CallCameraDevice.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.connect2x.trixnity.messenger.call/CallCameraDevice.toString|toString(){}[0]
+}
+
+final class de.connect2x.trixnity.messenger.call/CallCameraSelection { // de.connect2x.trixnity.messenger.call/CallCameraSelection|null[0]
+    constructor <init>(kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallCameraDevice> = ..., kotlin/String? = ..., kotlin/Boolean = ...) // de.connect2x.trixnity.messenger.call/CallCameraSelection.<init>|<init>(kotlin.collections.List<de.connect2x.trixnity.messenger.call.CallCameraDevice>;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val devices // de.connect2x.trixnity.messenger.call/CallCameraSelection.devices|{}devices[0]
+        final fun <get-devices>(): kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallCameraDevice> // de.connect2x.trixnity.messenger.call/CallCameraSelection.devices.<get-devices>|<get-devices>(){}[0]
+    final val loading // de.connect2x.trixnity.messenger.call/CallCameraSelection.loading|{}loading[0]
+        final fun <get-loading>(): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallCameraSelection.loading.<get-loading>|<get-loading>(){}[0]
+    final val selectedId // de.connect2x.trixnity.messenger.call/CallCameraSelection.selectedId|{}selectedId[0]
+        final fun <get-selectedId>(): kotlin/String? // de.connect2x.trixnity.messenger.call/CallCameraSelection.selectedId.<get-selectedId>|<get-selectedId>(){}[0]
+
+    final fun component1(): kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallCameraDevice> // de.connect2x.trixnity.messenger.call/CallCameraSelection.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // de.connect2x.trixnity.messenger.call/CallCameraSelection.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallCameraSelection.component3|component3(){}[0]
+    final fun copy(kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallCameraDevice> = ..., kotlin/String? = ..., kotlin/Boolean = ...): de.connect2x.trixnity.messenger.call/CallCameraSelection // de.connect2x.trixnity.messenger.call/CallCameraSelection.copy|copy(kotlin.collections.List<de.connect2x.trixnity.messenger.call.CallCameraDevice>;kotlin.String?;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallCameraSelection.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.connect2x.trixnity.messenger.call/CallCameraSelection.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.connect2x.trixnity.messenger.call/CallCameraSelection.toString|toString(){}[0]
+}
+
 final class de.connect2x.trixnity.messenger.call/CallMediaState { // de.connect2x.trixnity.messenger.call/CallMediaState|null[0]
-    constructor <init>(de.connect2x.trixnity.messenger.call/CallConnectionState = ..., kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallParticipant> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., de.connect2x.trixnity.messenger.call/CallMediaError? = ..., kotlin/Boolean = ...) // de.connect2x.trixnity.messenger.call/CallMediaState.<init>|<init>(de.connect2x.trixnity.messenger.call.CallConnectionState;kotlin.collections.List<de.connect2x.trixnity.messenger.call.CallParticipant>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;de.connect2x.trixnity.messenger.call.CallMediaError?;kotlin.Boolean){}[0]
+    constructor <init>(de.connect2x.trixnity.messenger.call/CallConnectionState = ..., kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallParticipant> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., de.connect2x.trixnity.messenger.call/CallMediaError? = ..., kotlin/Boolean = ..., de.connect2x.trixnity.messenger.call/CallCameraSelection? = ...) // de.connect2x.trixnity.messenger.call/CallMediaState.<init>|<init>(de.connect2x.trixnity.messenger.call.CallConnectionState;kotlin.collections.List<de.connect2x.trixnity.messenger.call.CallParticipant>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;de.connect2x.trixnity.messenger.call.CallMediaError?;kotlin.Boolean;de.connect2x.trixnity.messenger.call.CallCameraSelection?){}[0]
 
     final val cameraEnabled // de.connect2x.trixnity.messenger.call/CallMediaState.cameraEnabled|{}cameraEnabled[0]
         final fun <get-cameraEnabled>(): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallMediaState.cameraEnabled.<get-cameraEnabled>|<get-cameraEnabled>(){}[0]
+    final val cameraSelection // de.connect2x.trixnity.messenger.call/CallMediaState.cameraSelection|{}cameraSelection[0]
+        final fun <get-cameraSelection>(): de.connect2x.trixnity.messenger.call/CallCameraSelection? // de.connect2x.trixnity.messenger.call/CallMediaState.cameraSelection.<get-cameraSelection>|<get-cameraSelection>(){}[0]
     final val changingMedia // de.connect2x.trixnity.messenger.call/CallMediaState.changingMedia|{}changingMedia[0]
         final fun <get-changingMedia>(): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallMediaState.changingMedia.<get-changingMedia>|<get-changingMedia>(){}[0]
     final val connection // de.connect2x.trixnity.messenger.call/CallMediaState.connection|{}connection[0]
@@ -7044,7 +7087,8 @@ final class de.connect2x.trixnity.messenger.call/CallMediaState { // de.connect2
     final fun component5(): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallMediaState.component5|component5(){}[0]
     final fun component6(): de.connect2x.trixnity.messenger.call/CallMediaError? // de.connect2x.trixnity.messenger.call/CallMediaState.component6|component6(){}[0]
     final fun component7(): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallMediaState.component7|component7(){}[0]
-    final fun copy(de.connect2x.trixnity.messenger.call/CallConnectionState = ..., kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallParticipant> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., de.connect2x.trixnity.messenger.call/CallMediaError? = ..., kotlin/Boolean = ...): de.connect2x.trixnity.messenger.call/CallMediaState // de.connect2x.trixnity.messenger.call/CallMediaState.copy|copy(de.connect2x.trixnity.messenger.call.CallConnectionState;kotlin.collections.List<de.connect2x.trixnity.messenger.call.CallParticipant>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;de.connect2x.trixnity.messenger.call.CallMediaError?;kotlin.Boolean){}[0]
+    final fun component8(): de.connect2x.trixnity.messenger.call/CallCameraSelection? // de.connect2x.trixnity.messenger.call/CallMediaState.component8|component8(){}[0]
+    final fun copy(de.connect2x.trixnity.messenger.call/CallConnectionState = ..., kotlin.collections/List<de.connect2x.trixnity.messenger.call/CallParticipant> = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., de.connect2x.trixnity.messenger.call/CallMediaError? = ..., kotlin/Boolean = ..., de.connect2x.trixnity.messenger.call/CallCameraSelection? = ...): de.connect2x.trixnity.messenger.call/CallMediaState // de.connect2x.trixnity.messenger.call/CallMediaState.copy|copy(de.connect2x.trixnity.messenger.call.CallConnectionState;kotlin.collections.List<de.connect2x.trixnity.messenger.call.CallParticipant>;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;de.connect2x.trixnity.messenger.call.CallMediaError?;kotlin.Boolean;de.connect2x.trixnity.messenger.call.CallCameraSelection?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // de.connect2x.trixnity.messenger.call/CallMediaState.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // de.connect2x.trixnity.messenger.call/CallMediaState.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // de.connect2x.trixnity.messenger.call/CallMediaState.toString|toString(){}[0]
