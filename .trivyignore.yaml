@@ -11,3 +11,8 @@ vulnerabilities:
     statement: Only affects local build tools (Kotlin)
   - id: CVE-2026-102422
     statement: Only affects local build tools (Kotlin)
+  - id: CVE-2026-140004
+    paths:
+      - kotlin-js-store/yarn.lock
+      - livekitnity/kotlin-js-store/yarn.lock
+    statement: websocket-driver is used by SockJS in the webpack development server.
