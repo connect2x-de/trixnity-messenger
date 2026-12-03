@@ -43,6 +43,7 @@ fun BoxScope.DownloadProgress(
     ) {
         Surface(
             color = backgroundColor(color),
+            contentColor = color,
             modifier =
                 Modifier.padding(horizontal = MaterialTheme.messengerDpConstants.small).clip(RoundedCornerShape(8.dp)),
         ) {
@@ -71,8 +72,12 @@ fun BoxScope.DownloadProgress(
             }
         }
         Spacer(Modifier.size(10.dp))
-        Surface(color = backgroundColor(color), modifier = Modifier.clip(RoundedCornerShape(8.dp))) {
-            Text(progressElement.formattedProgress, color = color, modifier = Modifier.padding(8.dp))
+        Surface(
+            color = backgroundColor(color),
+            contentColor = color,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)),
+        ) {
+            Text(progressElement.formattedProgress, modifier = Modifier.padding(8.dp))
         }
     }
 }
