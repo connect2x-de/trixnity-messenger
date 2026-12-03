@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.connect2x.trixnity.messenger.compose.view.theme.contentColorForWithFallback
 
 /** Can be used to determine the backgground inside a Surface. */
 val LocalSurfaceStyle = staticCompositionLocalOf<SurfaceStyle?> { null }
@@ -48,7 +48,7 @@ data class SurfaceStyle(
         fun default(
             shape: Shape = RectangleShape,
             color: Color = MaterialTheme.colorScheme.surface,
-            contentColor: Color = contentColorFor(color),
+            contentColor: Color = contentColorForWithFallback(color),
             tonalElevation: Dp = 0.dp,
             shadowElevation: Dp = 0.dp,
             border: BorderStroke? = null,

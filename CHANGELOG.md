@@ -17,6 +17,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- UI: Improve foreground contrast on warning banners
+
 ### Security
 
 - INTERNAL: Update Yarn lockfiles
