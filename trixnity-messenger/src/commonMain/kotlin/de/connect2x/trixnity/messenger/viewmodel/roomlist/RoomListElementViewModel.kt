@@ -41,6 +41,7 @@ import de.connect2x.trixnity.core.model.events.m.rtc.RtcMemberEventContent
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.MatrixMessengerSettingsHolder
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerCallApi
+import de.connect2x.trixnity.messenger.isRelevantTimelineEvent
 import de.connect2x.trixnity.messenger.util.LeaveRoom
 import de.connect2x.trixnity.messenger.util.getNotificationDisplayCount
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
@@ -72,6 +73,7 @@ import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -310,7 +312,8 @@ open class RoomListElementViewModelImpl(
                 outbox,
                 lastRelevantEvent ->
                 outbox.lastOrNull {
-                    it.map { outboxMessage ->
+                    it.filter { it?.content?.let { content -> isRelevantTimelineEvent(content, false) } ?: true }
+                        .map { outboxMessage ->
                             val replacesLastEvent =
                                 lastRelevantEvent?.eventId?.let { outboxMessage?.isReplacementFor(roomId, it) } ?: false
                             outboxMessage?.content?.relatesTo !is RelatesTo.Replace || replacesLastEvent
@@ -383,18 +386,27 @@ open class RoomListElementViewModelImpl(
                     val lifecycle = LifecycleRegistry()
                     lifecycle.start()
                     val viewModel =
-                        outboxElementViewModelFactorySelector.create(
-                            viewModelContext.childContextWithOwnLifecycle(originalOutboxEvent.transactionId, lifecycle),
-                            originalOutboxEvent.transactionId,
-                            lastOutboxEvent,
-                            roomId,
-                            originalOutboxEvent.transactionId,
-                            formattedDate,
-                            formattedTime,
-                            { _, _ -> },
-                            { _, _ -> },
-                            ignoreReplacedEvents = false,
-                        )
+                        outboxElementViewModelFactorySelector
+                            .create(
+                                viewModelContext.childContextWithOwnLifecycle(
+                                    originalOutboxEvent.transactionId,
+                                    lifecycle,
+                                ),
+                                originalOutboxEvent.transactionId,
+                                lastOutboxEvent,
+                                roomId,
+                                originalOutboxEvent.transactionId,
+                                formattedDate,
+                                formattedTime,
+                                { _, _ -> },
+                                { _, _ -> },
+                                ignoreReplacedEvents = false,
+                            )
+                            .also {
+                                log.trace {
+                                    "Setting $it of event $originalOutboxEvent as outbox room list preview event for room $roomId"
+                                }
+                            }
                     flowOf(viewModel)
                 } else {
                     lastRelevantTimelineEvent.map { lastRelevantEvent ->
@@ -411,27 +423,33 @@ open class RoomListElementViewModelImpl(
                                 formatTime(Instant.fromEpochMilliseconds(it.originTimestamp).toLocalDateTime(timeZone))
 
                             currentTimelineElementViewModelLifecycle.value = lifecycle
-                            timelineElementViewModelFactorySelector.create(
-                                context,
-                                it.eventId.full,
-                                lastRelevantEventFiltered,
-                                roomId,
-                                it.eventId,
-                                originalEvent.sender,
-                                formattedDate,
-                                formattedTime,
-                                flowOf(false),
-                                flowOf(false),
-                                flowOf(false),
-                                false,
-                                { flowOf() },
-                                { _, _ -> },
-                                { _, _ -> },
-                                { _, _ -> },
-                                { _, _ -> },
-                                {},
-                                { _, _ -> },
-                            )
+                            timelineElementViewModelFactorySelector
+                                .create(
+                                    context,
+                                    it.eventId.full,
+                                    lastRelevantEventFiltered,
+                                    roomId,
+                                    it.eventId,
+                                    originalEvent.sender,
+                                    formattedDate,
+                                    formattedTime,
+                                    flowOf(false),
+                                    flowOf(false),
+                                    flowOf(false),
+                                    false,
+                                    { flowOf() },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    { _, _ -> },
+                                    {},
+                                    { _, _ -> },
+                                )
+                                .also {
+                                    log.trace {
+                                        "Setting $it of event $originalEvent as timeline room list preview event for room $roomId"
+                                    }
+                                }
                         }
                     }
                 }
