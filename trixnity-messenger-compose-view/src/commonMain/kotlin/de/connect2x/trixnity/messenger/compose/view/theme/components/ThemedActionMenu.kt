@@ -106,7 +106,7 @@ private fun BoxScope.ThemedActionMenuDefault(
     }
 
     val transition = rememberTransition(isVisible)
-    val opacity = transition.animateFloat { if (it) 0.1f else 0f }
+    val opacity = transition.animateFloat { if (it) 0.6f else 0f }
 
     val i18n = DI.get<I18nView>()
     val onClose = { showActionMenu.value = ThemedActionMenuState.Closed }
@@ -114,6 +114,7 @@ private fun BoxScope.ThemedActionMenuDefault(
         Surface(
             shape = CircleShape,
             color = Color.Black.copy(alpha = opacity.value),
+            contentColor = Color.White,
             border =
                 if (IsFocusHighlighting.current && focus.value) {
                     BorderStroke(MaterialTheme.messengerFocusIndicator.borderWidth, MaterialTheme.colorScheme.onSurface)

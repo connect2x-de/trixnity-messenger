@@ -24,7 +24,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -148,9 +147,7 @@ class RoomListElementContainerViewImpl : RoomListElementContainerView {
                         showActionMenu,
                         roomListElementViewModel.RoomListElementContextMenuActions(i18n),
                         additionalContextActions = {},
-                        openActionMenuIcon = {
-                            Icon(Icons.Default.MoreHoriz, i18n.commonContextMenu(), tint = Color.White)
-                        },
+                        openActionMenuIcon = { Icon(Icons.Default.MoreHoriz, i18n.commonContextMenu()) },
                         Modifier.padding(MaterialTheme.messengerDpConstants.small).align(Alignment.TopEnd),
                     )
                 }
