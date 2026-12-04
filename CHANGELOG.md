@@ -11,11 +11,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
-- DEPENDENCY: Update Trixnity to 5.12.2
-
 ### Deprecated
 
 ### Removed
+
+### Fixed
+
+### Security
+
+- INTERNAL: Update Yarn lockfiles
+
+## 4.12.1
+
+### Changed
+
+- DEPENDENCY: Update Trixnity to 5.12.2
 
 ### Fixed
 
