@@ -27,7 +27,9 @@ fun ByteArray.decodeToImageBitmapOrNull(maxSize: IntSize? = null): ImageBitmap? 
 
     return try {
         if (maxSize == null) {
-            decodeToImageBitmap()
+            val bitmap = decodeToImageBitmap()
+            validateActualImageSize(bitmap.width, bitmap.height)
+            bitmap
         } else {
             decodeToImageBitmapWithSize(maxSize)
         }
