@@ -451,6 +451,7 @@ private fun PageIndicator(lazyListState: LazyListState, pageCount: Int?, focusRe
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = Color.DarkGray,
+        contentColor = Color.LightGray,
         modifier = Modifier.focusRequester(focusRequester).focusable(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

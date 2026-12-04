@@ -1,6 +1,8 @@
 package de.connect2x.trixnity.messenger.compose.view.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -8,6 +10,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.hsl
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import de.connect2x.trixnity.core.model.UserId
 import kotlin.math.absoluteValue
@@ -63,6 +66,21 @@ private fun increaseContrast(color: Color, backgroundColor: Color, minRatio: Dou
     return color
 }
 
+@Composable
+internal fun contentColorForWithFallback(backgroundColor: Color): Color {
+    val themeColor = MaterialTheme.colorScheme.contentColorFor(backgroundColor)
+    if (themeColor.isSpecified) return themeColor
+    if (backgroundColor.isSpecified && backgroundColor.alpha == 1f) return contrastingContentColor(backgroundColor)
+    return LocalContentColor.current
+}
+
+private fun contrastingContentColor(backgroundColor: Color): Color {
+    val blackContrast = contrastRatio(backgroundColor, Color.Black)
+    val whiteContrast = contrastRatio(backgroundColor, Color.White)
+    return if (blackContrast >= whiteContrast) Color.Black else Color.White
+}
+
+// https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
 private fun contrastRatio(color1: Color, color2: Color): Double {
     val lum1 = color1.luminance()
     val lum2 = color2.luminance()

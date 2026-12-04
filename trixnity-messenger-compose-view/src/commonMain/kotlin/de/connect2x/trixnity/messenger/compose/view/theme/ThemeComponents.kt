@@ -15,7 +15,6 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -264,16 +263,8 @@ class ThemeComponentsImpl : ThemeComponents {
                     color = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
-            warningBanner =
-                SurfaceStyle.default(
-                    color = MaterialTheme.messengerColors.warning,
-                    contentColor = contentColorFor(MaterialTheme.messengerColors.warning),
-                ),
-            commonBanner =
-                SurfaceStyle.default(
-                    color = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ),
+            warningBanner = SurfaceStyle.default(color = MaterialTheme.messengerColors.warning),
+            commonBanner = SurfaceStyle.default(),
             // dialogs
             dialog = SurfaceStyle.default(),
             adaptiveDialog = DialogStyle.adaptiveDialog(),

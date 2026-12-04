@@ -7,7 +7,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.FloatingActionButtonElevation
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
 import de.connect2x.trixnity.messenger.compose.view.theme.components
+import de.connect2x.trixnity.messenger.compose.view.theme.contentColorForWithFallback
 
 @Immutable
 data class FloatingActionButtonStyle(
@@ -37,7 +37,7 @@ data class FloatingActionButtonStyle(
             size: Dp = 56.dp,
             shape: Shape = FloatingActionButtonDefaults.shape,
             containerColor: Color = FloatingActionButtonDefaults.containerColor,
-            contentColor: Color = contentColorFor(containerColor),
+            contentColor: Color = contentColorForWithFallback(containerColor),
             elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
             focusedBorder: BorderStroke? = null,
         ) =

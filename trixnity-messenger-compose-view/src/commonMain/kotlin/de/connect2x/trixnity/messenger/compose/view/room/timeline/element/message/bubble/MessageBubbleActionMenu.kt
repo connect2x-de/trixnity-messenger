@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
@@ -39,7 +38,7 @@ fun BoxScope.MessageBubbleActionMenu(
         showActionMenu,
         holder.contextMenuActions(i18n, onOpenMetadata, onReactToMessage, onRedact),
         additionalContextActions,
-        { Icon(Icons.Default.ExpandMore, null, tint = Color.White) },
+        { Icon(Icons.Default.ExpandMore, null) },
         Modifier.align(Alignment.TopEnd).padding(4.dp),
     )
 }
