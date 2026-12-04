@@ -19,6 +19,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Security
 
+- INTERNAL: Update Yarn lockfiles
+
 ## 4.12.0
 
 ### Added
