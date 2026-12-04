@@ -31,6 +31,7 @@ import de.connect2x.trixnity.core.model.events.ClientEvent.RoomEvent.MessageEven
 import de.connect2x.trixnity.core.model.events.ClientEvent.RoomEvent.StateEvent
 import de.connect2x.trixnity.core.model.events.m.IgnoredUserListEventContent
 import de.connect2x.trixnity.core.model.events.m.MarkedUnreadEventContent
+import de.connect2x.trixnity.core.model.events.m.ReactionEventContent
 import de.connect2x.trixnity.core.model.events.m.ReceiptEventContent
 import de.connect2x.trixnity.core.model.events.m.ReceiptType
 import de.connect2x.trixnity.core.model.events.m.RelatesTo
@@ -645,6 +646,41 @@ class RoomListElementViewModelTest {
         cut.lastEventViewModel.launchIn(backgroundScope)
 
         eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe "1" }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should ignore non relevant outbox events like reactions`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
+        val eventId1 = EventId("\$event1")
+        val eventId2 = EventId("\$event2")
+        val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+        val roomFlow = MutableStateFlow(room1)
+
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val outboxReaction =
+            RoomOutboxMessage(
+                eventId = eventId2,
+                roomId = roomId1,
+                transactionId = "1",
+                createdAt = Clock.System.now(),
+                content = ReactionEventContent(RelatesTo.Annotation(eventId1, "🎉")),
+            )
+
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+            flowOf(flowOf(timelineEvent), flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getById(roomId1) } returns roomFlow
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxReaction)))
+
+        val cut = roomListElementViewModel(roomId1)
+
+        cut.lastEventViewModel.launchIn(backgroundScope)
+
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

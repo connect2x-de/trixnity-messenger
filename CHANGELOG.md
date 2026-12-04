@@ -49,6 +49,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - UI: Improve foreground contrast on warning banners
 - UI,ANDROID: Fix a crash when sending or viewing a video with an unreadable thumbnail
+- SDK: Sending a reaction no longer shows the last message in the room list as "unknown"
 
 ### Security
 
