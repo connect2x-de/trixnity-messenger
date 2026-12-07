@@ -93,4 +93,8 @@ internal class TestCallMedia(private val onPermissionResult: (CallPermissionKind
     override fun toggleCamera() {
         cameraToggles++
     }
+
+    override fun refreshCameras() {}
+
+    override fun selectCamera(deviceId: String?) {}
 }

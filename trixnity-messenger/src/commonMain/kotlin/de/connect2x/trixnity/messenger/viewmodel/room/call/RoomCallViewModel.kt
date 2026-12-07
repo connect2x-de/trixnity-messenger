@@ -48,6 +48,10 @@ interface RoomCallViewModel {
     fun toggleMicrophone()
 
     fun toggleCamera()
+
+    fun refreshCameras()
+
+    fun selectCamera(deviceId: String? = null)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -86,6 +90,14 @@ internal class RoomCallViewModelImpl(
 
     override fun toggleMicrophone() {
         currentCall()?.toggleMicrophone()
+    }
+
+    override fun refreshCameras() {
+        currentCall()?.refreshCameras()
+    }
+
+    override fun selectCamera(deviceId: String?) {
+        currentCall()?.selectCamera(deviceId)
     }
 
     override fun toggleCamera() {

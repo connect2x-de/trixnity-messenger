@@ -975,6 +975,36 @@ public abstract interface annotation class de/connect2x/trixnity/messenger/abi/T
 public abstract interface annotation class de/connect2x/trixnity/messenger/abi/TrixnityMessengerPrivateApi : java/lang/annotation/Annotation {
 }
 
+public final class de/connect2x/trixnity/messenger/call/CallCameraDevice {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lde/connect2x/trixnity/messenger/call/CallCameraDevice;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/call/CallCameraDevice;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/call/CallCameraDevice;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/call/CallCameraSelection {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/util/List;Ljava/lang/String;Z)Lde/connect2x/trixnity/messenger/call/CallCameraSelection;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/call/CallCameraSelection;Ljava/util/List;Ljava/lang/String;ZILjava/lang/Object;)Lde/connect2x/trixnity/messenger/call/CallCameraSelection;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDevices ()Ljava/util/List;
+	public final fun getLoading ()Z
+	public final fun getSelectedId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class de/connect2x/trixnity/messenger/call/CallConnectionState : java/lang/Enum {
 	public static final field CONNECTED Lde/connect2x/trixnity/messenger/call/CallConnectionState;
 	public static final field CONNECTING Lde/connect2x/trixnity/messenger/call/CallConnectionState;
@@ -988,8 +1018,15 @@ public final class de/connect2x/trixnity/messenger/call/CallConnectionState : ja
 public abstract interface class de/connect2x/trixnity/messenger/call/CallMedia {
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun onPermissionRequestResult (Lde/connect2x/trixnity/messenger/call/CallPermissionKind;Z)V
+	public abstract fun refreshCameras ()V
+	public abstract fun selectCamera (Ljava/lang/String;)V
+	public static synthetic fun selectCamera$default (Lde/connect2x/trixnity/messenger/call/CallMedia;Ljava/lang/String;ILjava/lang/Object;)V
 	public abstract fun toggleCamera ()V
 	public abstract fun toggleMicrophone ()V
+}
+
+public final class de/connect2x/trixnity/messenger/call/CallMedia$DefaultImpls {
+	public static synthetic fun selectCamera$default (Lde/connect2x/trixnity/messenger/call/CallMedia;Ljava/lang/String;ILjava/lang/Object;)V
 }
 
 public final class de/connect2x/trixnity/messenger/call/CallMediaError : java/lang/Enum {
@@ -1009,8 +1046,8 @@ public abstract interface class de/connect2x/trixnity/messenger/call/CallMediaFa
 
 public final class de/connect2x/trixnity/messenger/call/CallMediaState {
 	public fun <init> ()V
-	public fun <init> (Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;Z)V
-	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;ZLde/connect2x/trixnity/messenger/call/CallCameraSelection;)V
+	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;ZLde/connect2x/trixnity/messenger/call/CallCameraSelection;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lde/connect2x/trixnity/messenger/call/CallConnectionState;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Z
@@ -1018,10 +1055,12 @@ public final class de/connect2x/trixnity/messenger/call/CallMediaState {
 	public final fun component5 ()Z
 	public final fun component6 ()Lde/connect2x/trixnity/messenger/call/CallMediaError;
 	public final fun component7 ()Z
-	public final fun copy (Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;Z)Lde/connect2x/trixnity/messenger/call/CallMediaState;
-	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/call/CallMediaState;Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;ZILjava/lang/Object;)Lde/connect2x/trixnity/messenger/call/CallMediaState;
+	public final fun component8 ()Lde/connect2x/trixnity/messenger/call/CallCameraSelection;
+	public final fun copy (Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;ZLde/connect2x/trixnity/messenger/call/CallCameraSelection;)Lde/connect2x/trixnity/messenger/call/CallMediaState;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/call/CallMediaState;Lde/connect2x/trixnity/messenger/call/CallConnectionState;Ljava/util/List;ZZZLde/connect2x/trixnity/messenger/call/CallMediaError;ZLde/connect2x/trixnity/messenger/call/CallCameraSelection;ILjava/lang/Object;)Lde/connect2x/trixnity/messenger/call/CallMediaState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCameraEnabled ()Z
+	public final fun getCameraSelection ()Lde/connect2x/trixnity/messenger/call/CallCameraSelection;
 	public final fun getChangingMedia ()Z
 	public final fun getConnection ()Lde/connect2x/trixnity/messenger/call/CallConnectionState;
 	public final fun getError ()Lde/connect2x/trixnity/messenger/call/CallMediaError;
@@ -1072,9 +1111,16 @@ public abstract interface class de/connect2x/trixnity/messenger/call/CallSession
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getTarget ()Lde/connect2x/trixnity/messenger/call/CallTarget;
 	public abstract fun onPermissionRequestResult (Lde/connect2x/trixnity/messenger/call/CallPermissionKind;Z)V
+	public abstract fun refreshCameras ()V
+	public abstract fun selectCamera (Ljava/lang/String;)V
+	public static synthetic fun selectCamera$default (Lde/connect2x/trixnity/messenger/call/CallSession;Ljava/lang/String;ILjava/lang/Object;)V
 	public abstract fun start (Lkotlin/jvm/functions/Function0;)V
 	public abstract fun toggleCamera ()V
 	public abstract fun toggleMicrophone ()V
+}
+
+public final class de/connect2x/trixnity/messenger/call/CallSession$DefaultImpls {
+	public static synthetic fun selectCamera$default (Lde/connect2x/trixnity/messenger/call/CallSession;Ljava/lang/String;ILjava/lang/Object;)V
 }
 
 public abstract interface class de/connect2x/trixnity/messenger/call/CallSessionFactory {
@@ -6434,9 +6480,16 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/c
 	public abstract fun back ()V
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun leave ()V
+	public abstract fun refreshCameras ()V
+	public abstract fun selectCamera (Ljava/lang/String;)V
+	public static synthetic fun selectCamera$default (Lde/connect2x/trixnity/messenger/viewmodel/room/call/RoomCallViewModel;Ljava/lang/String;ILjava/lang/Object;)V
 	public abstract fun showChat ()V
 	public abstract fun toggleCamera ()V
 	public abstract fun toggleMicrophone ()V
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/room/call/RoomCallViewModel$DefaultImpls {
+	public static synthetic fun selectCamera$default (Lde/connect2x/trixnity/messenger/viewmodel/room/call/RoomCallViewModel;Ljava/lang/String;ILjava/lang/Object;)V
 }
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/room/call/RoomCallViewModelFactory {

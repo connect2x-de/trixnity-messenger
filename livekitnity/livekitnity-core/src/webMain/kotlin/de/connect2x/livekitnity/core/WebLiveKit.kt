@@ -27,18 +27,6 @@ private class WebLiveKitImpl : WebLiveKit {
   }
 
   override fun createCameraEnumerator(): CameraEnumerator {
-    // TODO(fhilgers): implement
-    return object : CameraEnumerator {
-      override val deviceNames: List<String>
-        get() = listOf("webcam")
-
-      override fun isBackFacing(deviceName: String): Boolean {
-        return false
-      }
-
-      override fun isFrontFacing(deviceName: String): Boolean {
-        return true
-      }
-    }
+    return WebCameraEnumerator()
   }
 }

@@ -239,7 +239,7 @@ export type Bindings = {
   LocalTrack: Subclass<
     Bindings['Track'],
     LK.LocalTrack,
-    'mute' | 'unmute' | 'pauseUpstream' | 'resumeUpstream' | 'isUpstreamPaused'
+    'setDeviceId' | 'mute' | 'unmute' | 'pauseUpstream' | 'resumeUpstream' | 'isUpstreamPaused'
   >;
 
   RemoteTrack: Subclass<

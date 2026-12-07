@@ -59,6 +59,8 @@ internal fun RoomCall(viewModel: RoomCallViewModel) {
                     onLeave = viewModel::leave,
                     onMicrophone = viewModel::toggleMicrophone,
                     onCamera = viewModel::toggleCamera,
+                    onOpenCameras = viewModel::refreshCameras,
+                    onSelectCamera = viewModel::selectCamera,
                     onBackground = viewModel::showChat,
                 )
             }

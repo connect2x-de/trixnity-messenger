@@ -18,6 +18,7 @@ package de.connect2x.livekitnity.compose.state
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -46,16 +47,15 @@ internal class LocalMediaImpl(
     isCameraEnabledState: State<Boolean>,
     isScreenShareEnabledState: State<Boolean>,
     audioDevicesState: SnapshotStateList<AudioDevice>,
-    cameraDevicesState: SnapshotStateList<String>,
+    cameraDevicesState: State<List<String>>,
     selectedAudioDeviceState: State<AudioDevice?>,
     selectedCameraState: State<String?>,
-    canSwitchPositionState: State<Boolean>,
     private val setMicrophoneFn: suspend (Boolean) -> Boolean,
     private val setCameraFn: suspend (Boolean) -> Boolean,
     private val setScreenShareFn: suspend (Boolean) -> Boolean,
     private val selectAudioDeviceFn: (AudioDevice) -> Unit?,
-    private val selectCameraFn: (String) -> Unit?,
-    private val switchCameraFn: () -> Unit?,
+    private val selectCameraFn: suspend (String) -> Unit,
+    private val switchCameraFn: suspend () -> Unit,
     override val cameraEnumerator: CameraEnumerator,
 ) : LocalMedia {
   override val microphoneTrack by microphoneTrackState
@@ -67,11 +67,10 @@ internal class LocalMediaImpl(
   override val isScreenShareEnabled by isScreenShareEnabledState
 
   override val audioDevices = audioDevicesState
-  override val cameraDevices = cameraDevicesState
+  override val cameraDevices by cameraDevicesState
 
   override val selectedAudioDevice by selectedAudioDeviceState
   override val selectedCameraId by selectedCameraState
-  override val cameraCanSwitchPosition by canSwitchPositionState
 
   override suspend fun setMicrophoneEnabled(enabled: Boolean) {
     setMicrophoneFn(enabled)
@@ -89,11 +88,11 @@ internal class LocalMediaImpl(
     selectAudioDeviceFn(audioDevice)
   }
 
-  override fun selectCamera(deviceName: String) {
+  override suspend fun selectCamera(deviceName: String) {
     selectCameraFn(deviceName)
   }
 
-  override fun switchCamera() {
+  override suspend fun switchCamera() {
     switchCameraFn()
   }
 }
@@ -174,9 +173,9 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
   val enumerator = remember {
     liveKit.createCameraEnumerator()
   }
-  val availableCameras = remember {
-    val devices = enumerator.deviceNames
-    mutableStateListOf(*devices.toTypedArray())
+  val availableCameras = remember { mutableStateOf(emptyList<String>()) }
+  LaunchedEffect(enumerator, isCameraEnabledState.value) {
+    availableCameras.value = enumerator.getDeviceIds()
   }
   val selectedCameraState = remember {
     derivedStateOf {
@@ -185,26 +184,17 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
     }
   }
 
-  val canSwitchPositionState = remember {
-    derivedStateOf {
-      val deviceName = selectedCameraState.value
-      if (deviceName == null) {
-        false
-      } else {
-        enumerator.isBackFacing(deviceName) || enumerator.isFrontFacing(deviceName)
-      }
-    }
-  }
   val selectCameraFn =
       remember(room) {
-        { deviceName: String ->
+        val fn: suspend (String) -> Unit = { deviceName: String ->
           val cameraTrack = cameraState.value?.publication?.track as? LocalVideoTrack
           cameraTrack?.switchCamera(deviceId = deviceName)
         }
+        return@remember fn
       }
   val switchCameraFn =
       remember(room) {
-        {
+        val fn: suspend () -> Unit = {
           val cameraTrack = cameraState.value?.publication?.track as? LocalVideoTrack
           if (cameraTrack != null) {
             val newPosition = cameraTrack.position?.flipped()
@@ -213,6 +203,7 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
             }
           }
         }
+        return@remember fn
       }
 
   val setMicrophoneFn =
@@ -247,7 +238,6 @@ public fun rememberLocalMedia(room: Room? = null): LocalMedia {
             cameraDevicesState = availableCameras,
             selectedAudioDeviceState = selectedAudioDeviceState,
             selectedCameraState = selectedCameraState,
-            canSwitchPositionState = canSwitchPositionState,
             setMicrophoneFn = setMicrophoneFn,
             setCameraFn = setCameraFn,
             setScreenShareFn = setScreenShareFn,

@@ -11,6 +11,8 @@ internal actual fun LiveKitCall(
     onLeave: () -> Unit,
     onMicrophone: () -> Unit,
     onCamera: () -> Unit,
+    onOpenCameras: () -> Unit,
+    onSelectCamera: (String?) -> Unit,
     onBackground: () -> Unit,
 ) {
     // LiveKit is not currently supported on this platform

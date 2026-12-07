@@ -17,6 +17,8 @@ public external interface LocalTrack : Track {
 
   public fun `unmute`(): Promise<LocalTrack>
 
+  public fun `setDeviceId`(`deviceId`: DeviceConstraint): Promise<JsBoolean>
+
   public fun `pauseUpstream`(): Promise<Nothing?>
 
   public fun `resumeUpstream`(): Promise<Nothing?>

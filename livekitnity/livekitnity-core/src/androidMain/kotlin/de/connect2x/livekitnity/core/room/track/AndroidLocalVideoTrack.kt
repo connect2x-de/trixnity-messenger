@@ -31,10 +31,7 @@ private class AndroidLocalVideoTrackImpl(
   override val position: CameraPosition?
     get() = Converter.toCommon(delegate.options.position ?: return null)
 
-  override fun switchCamera(
-      deviceId: String?,
-      position: CameraPosition?,
-  ) {
+  override suspend fun switchCamera(deviceId: String?, position: CameraPosition?) {
     delegate.switchCamera(
         deviceId = deviceId,
         position = position?.let { Converter.fromCommon(it) },

@@ -5,5 +5,8 @@ public interface LocalVideoTrack : VideoTrack {
   public val deviceId: String?
   public val position: CameraPosition?
 
-  public fun switchCamera(deviceId: String? = null, position: CameraPosition? = null)
+  public suspend fun switchCamera(
+      deviceId: String? = null,
+      position: CameraPosition? = null,
+  )
 }
