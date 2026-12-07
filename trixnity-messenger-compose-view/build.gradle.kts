@@ -223,6 +223,7 @@ val uiTestInfraServiceProvider =
     }
 
 fun Task.configureTestInfra() {
+    val uiTestInfraServiceProvider = uiTestInfraServiceProvider
     usesService(uiTestInfraServiceProvider)
     doFirst { uiTestInfraServiceProvider.get().startInfra(logger) }
 }
@@ -278,6 +279,7 @@ val exportIosScreenshots by
 
 val buildConfigTask =
     tasks.register("generateTestConfig") {
+        val synapsePort = synapsePort
         inputs.property("port", synapsePort)
         group = "build config"
         val generatedSrc = layout.buildDirectory.dir("generatedSrc/commonTest/kotlin")
