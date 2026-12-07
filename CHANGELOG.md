@@ -19,6 +19,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- INTERNAL: make gradle scripts compatible with the configuration cache
+
 ### Security
 
 - INTERNAL: Update Yarn lockfiles

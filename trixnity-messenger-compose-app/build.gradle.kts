@@ -48,6 +48,12 @@ val useNav3 =
 registerMultiplatformLicensesTasks { licenseTask, target, variant ->
     // TODO: move this into c2x-conventions eventually
     val targetName = target.targetName
+    val licenseFile = licenseTask.flatMap { it.outputFile }
+    val appId = appId
+    val appVersion = appVersion
+    val buildFlavor = buildFlavor
+    val appName = appName
+    val useNav3 = useNav3
     val buildConfigTask =
         tasks.register("generateBuildConfig${targetName.capitalized()}${variant.capitalized()}") {
             dependsOn(licenseTask)
@@ -58,8 +64,7 @@ registerMultiplatformLicensesTasks { licenseTask, target, variant ->
             doLast {
                 val outputFile = generatedSrc.get().dir(appId.replace(".", "/")).file("BuildConfig.kt")
                 val quotes = "\"\"\""
-                val licencesString =
-                    licenseTask.get().outputFile.get().asFile.readText().replace("$", "\${'$'}").replace(quotes, "")
+                val licencesString = licenseFile.get().asFile.readText().replace("$", "\${'$'}").replace(quotes, "")
 
                 val buildConfigString =
                     """
