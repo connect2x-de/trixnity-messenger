@@ -33,6 +33,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Show already downloaded media as thumbnail regardless of the download limit
 - SDK: Do not download videos as their own thumbnail
 - UI: Do not warn about stickers without mimetype
+- SDK: Inline images use the configured memory limit instead of the thumbnail download limit
 
 ### Security
 

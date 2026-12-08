@@ -60,11 +60,15 @@ abstract class RoomMessageTimelineElementViewModelImpl<C : RoomMessageEventConte
     val isMentioned: Boolean = content.isUserMentioned(userId)
 
     private val inlineImageLoader by lazy {
-        val maxSize = get<MatrixMessengerConfiguration>().downloadLimits.thumbnail
+        val configuration = get<MatrixMessengerConfiguration>()
         ThumbnailLoader(
             coroutineScope = coroutineScope,
             mediaService = matrixClient.media,
-            limits = ThumbnailLimits(download = maxSize, memory = maxSize),
+            limits =
+                ThumbnailLimits(
+                    download = configuration.downloadLimits.thumbnail,
+                    memory = configuration.maxMediaSizeInMemory,
+                ),
         )
     }
 
