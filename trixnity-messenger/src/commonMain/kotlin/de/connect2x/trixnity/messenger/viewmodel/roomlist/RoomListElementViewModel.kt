@@ -304,25 +304,32 @@ open class RoomListElementViewModelImpl(
             .distinctUntilChanged()
             .shareIn(coroutineScope, WhileSubscribed(), 1)
 
-    private val lastRelevantOutboxEvent = draftFlow.flatMapLatest { draft ->
-        if (draft != null) {
-            flowOf(flowOf(draft))
-        } else {
-            combine(matrixClient.room.getOutbox(roomId), lastRelevantTimelineEvent.flattenConcat()) {
-                outbox,
-                lastRelevantEvent ->
-                outbox.lastOrNull {
-                    it.filter { it?.content?.let { content -> isRelevantTimelineEvent(content, false) } ?: true }
-                        .map { outboxMessage ->
-                            val replacesLastEvent =
-                                lastRelevantEvent?.eventId?.let { outboxMessage?.isReplacementFor(roomId, it) } ?: false
-                            outboxMessage?.content?.relatesTo !is RelatesTo.Replace || replacesLastEvent
+    private val lastRelevantOutboxEvent =
+        draftFlow
+            .flatMapLatest { draft ->
+                if (draft != null) {
+                    flowOf(flowOf(draft))
+                } else {
+                    combine(matrixClient.room.getOutbox(roomId), lastRelevantTimelineEvent.flattenConcat()) {
+                        outbox,
+                        lastRelevantEvent ->
+                        outbox.lastOrNull {
+                            it.filter {
+                                    it?.content?.let { content -> isRelevantTimelineEvent(content, false) } ?: true
+                                }
+                                .map { outboxMessage ->
+                                    val replacesLastEvent =
+                                        lastRelevantEvent?.eventId?.let { outboxMessage?.isReplacementFor(roomId, it) }
+                                            ?: false
+                                    outboxMessage?.content?.relatesTo !is RelatesTo.Replace || replacesLastEvent
+                                }
+                                .firstOrNull() == true
                         }
-                        .firstOrNull() == true
+                    }
                 }
             }
-        }
-    }
+            .distinctUntilChanged()
+
     private val lastMessageSender =
         combine(lastRelevantTimelineEvent.flattenConcat(), draftMessage) { lastTimelineEvent, draft ->
                 if (draft != null || lastTimelineEvent == null) {
