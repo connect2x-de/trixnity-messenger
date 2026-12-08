@@ -15,6 +15,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - DEPENDENCY: Update Trixnity to 5.13.0-SNAPSHOT.CI-20261211.094848
 - SDK: (**breaking change**) Replace `Thumbnails` with `ThumbnailLoader`
+- SDK: Sticker thumbnails use the configured download and memory limits instead of an additional 4 MB limit
 
 ### Deprecated
 

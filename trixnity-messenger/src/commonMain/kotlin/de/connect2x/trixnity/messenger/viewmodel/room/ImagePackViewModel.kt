@@ -132,8 +132,8 @@ class ImagePackViewModelImpl(viewModelContext: MatrixClientViewModelContext, ove
             mediaService = matrixClient.media,
             limits =
                 ThumbnailLimits(
-                    download = minOf(configuration.downloadLimits.image, 4L * 1024 * 1024),
-                    memory = minOf(configuration.maxMediaSizeInMemory, 4L * 1024 * 1024),
+                    download = configuration.downloadLimits.image,
+                    memory = configuration.maxMediaSizeInMemory,
                 ),
         )
     private val accountData = matrixClient.user.getAccountData<ImagePackRoomsEventContent>()

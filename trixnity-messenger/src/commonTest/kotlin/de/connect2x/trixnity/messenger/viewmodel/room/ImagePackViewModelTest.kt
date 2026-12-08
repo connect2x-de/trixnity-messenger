@@ -134,9 +134,7 @@ class ImagePackViewModelTest {
             )
         var requests = 0
         val bytes = byteArrayOf(1, 2, 3)
-        everySuspend {
-            mediaService.getThumbnail(any(), 256L, 256L, 4L * 1024 * 1024, method = any(), onProgress = any())
-        } calls
+        everySuspend { mediaService.getThumbnail(any(), 256L, 256L, any(), method = any(), onProgress = any()) } calls
             {
                 requests++
                 Result.success(InMemoryPlatformMedia(bytes))
