@@ -12,7 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import de.connect2x.trixnity.messenger.compose.view.DI
+import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.internal.navigation.RouteNavigation
@@ -40,6 +42,7 @@ internal fun SpaceNavigationBar() {
             },
             icon = { Icon(Icons.Default.Home, null) },
             label = { Text(i18n.spacesNavigationHome()) },
+            modifier = Modifier.buttonPointerModifier(),
         )
         NavigationBarItem(
             colors = itemColors,
@@ -52,6 +55,7 @@ internal fun SpaceNavigationBar() {
             },
             icon = { Icon(Icons.Default.Workspaces, null) },
             label = { Text(i18n.spacesTitle()) },
+            modifier = Modifier.buttonPointerModifier(),
         )
     }
 }

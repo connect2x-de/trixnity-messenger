@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import de.connect2x.trixnity.messenger.compose.view.DI
@@ -57,17 +56,20 @@ fun RoomTimeAndUnreadMessagesCounter(roomListElementViewModel: RoomListElementVi
  *
  * @param lastMessageStyle the textStyle of the sender and preview. Is also provided to the preview via [LocalTextStyle]
  * @param prefix a prefix that is displayed in front of the message, separated by a colon
+ * @param prefixMaxSpaceFraction the maximum percentage of space that is given to the prefix (must be between 0 and 1)
  */
 @Composable
-fun LastMessage(prefix: String?, lastMessageStyle: TextStyle, lastMessagePreview: @Composable () -> Unit) {
-    val senderMaxSpaceFraction = 0.2f
-    val lineHeight = with(LocalDensity.current) { lastMessageStyle.lineHeight.toDp() }
-
+fun LastMessage(
+    prefix: String?,
+    lastMessageStyle: TextStyle,
+    prefixMaxSpaceFraction: Float = 0.25f,
+    lastMessagePreview: @Composable () -> Unit,
+) {
     /*
      * This is custom to give us granular control over the layout of the last message (and the sender). It behaves according to the following structure:
      * 1. If the sender is null, give all available space to the preview
      * 2. If the sender is not null, test if all elements can fit into the available space (if not, there is an overflow)
-     * 3. If there is an overflow, give a fraction of space to the sender (by default 20%) while making sure the colon is still displayed and give the remaining space to the preview
+     * 3. If there is an overflow, give a fraction of space to the sender (by default 25%) while making sure the colon is still displayed and give the remaining space to the preview
      * 4. If there is no overflow, give the elements all the space they need
      */
     Layout(
@@ -93,8 +95,7 @@ fun LastMessage(prefix: String?, lastMessageStyle: TextStyle, lastMessagePreview
 
                 val senderConstraints =
                     remainingConstraints.copy(
-                        maxWidth = (remainingConstraints.maxWidth * senderMaxSpaceFraction).roundToInt(),
-                        maxHeight = lineHeight.roundToPx(),
+                        maxWidth = (remainingConstraints.maxWidth * prefixMaxSpaceFraction).roundToInt()
                     )
                 val senderPlaceable = measurables[0].measure(senderConstraints)
                 val previewConstraints =

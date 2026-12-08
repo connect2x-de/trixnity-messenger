@@ -35,8 +35,7 @@ fun RoomListElementBase(
     Row(modifier = Modifier.height(IntrinsicSize.Min).fillMaxWidth()) {
         MatrixClientColor(roomListElementViewModel)
         Row(
-            Modifier.height(72.dp)
-                .padding(top = 10.dp, bottom = 10.dp, end = 10.dp)
+            Modifier.padding(top = 10.dp, bottom = 10.dp, end = 10.dp)
                 .placeholder(
                     visible = !isLoaded,
                     color = Color.LightGray,
