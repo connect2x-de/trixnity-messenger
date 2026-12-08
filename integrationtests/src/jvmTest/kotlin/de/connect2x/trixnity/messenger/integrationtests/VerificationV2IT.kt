@@ -69,6 +69,7 @@ class VerificationV2IT {
                     serverUrl = "http://${synapseDocker.host}:${synapseDocker.firstMappedPort}",
                     username = "user1",
                     password = password,
+                    scope = this,
                 )
             log.info { "Created first messenger with recovery key, creating second messenger" }
             messenger2 = createTestNav3MatrixMessenger()
@@ -78,6 +79,7 @@ class VerificationV2IT {
                 username = "user1",
                 password = password,
                 recoveryKey = recoveryKey,
+                scope = this,
             )
             log.info { "Created second messenger and logged in, creating third messenger" }
             messenger3 = createTestNav3MatrixMessenger()
@@ -87,6 +89,7 @@ class VerificationV2IT {
                 username = "user1",
                 password = password,
                 otherMessenger = messenger1,
+                scope = this,
             )
             log.info { "Created third messenger and verified via first messenger" }
         }

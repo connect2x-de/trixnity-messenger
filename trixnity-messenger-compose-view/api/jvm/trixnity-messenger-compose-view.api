@@ -1627,6 +1627,8 @@ public class de/connect2x/trixnity/messenger/compose/view/i18n/I18nView : de/con
 	public fun redoSelfVerificationContinueWithoutVerification ()Ljava/lang/String;
 	public fun redoSelfVerificationDoIt ()Ljava/lang/String;
 	public fun redoSelfVerificationDoItLater ()Ljava/lang/String;
+	public fun redoSelfVerificationLogoutInfo1 ()Ljava/lang/String;
+	public fun redoSelfVerificationLogoutInfo2 ()Ljava/lang/String;
 	public fun redoSelfVerificationRedo ()Ljava/lang/String;
 	public fun redoSelfVerificationTitle-dxpKhU0 (Ljava/lang/String;)Ljava/lang/String;
 	public fun redoSelfVerificationWarning1 ()Ljava/lang/String;
@@ -7459,6 +7461,7 @@ public final class de/connect2x/trixnity/messenger/compose/view/verification/Ver
 public final class de/connect2x/trixnity/messenger/compose/view/verification/v2/ComposableSingletons$SelfVerificationStepsKt {
 	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/verification/v2/ComposableSingletons$SelfVerificationStepsKt;
 	public fun <init> ()V
+	public final fun getLambda$-1156796683$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function2;
 	public final fun getLambda$-1662047360$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function3;
 	public final fun getLambda$-1918331658$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function2;
 	public final fun getLambda$-1980866655$trixnity_messenger_compose_view ()Lkotlin/jvm/functions/Function3;
@@ -7491,6 +7494,7 @@ public final class de/connect2x/trixnity/messenger/compose/view/verification/v2/
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/verification/v2/SelfVerificationStepsKt {
+	public static final fun Logout (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;Landroidx/compose/runtime/Composer;I)V
 	public static final fun NoVerification (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;Landroidx/compose/runtime/Composer;I)V
 	public static final fun PasswordPhrase (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;Landroidx/compose/runtime/Composer;I)V
 	public static final fun RecoveryKey (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;Landroidx/compose/runtime/Composer;I)V

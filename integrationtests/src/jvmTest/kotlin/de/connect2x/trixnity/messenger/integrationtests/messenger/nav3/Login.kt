@@ -2,10 +2,7 @@ package de.connect2x.trixnity.messenger.integrationtests.messenger.nav3
 
 import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.client.verification.SelfVerificationMethod
-import de.connect2x.trixnity.core.model.UserId
-import de.connect2x.trixnity.messenger.MatrixMessengerSettingsHolder
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerPrivateApi
-import de.connect2x.trixnity.messenger.integrationtests.util.push
 import de.connect2x.trixnity.messenger.integrationtests.util.waitFor
 import de.connect2x.trixnity.messenger.integrationtests.util.waitForNotActive
 import de.connect2x.trixnity.messenger.integrationtests.util.waitForViewModel
@@ -31,21 +28,28 @@ import de.connect2x.trixnity.messenger.viewmodel.uia.UiaActionConfirmationViewMo
 import de.connect2x.trixnity.messenger.viewmodel.verification.CrossSigningBootstrapViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.v2.SelfVerificationViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.v2.VerificationViewModel
+import io.kotest.assertions.fail
 import io.kotest.matchers.equals.shouldBeEqual
 import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
+import org.testcontainers.shaded.org.checkerframework.checker.units.qual.A
 
 private val log: Logger = Logger("de.connect2x.trixnity.messenger.integrationtests.messenger.nav3.LoginKt")
 
-@OptIn(TrixnityMessengerPrivateApi::class)
+@OptIn(TrixnityMessengerPrivateApi::class, ExperimentalCoroutinesApi::class)
 suspend fun Nav3MatrixMessengerWithRoot.login(
     serverUrl: String,
     username: String,
     password: String,
+    scope: CoroutineScope,
     recoveryKey: String? = null,
     otherMessenger: Nav3MatrixMessengerWithRoot? = null,
 ): String? {
@@ -54,33 +58,40 @@ suspend fun Nav3MatrixMessengerWithRoot.login(
     addMatrixAccountViaPassword(serverUrl, username, password)
     log.debug { " +- do setup/cross signing" }
     val setupViewModel = waitForViewModel<AccountSetupRoute, AccountSetupViewModel>()
-    setupViewModel.startAccountSetup()
-    val verification =
-        withTimeoutOrNull(15.seconds) { waitForViewModel<CrossSigningBootstrapRoute, CrossSigningBootstrapViewModel>() }
-    setupViewModel.closeAccountSetup()
-
-    if (verification == null) {
-        val mxid = UserId("@$username:localhost:8008")
-        di.get<MatrixMessengerSettingsHolder>().first { it.base.accounts[mxid]?.base?.accountSetupFinished == true }
-        log.info { "Got no cross signing bootstrap, starting self verification" }
-        push(SelfVerificationRoute(mxid))
-        val selfVerificationViewModel = waitForViewModel<SelfVerificationRoute, AnySelfVerificationViewModel>()
-        val v2ViewModel = assertIs<AnySelfVerificationViewModel.V2>(selfVerificationViewModel).value
-        if (recoveryKey != null) {
-            selfVerify(v2ViewModel, recoveryKey)
-            waitForNotActive<SelfVerificationRoute>()
-            log.info { "self verification done successfully" }
-        } else {
-            if (otherMessenger != null) {
-                selfVerify(v2ViewModel, otherMessenger)
+    setupViewModel.startVerification()
+    when (val verification = waitForCrossSigning(scope)) {
+        is SelfVerificationViewModel -> {
+            if (recoveryKey != null) {
+                selfVerify(verification, recoveryKey)
+                waitForNotActive<SelfVerificationRoute>()
+                log.info { "self verification done successfully" }
             } else {
-                log.error { "cannot self verify without recovery key or other device" }
-                throw IllegalStateException("cannot self verify without recovery key or other device")
+                if (otherMessenger != null) {
+                    selfVerify(verification, otherMessenger)
+                } else {
+                    log.error { "cannot self verify without recovery key or other device" }
+                    throw IllegalStateException("cannot self verify without recovery key or other device")
+                }
             }
+            return recoveryKey
         }
-        return recoveryKey
-    } else {
-        return bootstrap(verification, serverUrl, username, password)
+
+        is CrossSigningBootstrapViewModel -> {
+            return bootstrap(verification, serverUrl, username, password)
+        }
+
+        else -> {
+            fail("Verification didn't start, can't finish test")
+        }
+    }
+}
+
+@OptIn(TrixnityMessengerPrivateApi::class, ExperimentalCoroutinesApi::class)
+suspend fun Nav3MatrixMessengerWithRoot.waitForCrossSigning(scope: CoroutineScope): Any? {
+    return select {
+        scope.async { waitForViewModel<CrossSigningBootstrapRoute, CrossSigningBootstrapViewModel>() }.onAwait { it }
+        scope.async { waitForViewModel<SelfVerificationRoute, AnySelfVerificationViewModel.V2>() }.onAwait { it.value }
+        onTimeout(15.seconds) { null }
     }
 }
 

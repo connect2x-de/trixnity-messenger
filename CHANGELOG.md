@@ -10,12 +10,18 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Added
 
 - SDK,UI: Support selecting and switching cameras during calls
+- SDK: Add feature flag `forceCrossSigning` to enforce bootstrapping or verifying an account upon login; disable by
+  setting
+  `features.forceCrossSigning = false`
 
 ### Changed
 
 - DEPENDENCY: Update Trixnity to 5.13.0-SNAPSHOT.CI-20261211.094848
 - SDK: (**breaking change**) Replace `Thumbnails` with `ThumbnailLoader`
 - SDK: Sticker thumbnails use the configured download and memory limits instead of an additional 4 MB limit
+- SDK: Cross signing bootstrapping is now part of the setup, replacing the verification step if necessary
+- SDK: **breaking change** rename `CrossSigningBootstrapWorker` to `ShowCrossSigningWorker` to better reflect it also
+  handling self verification if enforced
 
 ### Deprecated
 
