@@ -77,6 +77,7 @@ interface SelfVerificationViewModel {
 
     /** Whether the user is already verified. If `null`, evaluation is ongoing */
     val isVerified: StateFlow<Boolean?>
+    val canSkipVerification: Boolean
 
     /** Use the recovery key to verify the current device. */
     fun verifyWithRecoveryKey()
@@ -163,6 +164,8 @@ class SelfVerificationViewModelImpl(
     override val passphraseWrong: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     override val error: MutableStateFlow<String?> = MutableStateFlow(null)
+
+    override val canSkipVerification: Boolean = get<MatrixMessengerConfiguration>().features.forceCrossSigning.not()
 
     init {
         coroutineScope.launch {
@@ -283,6 +286,12 @@ class SelfVerificationViewModelImpl(
 
     override fun continueWithoutVerification() {
         close()
+        if (canSkipVerification) {
+            close()
+        } else
+            log.warn { "Can't skip verification due to configuration enforcing cross signing the account before login" }
+    }
+
     }
 
     private fun close() {

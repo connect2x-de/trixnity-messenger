@@ -15,6 +15,7 @@ import de.connect2x.trixnity.core.model.ProfileField.DisplayName
 import de.connect2x.trixnity.core.model.RoomId
 import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.core.model.events.m.key.verification.VerificationMethod
+import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.util.BackCallback
 import de.connect2x.trixnity.messenger.util.BackHandler
 import de.connect2x.trixnity.messenger.util.GetAccountProfileDisplayName
@@ -26,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
@@ -45,12 +47,13 @@ interface VerificationViewModelFactory {
     fun create(
         viewModelContext: MatrixClientViewModelContext,
         onCloseVerification: () -> Unit,
-        onRedoSelfVerification: () -> Unit,
+        onRedoSelfVerification: (forceSelfVerification: Boolean) -> Unit,
         roomId: RoomId?,
         timelineEventId: EventId?,
         onStepChange: (ActiveVerificationState) -> Unit,
         onSasStepChange: (ActiveSasVerificationState) -> Unit,
         getAccountProfileDisplayName: GetAccountProfileDisplayName,
+        configuration: MatrixMessengerConfiguration,
     ): VerificationViewModel {
         return VerificationViewModelImpl(
             viewModelContext,
@@ -61,6 +64,7 @@ interface VerificationViewModelFactory {
             onStepChange,
             onSasStepChange,
             getAccountProfileDisplayName,
+            configuration,
         )
     }
 
@@ -101,12 +105,13 @@ interface VerificationViewModel {
 open class VerificationViewModelImpl(
     viewModelContext: MatrixClientViewModelContext,
     private val onCloseVerification: () -> Unit,
-    private val onRedoSelfVerification: () -> Unit,
+    private val onRedoSelfVerification: (forceSelfVerification: Boolean) -> Unit,
     private val roomId: RoomId?,
     private val timelineEventId: EventId?,
     private val onStateChange: (ActiveVerificationState) -> Unit,
     private val onSasStateChange: (ActiveSasVerificationState) -> Unit,
     getAccountProfileDisplayName: GetAccountProfileDisplayName,
+    configuration: MatrixMessengerConfiguration,
 ) : MatrixClientViewModelContext by viewModelContext, VerificationViewModel {
     private val activeVerification = MutableStateFlow<ActiveVerification?>(null)
 
@@ -227,7 +232,6 @@ open class VerificationViewModelImpl(
         // Necessary to handle back button presses while in the setup, whose back callback has a higher
         // priority because
         // of the underlying viewModel backHandlers
-        //        registerBackCallback(
         BackCallback(priority = BackHandler.PRIORITY_VERIFICATION) {
             if (activeVerificationState.value !is ActiveVerificationState.Cancel) {
                 cancel()
@@ -318,6 +322,7 @@ open class VerificationViewModelImpl(
                 try {
                     activeVerification.cancel()
                 } catch (_: Exception) {
+                    ensureActive()
                     onCloseVerification()
                 }
             }
@@ -350,10 +355,12 @@ open class VerificationViewModelImpl(
         onCloseVerification()
     }
 
+    private val forceCrossSigning = configuration.features.forceCrossSigning
+
     private fun onVerificationNotOk() = coroutineScope.launch {
         val thisDeviceTrustLevel = matrixClient.key.getTrustLevel(matrixClient.userId, matrixClient.deviceId).first()
         if (thisDeviceTrustLevel.isVerified.not()) {
-            onRedoSelfVerification()
+            onRedoSelfVerification(forceCrossSigning)
         }
         onCloseVerification()
     }

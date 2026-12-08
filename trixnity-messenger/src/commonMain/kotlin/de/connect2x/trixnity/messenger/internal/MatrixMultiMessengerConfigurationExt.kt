@@ -99,7 +99,6 @@ import de.connect2x.trixnity.messenger.internal.util.AnySelfVerificationViewMode
 import de.connect2x.trixnity.messenger.internal.util.CloseAppIfPossible
 import de.connect2x.trixnity.messenger.internal.util.MinimizeAppIfPossible
 import de.connect2x.trixnity.messenger.internal.util.SendLogToDevsIfPossible
-import de.connect2x.trixnity.messenger.internal.workers.CrossSigningBootstrapWorker
 import de.connect2x.trixnity.messenger.internal.workers.DeviceVerificationWorker
 import de.connect2x.trixnity.messenger.internal.workers.FallbackBackCallbackWorker
 import de.connect2x.trixnity.messenger.internal.workers.InitialSyncWorker
@@ -108,6 +107,7 @@ import de.connect2x.trixnity.messenger.internal.workers.RequestNotificationPermi
 import de.connect2x.trixnity.messenger.internal.workers.SSOLoginWorker
 import de.connect2x.trixnity.messenger.internal.workers.SharedDataWorker
 import de.connect2x.trixnity.messenger.internal.workers.ShowAccountSetupWorker
+import de.connect2x.trixnity.messenger.internal.workers.ShowCrossSigningWorker
 import de.connect2x.trixnity.messenger.internal.workers.ShowSyncWorker
 import de.connect2x.trixnity.messenger.internal.workers.SyncService
 import de.connect2x.trixnity.messenger.internal.workers.UIAWorker
@@ -281,7 +281,7 @@ private fun nav3ViewModelModuleFactory(): Module {
         singleOf(::SSOLoginWorker) { bind<Worker>() }
         singleOf(::OAuth2AuthorizationCodeLoginWorker) { bind<Worker>() }
         singleOf(::SharedDataWorker) { bind<Worker>() }
-        singleOf(::CrossSigningBootstrapWorker) { bind<Worker>() }
+        singleOf(::ShowCrossSigningWorker) { bind<Worker>() }
         singleOf(::InitialSyncWorker) { bind<Worker>() }
         singleOf(::DeviceVerificationWorker) { bind<Worker>() }
         singleOf(::UIAWorker) { bind<Worker>() }
