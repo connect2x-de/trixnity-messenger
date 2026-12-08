@@ -26,6 +26,7 @@ import org.koin.core.qualifier.named
 class SelfVerificationRouter(
     private val viewModelContext: ViewModelContext,
     private val onCloseSelfVerification: (userId: UserId, completedVerification: Boolean) -> Unit,
+    private val onLogoutAccount: (UserId) -> Unit,
 ) : ViewModelContext by viewModelContext {
     private val selfVerifications =
         MutableStateFlow(setOf<UserId>()) // in case of multiple self verifications, we need to do one after another
@@ -74,6 +75,7 @@ class SelfVerificationRouter(
                                         showCrossSigningBootstrap(selfVerificationConfig.userId)
                                     }
                                 },
+                                onLogoutAccount = { onLogoutAccount(selfVerificationConfig.userId) },
                             )
                     )
                 } else {

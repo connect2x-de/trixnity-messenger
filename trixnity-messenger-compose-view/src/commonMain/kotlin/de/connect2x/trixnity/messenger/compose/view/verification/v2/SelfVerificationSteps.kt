@@ -275,7 +275,11 @@ fun ResetOptions(viewModel: SelfVerificationViewModel) {
             expanded = expandedResetOptions,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.messengerDpConstants.middle)) {
-                NoVerification(viewModel)
+                if (viewModel.canSkipVerification) {
+                    NoVerification(viewModel)
+                } else {
+                    Logout(viewModel)
+                }
                 ResetAccount(viewModel)
             }
         }
@@ -314,6 +318,46 @@ fun NoVerification(viewModel: SelfVerificationViewModel) {
                 SmallSpacer()
                 FilledIconButton(
                     onClick = { viewModel.continueWithoutVerification() },
+                    colors =
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Color.Red,
+                            contentColor = Color.White,
+                        ),
+                    modifier = Modifier.buttonPointerModifier(),
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowForward, contentDescription = null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Logout(viewModel: SelfVerificationViewModel) {
+    val i18n = DI.get<I18nView>()
+    ThemedSurface(
+        style =
+            SurfaceStyle.default(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = RoundedCornerShape(MaterialTheme.messengerDpConstants.middle),
+            )
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.messengerDpConstants.small),
+            modifier = Modifier.padding(MaterialTheme.messengerDpConstants.middle),
+        ) {
+            Text(i18n.accountsOverviewLogout(), style = MaterialTheme.typography.titleMedium, color = Color.Red)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.messengerDpConstants.small),
+                    modifier = Modifier.weight(1.0f, fill = true),
+                ) {
+                    Text(text = i18n.redoSelfVerificationLogoutInfo1())
+                    Text(text = i18n.redoSelfVerificationLogoutInfo2())
+                }
+                SmallSpacer()
+                FilledIconButton(
+                    onClick = { viewModel.logout() },
                     colors =
                         IconButtonDefaults.filledIconButtonColors(
                             containerColor = Color.Red,

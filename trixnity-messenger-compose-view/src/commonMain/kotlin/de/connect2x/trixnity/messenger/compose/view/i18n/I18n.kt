@@ -2643,6 +2643,17 @@ open class I18nView(
             "Ohne Freischaltung wird empfohlen diese zu einem späteren Zeitpunkt nachzuholen. Sie finden die Option in 'Einstellungen' -> 'Geräte'."
     }
 
+    open fun redoSelfVerificationLogoutInfo1() = translate {
+        EN - "Accessing your account requires you to perform a verification."
+        DE - "Um Zugriff auf das Konto zu erhalten, ist eine Freischaltung notwendig."
+    }
+
+    open fun redoSelfVerificationLogoutInfo2() = translate {
+        EN - "If that is not possible, you can logout and try again once you're able to verify the account."
+        DE -
+            "Kann keine Freischaltung durchgeführt werden, können Sie sich ausloggen und es erneut versuchen, sobald eine Freischaltung möglich ist."
+    }
+
     open fun redoSelfVerificationContinueWithoutVerification() = translate {
         EN - "Continue without verification"
         DE - "Ohne Freischaltung fortfahren"

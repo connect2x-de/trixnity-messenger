@@ -7,6 +7,7 @@ import de.connect2x.trixnity.messenger.internal.navigation.clear
 import de.connect2x.trixnity.messenger.internal.navigation.navigationCallback
 import de.connect2x.trixnity.messenger.internal.navigation.replace
 import de.connect2x.trixnity.messenger.internal.navigation.sendResult
+import de.connect2x.trixnity.messenger.internal.routes.root.RemoveMatrixAccountRoute
 import de.connect2x.trixnity.messenger.internal.routes.selfverification.CrossSigningBootstrapRoute
 import de.connect2x.trixnity.messenger.internal.routes.selfverification.SelfVerificationRoute
 import de.connect2x.trixnity.messenger.internal.routes.selfverification.SelfVerificationRouteMarker
@@ -36,6 +37,7 @@ internal class SelfVerificationViewModelFactoryAdapter(
                 routeNavigation.navigationCallback {
                     replace<SelfVerificationRouteMarker>(CrossSigningBootstrapRoute(route.userId))
                 },
+            onLogoutAccount = routeNavigation.navigationCallback { push(RemoveMatrixAccountRoute(route.userId)) },
         )
     }
 }
