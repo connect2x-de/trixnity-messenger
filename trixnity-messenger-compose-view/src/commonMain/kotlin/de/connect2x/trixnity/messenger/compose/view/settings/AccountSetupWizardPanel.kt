@@ -15,12 +15,7 @@ fun AccountSetupSettingsWizardPanel(viewModel: AccountSetupViewModel) {
         title = { i18n.commonWelcome() },
         subTitle = { "${i18n.commonAccount()}: ${viewModel.initialSettingsSetupViewModel.account.full}" },
         content = { AccountSetupWizardStep(viewModel) },
-        buttons = {
-            NextButton {
-                viewModel.startVerification()
-                viewModel.closeAccountSetup()
-            }
-        },
+        buttons = { NextButton { viewModel.startVerification() } },
         wizardId = "AccountSetup",
     )
 }

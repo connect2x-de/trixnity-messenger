@@ -33,14 +33,14 @@ private class ShowAccountSetupWorkerImpl(
     private val accountSetupFinishedLogic: AccountSetupFinishedLogic,
 ) : ShowAccountSetupWorker {
     override suspend fun doWork() {
-        val isRoomListOpen = routeNavigation.routes.map { it.lastOrNull() is RoomListRoute }
+        val isRoomListOpen = routeNavigation.routes.map { it.contains(RoomListRoute) }
         val isInitialSyncDone =
             accountSyncStatesLogic.accountSyncStates().map { accountSyncStates ->
                 accountSyncStates.values.all { it == AccountSync.DONE }
             }
         val userIdsToSetup =
             accountSetupFinishedLogic.accountSetupFinished().map { accountSetupFinished ->
-                accountSetupFinished.filterValues { !it }.keys
+                accountSetupFinished.filterValues { it == AccountSetupFinishedLogic.AccountSetupState.NOT_STARTED }.keys
             }
 
         combine(isRoomListOpen, isInitialSyncDone, userIdsToSetup, ::nextUserId)

@@ -12,6 +12,7 @@ import de.connect2x.trixnity.messenger.internal.navigation.replace
 import de.connect2x.trixnity.messenger.internal.routes.AccountSetupRoute
 import de.connect2x.trixnity.messenger.internal.routes.AccountSetupRouteMarker
 import de.connect2x.trixnity.messenger.internal.routes.AccountSetupSettingsRoute
+import de.connect2x.trixnity.messenger.internal.routes.selfverification.CrossSigningBootstrapRoute
 import de.connect2x.trixnity.messenger.internal.routes.selfverification.SelfVerificationRoute
 import de.connect2x.trixnity.messenger.internal.routes.selfverification.SelfVerificationRouteMarker
 import de.connect2x.trixnity.messenger.internal.verification.ChangeVerificationCompleteStatus
@@ -40,17 +41,18 @@ internal class AccountSetupViewModelFactoryAdapter(
                     routeNavigation.navigationCallback { userId, _ ->
                         replace<SelfVerificationRouteMarker>(SelfVerificationRoute(userId))
                     },
-                onWizardClose =
-                    routeNavigation.navigationCallback { userId ->
-                        viewModelContext.coroutineScope.launch {
-                            matrixMessengerSettingsHolder.update<MatrixMessengerAccountSettingsBase>(userId) {
-                                it.copy(accountSetupFinished = true)
-                            }
+                onWizardClose = { userId ->
+                    viewModelContext.coroutineScope.launch {
+                        matrixMessengerSettingsHolder.update<MatrixMessengerAccountSettingsBase>(userId) {
+                            it.copy(accountSetupFinished = true)
                         }
-                        clear<AccountSetupRouteMarker>()
-                    },
+                        routeNavigation.updateNavigation { clear<AccountSetupRouteMarker>() }
+                    }
+                },
                 onStartAccountSetup =
                     routeNavigation.navigationCallback { userId -> push(AccountSetupSettingsRoute(userId)) },
+                onStartBootstrap =
+                    routeNavigation.navigationCallback { userId -> push(CrossSigningBootstrapRoute(userId)) },
             )
 
         viewModelContext.coroutineScope.launch {

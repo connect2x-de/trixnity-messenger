@@ -47,6 +47,7 @@ class AccountSetupRouter(
                             ::onSetupClose,
                             onStartVerification,
                             {},
+                            {},
                         )
                 )
             }
