@@ -737,7 +737,7 @@ fun settingsViewModule() = module {
     single<SelfVerificationWizardStepList> {
         SelfVerificationWizardStepListImpl(get<MatrixMessengerConfiguration>().features)
     }
-    single<SelfVerificationWizardView> { SelfVerificationWizardViewImpl() }
+    single<SelfVerificationWizardView>(named("v1")) { SelfVerificationWizardViewImpl() }
     single<de.connect2x.trixnity.messenger.compose.view.verification.v2.SelfVerificationWizardView> {
         de.connect2x.trixnity.messenger.compose.view.verification.v2.SelfVerificationWizardViewImpl()
     }
