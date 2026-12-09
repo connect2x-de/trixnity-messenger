@@ -20,6 +20,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Fixed
 
 - INTERNAL: make gradle scripts compatible with the configuration cache
+- UI,WEB: Fix a crash when opening self-verification with the new account wizard disabled
 
 ### Security
 

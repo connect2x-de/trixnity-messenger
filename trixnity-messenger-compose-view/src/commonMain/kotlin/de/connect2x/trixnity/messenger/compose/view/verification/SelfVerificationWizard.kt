@@ -76,6 +76,7 @@ import de.connect2x.trixnity.messenger.compose.view.theme.messengerColors
 import de.connect2x.trixnity.messenger.compose.view.theme.messengerDpConstants
 import de.connect2x.trixnity.messenger.compose.view.verification.SelfVerificationMethodsListEntries.SelectSelfVerificationMethod
 import de.connect2x.trixnity.messenger.viewmodel.verification.SelfVerificationViewModel
+import org.koin.core.qualifier.named
 
 @Deprecated(
     "use v2.SelfVerificationWizardView",
@@ -91,7 +92,7 @@ interface SelfVerificationWizardView {
 )
 @Composable
 fun SelfVerificationWizard(selfVerificationViewModel: SelfVerificationViewModel, showHelpScreen: Boolean = true) {
-    DI.get<SelfVerificationWizardView>().create(selfVerificationViewModel, showHelpScreen)
+    DI.get<SelfVerificationWizardView>(named("v1")).create(selfVerificationViewModel, showHelpScreen)
 }
 
 open class SelfVerificationMethodsListEntries {
