@@ -22,6 +22,7 @@ import de.connect2x.trixnity.messenger.internal.routes.verification.Verification
 import de.connect2x.trixnity.messenger.internal.routes.verification.VerificationRoute
 import de.connect2x.trixnity.messenger.internal.routes.verification.VerificationRouteMarker
 import de.connect2x.trixnity.messenger.internal.routes.verification.VerificationSuccessRoute
+import de.connect2x.trixnity.messenger.internal.util.AnySelfVerificationViewModel
 import de.connect2x.trixnity.messenger.viewmodel.connecting.AddMatrixAccountMethod
 import de.connect2x.trixnity.messenger.viewmodel.connecting.AddMatrixAccountViewModel
 import de.connect2x.trixnity.messenger.viewmodel.connecting.PasswordLoginViewModel
@@ -31,6 +32,7 @@ import de.connect2x.trixnity.messenger.viewmodel.verification.CrossSigningBootst
 import de.connect2x.trixnity.messenger.viewmodel.verification.v2.SelfVerificationViewModel
 import de.connect2x.trixnity.messenger.viewmodel.verification.v2.VerificationViewModel
 import io.kotest.matchers.equals.shouldBeEqual
+import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
@@ -61,14 +63,15 @@ suspend fun Nav3MatrixMessengerWithRoot.login(
         di.get<MatrixMessengerSettingsHolder>().first { it.base.accounts[mxid]?.base?.accountSetupFinished == true }
         log.info { "Got no cross signing bootstrap, starting self verification" }
         push(SelfVerificationRoute(mxid))
-        val selfVerificationViewModel = waitForViewModel<SelfVerificationRoute, SelfVerificationViewModel>()
+        val selfVerificationViewModel = waitForViewModel<SelfVerificationRoute, AnySelfVerificationViewModel>()
+        val v2ViewModel = assertIs<AnySelfVerificationViewModel.V2>(selfVerificationViewModel).value
         if (recoveryKey != null) {
-            selfVerify(selfVerificationViewModel, recoveryKey)
+            selfVerify(v2ViewModel, recoveryKey)
             waitForNotActive<SelfVerificationRoute>()
             log.info { "self verification done successfully" }
         } else {
             if (otherMessenger != null) {
-                selfVerify(selfVerificationViewModel, otherMessenger)
+                selfVerify(v2ViewModel, otherMessenger)
             } else {
                 log.error { "cannot self verify without recovery key or other device" }
                 throw IllegalStateException("cannot self verify without recovery key or other device")
