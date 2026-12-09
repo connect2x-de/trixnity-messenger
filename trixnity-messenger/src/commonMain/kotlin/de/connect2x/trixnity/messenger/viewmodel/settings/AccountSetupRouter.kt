@@ -48,6 +48,7 @@ class AccountSetupRouter(
                             onStartVerification,
                             {},
                             {},
+                            { _, _ -> },
                         )
                 )
             }

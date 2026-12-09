@@ -1,7 +1,7 @@
 package de.connect2x.trixnity.messenger.internal.compose.view.entries
 
 import androidx.compose.runtime.Composable
-import de.connect2x.trixnity.messenger.compose.view.settings.AccountSetupSettingsWizardPanel
+import de.connect2x.trixnity.messenger.compose.view.settings.AccountSetupWizardSettingsPanel
 import de.connect2x.trixnity.messenger.internal.compose.view.decorator.component.ComponentStoreNavEntryDecorator.Companion.toMetadata
 import de.connect2x.trixnity.messenger.internal.compose.view.decorator.component.rememberComponentForKey
 import de.connect2x.trixnity.messenger.internal.compose.view.navigation.NavigationEntry
@@ -17,7 +17,7 @@ internal class AccountSetupSettingsEntry : NavigationEntry<AccountSetupSettingsR
 
     @Composable
     override fun Content(route: AccountSetupSettingsRoute) {
-        AccountSetupSettingsWizardPanel(
+        AccountSetupWizardSettingsPanel(
             rememberComponentForKey<AccountSetupViewModel>(AccountSetupEntry.Companion.AccountSetupComponentStoreKey)
         )
     }

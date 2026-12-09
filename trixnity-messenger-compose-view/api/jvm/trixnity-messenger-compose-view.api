@@ -1101,6 +1101,8 @@ public class de/connect2x/trixnity/messenger/compose/view/i18n/I18nView : de/con
 	public fun accountSetupWizardExplanationMessage ()Ljava/lang/String;
 	public fun accountSetupWizardFinishSetup ()Ljava/lang/String;
 	public fun accountSetupWizardFinishSetupTitle ()Ljava/lang/String;
+	public fun accountSetupWizardInitialSyncFinished ()Ljava/lang/String;
+	public fun accountSetupWizardInitialSyncLoading ()Ljava/lang/String;
 	public fun accountSetupWizardReset ()Ljava/lang/String;
 	public fun accountYourAccounts ()Ljava/lang/String;
 	public fun accountsOverviewAddNewAccount ()Ljava/lang/String;
@@ -5071,7 +5073,8 @@ public final class de/connect2x/trixnity/messenger/compose/view/settings/Account
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/settings/AccountSetupWizardPanelKt {
-	public static final fun AccountSetupSettingsWizardPanel (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
+	public static final fun AccountSetupWizardInitialSyncPanel (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
+	public static final fun AccountSetupWizardSettingsPanel (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
 }
 
 public class de/connect2x/trixnity/messenger/compose/view/settings/AccountSetupWizardStep {
@@ -5154,6 +5157,7 @@ public final class de/connect2x/trixnity/messenger/compose/view/settings/Account
 
 public final class de/connect2x/trixnity/messenger/compose/view/settings/AccountSetupWizardStepKt {
 	public static final fun AccountSetupWizardStep (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
+	public static final fun SetupInitialSyncContent (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
 	public static final fun SetupNotificationSettings (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
 	public static final fun SetupStrictPrivacySettings (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;Landroidx/compose/runtime/Composer;I)V
 }

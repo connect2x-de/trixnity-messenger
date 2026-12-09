@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 
 internal interface ShowCrossSigningWorker : Worker
 
@@ -96,14 +95,12 @@ private fun showCrossSigningFor(
     val userSettings =
         crossSigningNotCompleteUserIds(selfVerificationMethods, forceCrossSign).distinctUntilChanged().map { userIds ->
             userIds.map { userId ->
-                settings[userId.first].mapNotNull {
-                    val setupFinished = it?.base?.accountSetupFinished == true
+                combine(settings[userId.first], routeNavigation.routes) { userSettings, routes ->
+                    val setupFinished = userSettings?.base?.accountSetupFinished == true
                     val crossSigningRunning =
                         when (userId.second) {
-                            CrossSigningOption.SELF_VERIFICATION ->
-                                routeNavigation.routes.value.contains(SelfVerificationRoute(userId.first))
-                            CrossSigningOption.BOOTSTRAP ->
-                                routeNavigation.routes.value.contains(CrossSigningBootstrapRoute(userId.first))
+                            CrossSigningOption.SELF_VERIFICATION -> routes.contains(SelfVerificationRoute(userId.first))
+                            CrossSigningOption.BOOTSTRAP -> routes.contains(CrossSigningBootstrapRoute(userId.first))
                         }
                     if ((setupFinished || !usingDefaultSetup) && !crossSigningRunning) userId else null
                 }

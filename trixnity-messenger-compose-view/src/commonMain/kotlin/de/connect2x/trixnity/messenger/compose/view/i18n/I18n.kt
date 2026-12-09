@@ -3577,6 +3577,16 @@ open class I18nView(
         EN - "Reset setup"
     }
 
+    open fun accountSetupWizardInitialSyncLoading() = translate {
+        EN - "Loading account data. This may take a moment."
+        DE - "Accountdaten werden geladen. Dies kann einen Moment dauern."
+    }
+
+    open fun accountSetupWizardInitialSyncFinished() = translate {
+        EN - "Your account data has been downloaded."
+        DE - "Ihre Accountdaten sind nun heruntergeladen."
+    }
+
     open fun shareDataTitle(data: SharedData) =
         when (data) {
             is SharedData.PlainText ->

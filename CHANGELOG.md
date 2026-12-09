@@ -22,6 +22,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Cross signing bootstrapping is now part of the setup, replacing the verification step if necessary
 - SDK: **breaking change** rename `CrossSigningBootstrapWorker` to `ShowCrossSigningWorker` to better reflect it also
   handling self verification if enforced
+- SDK, UI: Replaced the initial sync loading panel with a new setup step (the old panel is still shown if the setup is
+  disabled)
 
 ### Deprecated
 

@@ -62,7 +62,6 @@ class ShowAccountSetupWorkerTest {
         val crossSigningBootstrapWorker =
             ShowAccountSetupWorker(
                 routeNavigation = routeNavigation,
-                accountSyncStatesLogic = testAccountSyncStatesLogic,
                 accountSetupFinishedLogic = testAccountSetupFinishedLogic,
             )
 

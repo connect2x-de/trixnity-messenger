@@ -3,10 +3,12 @@ package de.connect2x.trixnity.messenger.viewmodel.settings
 import de.connect2x.trixnity.client.verification.VerificationService
 import de.connect2x.trixnity.clientserverapi.model.user.displayName
 import de.connect2x.trixnity.core.model.UserId
+import de.connect2x.trixnity.messenger.internal.logic.AccountSyncStatesLogic
 import de.connect2x.trixnity.messenger.internal.logic.MatrixClientSelfVerificationMethodsLogic
 import de.connect2x.trixnity.messenger.util.BackHandler
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.ViewModelContext
+import de.connect2x.trixnity.messenger.viewmodel.initialsync.AccountSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
@@ -25,6 +27,7 @@ interface AccountSetupViewModelFactory {
         onStartVerification: (UserId, Boolean) -> Unit,
         onStartAccountSetup: (userId: UserId) -> Unit,
         onStartBootstrap: (userId: UserId) -> Unit,
+        onMoveToSetupStep: (userId: UserId, step: AccountSetupViewModel.AccountSetupStep) -> Unit,
     ): AccountSetupViewModel {
         return AccountSetupViewModelImpl(
             viewModelContext,
@@ -32,6 +35,7 @@ interface AccountSetupViewModelFactory {
             onStartVerification,
             onStartAccountSetup,
             onStartBootstrap,
+            onMoveToSetupStep,
         )
     }
 
@@ -48,6 +52,9 @@ interface AccountSetupViewModel {
 
     fun changeVerificationCompleteStatus(newVerificationCompleteStatus: Boolean)
 
+    /** Move to a new setup step. Only supported on the new setup wizard in nav3 mode */
+    fun showStep(newStep: AccountSetupStep)
+
     /**
      * Marks whether the current verification was completed/skipped or cancelled. A value of null means, that no
      * verification is in process
@@ -60,6 +67,13 @@ interface AccountSetupViewModel {
     val notificationSettingsViewModel: NotificationSettingsSingleAccountViewModel
     val initialSettingsSetupViewModel: InitialSettingsSetupViewModel
     val setupBackHandler: BackHandler
+    val initialSyncFinished: StateFlow<Boolean?>
+
+    interface AccountSetupStep {
+        data object Settings : AccountSetupStep
+
+        data object InitialSync : AccountSetupStep
+    }
 }
 
 class AccountSetupViewModelImpl(
@@ -68,6 +82,7 @@ class AccountSetupViewModelImpl(
     private val onStartVerification: (UserId, Boolean) -> Unit,
     private val onStartAccountSetup: (userId: UserId) -> Unit,
     private val onStartBootstrap: (userId: UserId) -> Unit,
+    private val onMoveToSetupStep: (userId: UserId, step: AccountSetupViewModel.AccountSetupStep) -> Unit,
 ) : ViewModelContext by viewModelContext, AccountSetupViewModel {
     override val userId = viewModelContext.userId
     override val displayName: StateFlow<String?> =
@@ -90,6 +105,14 @@ class AccountSetupViewModelImpl(
         get<InitialSettingsSetupViewModelFactory>().create(viewModelContext, notificationSettingsViewModel)
     }
 
+    private val accountSyncStatesLogic = get<AccountSyncStatesLogic>()
+
+    override val initialSyncFinished =
+        accountSyncStatesLogic
+            .accountSyncStates()
+            .map { it[userId] != AccountSync.INITIAL_SYNC }
+            .stateIn(coroutineScope, WhileSubscribed(), null)
+
     private val crossSigningStatus =
         get<MatrixClientSelfVerificationMethodsLogic>()
             .selfVerificationMethods()
@@ -100,6 +123,7 @@ class AccountSetupViewModelImpl(
 
     override fun startVerification() {
         coroutineScope.launch {
+            log.debug { "Starting cross signing evaluation to determine whether cross signing is needed" }
             val knownCrossSigningStatus =
                 crossSigningStatus.filterNotNull().first {
                     it !is VerificationService.SelfVerificationMethods.PreconditionsNotMet
@@ -149,8 +173,15 @@ class AccountSetupViewModelImpl(
         if (verificationInProgress.value) {
             completedVerification.value = newVerificationCompleteStatus
             verificationInProgress.value = false
-            closeAccountSetup() // Verification is the last part of the setup, so we can close the setup once it's done
+            if (newVerificationCompleteStatus) {
+                closeAccountSetup() // Verification is the last part of the setup, so we can close the setup once it's
+                // done
+            }
         }
+    }
+
+    override fun showStep(newStep: AccountSetupViewModel.AccountSetupStep) {
+        onMoveToSetupStep(userId, newStep)
     }
 
     override val setupBackHandler = trixnityMessengerBackHandler

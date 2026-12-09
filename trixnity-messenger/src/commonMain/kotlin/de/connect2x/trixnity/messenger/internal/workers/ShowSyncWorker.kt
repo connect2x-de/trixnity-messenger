@@ -1,5 +1,6 @@
 package de.connect2x.trixnity.messenger.internal.workers
 
+import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.Worker
 import de.connect2x.trixnity.messenger.internal.logic.AccountSyncStatesLogic
 import de.connect2x.trixnity.messenger.internal.navigation.RouteNavigation
@@ -18,16 +19,22 @@ internal interface ShowSyncWorker : Worker
 internal fun ShowSyncWorker(
     routeNavigation: RouteNavigation,
     accountSyncStatesLogic: AccountSyncStatesLogic,
+    config: MatrixMessengerConfiguration,
 ): ShowSyncWorker {
-    return ShowSyncWorkerImpl(routeNavigation = routeNavigation, accountSyncStatesLogic = accountSyncStatesLogic)
+    return ShowSyncWorkerImpl(
+        routeNavigation = routeNavigation,
+        accountSyncStatesLogic = accountSyncStatesLogic,
+        config = config,
+    )
 }
 
 private class ShowSyncWorkerImpl(
     private val routeNavigation: RouteNavigation,
     private val accountSyncStatesLogic: AccountSyncStatesLogic,
+    private val config: MatrixMessengerConfiguration,
 ) : ShowSyncWorker {
     override suspend fun doWork() {
-        computeAction(routeNavigation = routeNavigation, accountSyncStatesLogic = accountSyncStatesLogic)
+        computeAction(routeNavigation = routeNavigation, accountSyncStatesLogic = accountSyncStatesLogic, config)
             .collect(::applyAction)
     }
 
@@ -43,19 +50,28 @@ private class ShowSyncWorkerImpl(
 private fun computeAction(
     routeNavigation: RouteNavigation,
     accountSyncStatesLogic: AccountSyncStatesLogic,
+    config: MatrixMessengerConfiguration,
 ): Flow<SyncRouteAction> {
-    val isRoomListOpen = routeNavigation.routes.map { it.lastOrNull() is RoomListRoute }
+    val isRoomListOpen = routeNavigation.routes.map { it.contains(RoomListRoute) }
     val needsInitialSync =
         accountSyncStatesLogic.accountSyncStates().map { accountSyncStates ->
             accountSyncStates.values.any { it == AccountSync.INITIAL_SYNC }
         }
+    val setupHandlesInitialSync = config.defaultAccountSetupFinished
 
-    return combine(isRoomListOpen, needsInitialSync, ::computeAction).distinctUntilChanged()
+    return combine(isRoomListOpen, needsInitialSync) { isRoomListOpen, needsInitialSync ->
+            computeAction(isRoomListOpen, needsInitialSync, setupHandlesInitialSync)
+        }
+        .distinctUntilChanged()
 }
 
-private fun computeAction(isRoomListOpen: Boolean, needsInitialSync: Boolean): SyncRouteAction {
+private fun computeAction(
+    isRoomListOpen: Boolean,
+    needsInitialSync: Boolean,
+    setupHandlesInitialSync: Boolean,
+): SyncRouteAction {
     return when {
-        isRoomListOpen && needsInitialSync -> SyncRouteAction.ShowSync
+        isRoomListOpen && needsInitialSync && !setupHandlesInitialSync -> SyncRouteAction.ShowSync
         !needsInitialSync -> SyncRouteAction.HideSync
         else -> SyncRouteAction.None
     }

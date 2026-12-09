@@ -9,6 +9,7 @@ import de.connect2x.trixnity.messenger.internal.navigation.clear
 import de.connect2x.trixnity.messenger.internal.navigation.getResult
 import de.connect2x.trixnity.messenger.internal.navigation.navigationCallback
 import de.connect2x.trixnity.messenger.internal.navigation.replace
+import de.connect2x.trixnity.messenger.internal.routes.AccountSetupInitialSyncRoute
 import de.connect2x.trixnity.messenger.internal.routes.AccountSetupRoute
 import de.connect2x.trixnity.messenger.internal.routes.AccountSetupRouteMarker
 import de.connect2x.trixnity.messenger.internal.routes.AccountSetupSettingsRoute
@@ -53,6 +54,22 @@ internal class AccountSetupViewModelFactoryAdapter(
                     routeNavigation.navigationCallback { userId -> push(AccountSetupSettingsRoute(userId)) },
                 onStartBootstrap =
                     routeNavigation.navigationCallback { userId -> push(CrossSigningBootstrapRoute(userId)) },
+                onMoveToSetupStep =
+                    routeNavigation.navigationCallback { userId, step ->
+                        val route =
+                            when (step) {
+                                AccountSetupViewModel.AccountSetupStep.Settings -> AccountSetupSettingsRoute(userId)
+                                AccountSetupViewModel.AccountSetupStep.InitialSync ->
+                                    AccountSetupInitialSyncRoute(userId)
+                                else -> {
+                                    viewModelContext.log.warn {
+                                        "No step configured for $step, remaining on current step"
+                                    }
+                                    null
+                                }
+                            }
+                        route?.let { push(it) }
+                    },
             )
 
         viewModelContext.coroutineScope.launch {

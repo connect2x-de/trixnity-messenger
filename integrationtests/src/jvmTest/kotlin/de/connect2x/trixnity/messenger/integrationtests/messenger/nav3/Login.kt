@@ -40,11 +40,10 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
-import org.testcontainers.shaded.org.checkerframework.checker.units.qual.A
 
 private val log: Logger = Logger("de.connect2x.trixnity.messenger.integrationtests.messenger.nav3.LoginKt")
 
-@OptIn(TrixnityMessengerPrivateApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(TrixnityMessengerPrivateApi::class)
 suspend fun Nav3MatrixMessengerWithRoot.login(
     serverUrl: String,
     username: String,
@@ -60,14 +59,15 @@ suspend fun Nav3MatrixMessengerWithRoot.login(
     val setupViewModel = waitForViewModel<AccountSetupRoute, AccountSetupViewModel>()
     setupViewModel.startVerification()
     when (val verification = waitForCrossSigning(scope)) {
-        is SelfVerificationViewModel -> {
+        is AnySelfVerificationViewModel -> {
+            val v2ViewModel = assertIs<AnySelfVerificationViewModel.V2>(verification).value
             if (recoveryKey != null) {
-                selfVerify(verification, recoveryKey)
+                selfVerify(v2ViewModel, recoveryKey)
                 waitForNotActive<SelfVerificationRoute>()
                 log.info { "self verification done successfully" }
             } else {
                 if (otherMessenger != null) {
-                    selfVerify(verification, otherMessenger)
+                    selfVerify(v2ViewModel, otherMessenger)
                 } else {
                     log.error { "cannot self verify without recovery key or other device" }
                     throw IllegalStateException("cannot self verify without recovery key or other device")
@@ -90,7 +90,7 @@ suspend fun Nav3MatrixMessengerWithRoot.login(
 suspend fun Nav3MatrixMessengerWithRoot.waitForCrossSigning(scope: CoroutineScope): Any? {
     return select {
         scope.async { waitForViewModel<CrossSigningBootstrapRoute, CrossSigningBootstrapViewModel>() }.onAwait { it }
-        scope.async { waitForViewModel<SelfVerificationRoute, AnySelfVerificationViewModel.V2>() }.onAwait { it.value }
+        scope.async { waitForViewModel<SelfVerificationRoute, AnySelfVerificationViewModel>() }.onAwait { it }
         onTimeout(15.seconds) { null }
     }
 }

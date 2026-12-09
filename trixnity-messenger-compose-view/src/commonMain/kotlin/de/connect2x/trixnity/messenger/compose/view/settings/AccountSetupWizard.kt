@@ -358,13 +358,8 @@ private fun wizardStepVerificationV2(
         id = step.stepId,
         title = { i18n.deviceVerification() },
         content = {
-            LaunchedEffect(Unit) {
-                viewModel.startVerification()
-                // TODO:  calling closeAccountSetup already updates the settings so that
-                //        closing the app while in verification does not open the wizard
-                //        again on next start
-                viewModel.closeAccountSetup()
-            }
+            LaunchedEffect(Unit) { viewModel.startVerification() }
+            SetupInitialSyncContent(viewModel)
         },
     )
 }

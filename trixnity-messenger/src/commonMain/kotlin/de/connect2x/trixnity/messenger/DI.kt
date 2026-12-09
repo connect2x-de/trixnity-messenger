@@ -12,6 +12,7 @@ import de.connect2x.trixnity.messenger.i18n.DefaultLanguages
 import de.connect2x.trixnity.messenger.i18n.I18n
 import de.connect2x.trixnity.messenger.i18n.Languages
 import de.connect2x.trixnity.messenger.i18n.platformGetSystemLangModule
+import de.connect2x.trixnity.messenger.internal.logic.AccountSyncStatesLogic
 import de.connect2x.trixnity.messenger.internal.logic.MatrixClientSelfVerificationMethodsLogic
 import de.connect2x.trixnity.messenger.media.AudioRecorderHolder
 import de.connect2x.trixnity.messenger.media.AudioRecorderImpl
@@ -320,6 +321,7 @@ fun createTrixnityMessengerDefaultModuleFactories(): List<ModuleFactory> =
                 single<GetAccountProfileDisplayName> { GetAccountProfileDisplayNameImpl(get()) }
                 single<RoomCallButtonViewModelFactory> { RoomCallButtonViewModelFactoryImpl(get()) }
                 single<MatrixClientSelfVerificationMethodsLogic> { MatrixClientSelfVerificationMethodsLogic(get()) }
+                single<AccountSyncStatesLogic> { AccountSyncStatesLogic(get()) }
             }
         },
         ::connectingViewModels,
