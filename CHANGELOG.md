@@ -34,6 +34,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - SDK: Do not download videos as their own thumbnail
 - UI: Do not warn about stickers without mimetype
 - SDK: Inline images use the configured memory limit instead of the thumbnail download limit
+- SDK: Sending a reaction no longer shows the last message in the room list as "unknown"
+- UI: Room list items no longer cut of at the bottom when using different display/font size configurations
+- SDK: A message from another user while another message is in the outbox no longer leads to inconsistent room list
+  previews
 
 ### Security
 
@@ -49,8 +53,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - UI: Improve foreground contrast on warning banners
 - UI,ANDROID: Fix a crash when sending or viewing a video with an unreadable thumbnail
-- SDK: Sending a reaction no longer shows the last message in the room list as "unknown"
-- UI: Room list items no longer cut of at the bottom when using different display/font size configurations
 
 ### Security
 
