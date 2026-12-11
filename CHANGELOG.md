@@ -13,6 +13,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- DEPENDENCY: Update Trixnity to 5.13.0-SNAPSHOT.CI-20261211.094848
+
 ### Deprecated
 
 ### Removed
