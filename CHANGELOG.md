@@ -23,6 +23,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI,WEB: Fix a crash when opening self-verification with the new account wizard disabled
 - UI: Honor the account wizard setting when opening self-verification with Navigation 3
 - INTERNAL: Fix flaky web UI tests by skipping account data deletion
+- UI: Show vault setup for new accounts when Navigation 3 is enabled
 
 ### Security
 
