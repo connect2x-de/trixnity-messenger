@@ -758,6 +758,46 @@ class RoomListElementViewModelTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
+    fun `lastEventViewModel should ignore outbox events that are already in the timeline and not the last relevant event`() =
+        runTest {
+            Dispatchers.setMain(testDispatcher)
+
+            val eventId1 = EventId("\$event1")
+            val eventId2 = EventId("\$event2")
+            val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+            val roomFlow = MutableStateFlow(room1)
+
+            val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+            val timelineEventFromOutbox =
+                timelineEvent(eventId2, sentAt = Clock.System.now(), roomId = roomId1, body = "I'm in the outbox")
+            val outboxReaction =
+                RoomOutboxMessage(
+                    eventId = eventId2,
+                    roomId = roomId1,
+                    transactionId = "1",
+                    createdAt = Clock.System.now(),
+                    sentAt = Clock.System.now(),
+                    content = RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
+                )
+
+            every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+                flowOf(flowOf(timelineEventFromOutbox), flowOf(timelineEvent))
+            every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+            every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+            every { roomServiceMock.getById(roomId1) } returns roomFlow
+            every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+            every { roomServiceMock.getTimelineEvent(roomId1, eventId2) } returns flowOf(timelineEventFromOutbox)
+            every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxReaction)))
+
+            val cut = roomListElementViewModel(roomId1)
+
+            cut.lastEventViewModel.launchIn(backgroundScope)
+
+            eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
     fun `lastEventViewModel should ignore replace events for older events in the outbox`() = runTest {
         Dispatchers.setMain(testDispatcher)
 
