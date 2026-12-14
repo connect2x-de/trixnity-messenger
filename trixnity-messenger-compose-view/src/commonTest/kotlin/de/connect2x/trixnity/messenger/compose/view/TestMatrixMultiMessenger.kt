@@ -20,6 +20,7 @@ import de.connect2x.trixnity.messenger.multi.MatrixMultiMessengerSettingsHolder
 import de.connect2x.trixnity.messenger.platformMatrixMessengerSettingsHolderModule
 import de.connect2x.trixnity.messenger.secrets.GetKey
 import de.connect2x.trixnity.messenger.secrets.SecretByteArrayKeyProvider
+import de.connect2x.trixnity.messenger.util.DeleteAccountData
 import kotlin.coroutines.CoroutineContext
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.JsonObject
@@ -113,6 +114,8 @@ val messengerTestConfiguration: MatrixMultiMessengerConfiguration.() -> Unit = {
 
                         single<FileSystem> { FakeFileSystem() }
 
+                        single<DeleteAccountData> { NoopDeleteAccountData }
+
                         single<MatrixMessengerSettingsHolder> { createTestMatrixMessengerSettingsHolder() }
                     }
                 },
@@ -121,3 +124,9 @@ val messengerTestConfiguration: MatrixMultiMessengerConfiguration.() -> Unit = {
 }
 
 expect suspend fun createTestMatrixMultiMessenger(coroutineContext: CoroutineContext): MatrixMultiMessenger
+
+private object NoopDeleteAccountData : DeleteAccountData {
+    override suspend fun invoke(userId: UserId) {
+        // Test data lives in memory, so there is nothing to delete.
+    }
+}
