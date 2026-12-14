@@ -54,6 +54,7 @@ suspend fun Nav3MatrixMessengerWithRoot.login(
     addMatrixAccountViaPassword(serverUrl, username, password)
     log.debug { " +- do setup/cross signing" }
     val setupViewModel = waitForViewModel<AccountSetupRoute, AccountSetupViewModel>()
+    setupViewModel.startAccountSetup()
     val verification =
         withTimeoutOrNull(15.seconds) { waitForViewModel<CrossSigningBootstrapRoute, CrossSigningBootstrapViewModel>() }
     setupViewModel.closeAccountSetup()
