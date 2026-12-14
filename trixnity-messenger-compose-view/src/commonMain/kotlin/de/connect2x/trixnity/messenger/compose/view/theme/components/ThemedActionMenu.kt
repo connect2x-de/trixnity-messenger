@@ -205,7 +205,7 @@ open class ThemedActionMenuItem(
     operator fun invoke() = action()
 
     @Composable
-    internal fun render(onClose: () -> Unit) {
+    fun render(onClose: () -> Unit) {
         when {
             Platform.current.isMobile -> bottomSheetItem(onClose)
             else -> dropDownMenuItem(onClose)
