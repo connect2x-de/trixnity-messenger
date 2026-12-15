@@ -198,7 +198,7 @@ private fun StickerImage(element: StickerTimelineElementViewModel, maxSize: Dp) 
 
 private fun shouldWarnAboutStickerMimeType(mimeType: String?): Boolean {
     if (mimeType.isNullOrBlank()) {
-        return true
+        return false
     }
     val contentType = runCatching { ContentType.parse(mimeType) }.getOrNull() ?: return true
     val isAnimationCapable = ContentType.Image.GIF.match(contentType)

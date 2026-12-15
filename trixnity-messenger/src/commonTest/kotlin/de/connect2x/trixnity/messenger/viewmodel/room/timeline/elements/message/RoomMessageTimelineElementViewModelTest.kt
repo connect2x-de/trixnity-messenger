@@ -76,7 +76,7 @@ class RoomMessageTimelineElementViewModelTest {
     val meUserInfoElement = UserInfoElement(meUserId, meName, "T")
 
     init {
-        resetMocks(matrixClientMock, userServiceMock, roomServiceMock)
+        resetMocks(matrixClientMock, userServiceMock, roomServiceMock, mediaServiceMock)
         every { matrixClientMock.di } returns
             koinApplication {
                     modules(
@@ -89,6 +89,8 @@ class RoomMessageTimelineElementViewModelTest {
                 }
                 .koin
 
+        everySuspend { mediaServiceMock.isMediaCached(any()) } returns false
+        everySuspend { mediaServiceMock.isThumbnailCached(any(), any(), any(), any()) } returns false
         every { roomServiceMock.getAll() } returns flowOf(mapOf(roomId to flowOf()))
         every { roomServiceMock.getState(roomId, CanonicalAliasEventContent::class, any()) } returns
             flowOf(
@@ -162,7 +164,7 @@ class RoomMessageTimelineElementViewModelTest {
     fun `load smaller thumbnails for emoticons`() = runTest {
         val bytes = "emoticon".encodeToByteArray()
         everySuspend {
-            mediaServiceMock.getThumbnail(uri, 128L, 128L, maxSize, maxSize, any(), onProgress = any())
+            mediaServiceMock.getThumbnail(uri, 128L, 128L, maxSize, method = any(), onProgress = any())
         } returns Result.success(InMemoryPlatformMedia(bytes))
 
         val cut = cut()
@@ -173,7 +175,7 @@ class RoomMessageTimelineElementViewModelTest {
     fun `load server thumbnail without downloading original`() = runTest {
         val bytes = "thumbnail".encodeToByteArray()
         everySuspend {
-            mediaServiceMock.getThumbnail(uri, 800L, 800L, maxSize, maxSize, any(), onProgress = any())
+            mediaServiceMock.getThumbnail(uri, 800L, 800L, maxSize, method = any(), onProgress = any())
         } returns Result.success(InMemoryPlatformMedia(bytes))
 
         val cut = cut()
@@ -184,9 +186,9 @@ class RoomMessageTimelineElementViewModelTest {
     fun `fall back to original with download limit when thumbnail fails`() = runTest {
         val bytes = "original".encodeToByteArray()
         everySuspend {
-            mediaServiceMock.getThumbnail(uri, 800L, 800L, maxSize, maxSize, any(), onProgress = any())
+            mediaServiceMock.getThumbnail(uri, 800L, 800L, maxSize, method = any(), onProgress = any())
         } returns Result.failure(IllegalStateException("thumbnail unavailable"))
-        everySuspend { mediaServiceMock.getMedia(uri, maxSize, maxSize, onProgress = any()) } returns
+        everySuspend { mediaServiceMock.getMedia(uri, maxSize, null, onProgress = any()) } returns
             Result.success(InMemoryPlatformMedia(bytes))
 
         val cut = cut()

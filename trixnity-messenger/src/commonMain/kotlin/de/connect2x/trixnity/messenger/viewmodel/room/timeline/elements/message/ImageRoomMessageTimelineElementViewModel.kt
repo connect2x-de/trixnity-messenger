@@ -8,6 +8,7 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OpenMent
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.file.FileBasedTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.file.ImageTimelineElementViewModelImpl
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.thumbnailSource
 import kotlin.reflect.KClass
 
 interface ImageRoomMessageTimelineElementViewModelFactory : TimelineElementViewModelFactory<FileBased.Image> {
@@ -39,6 +40,7 @@ class ImageRoomMessageTimelineElementViewModelImpl(
         url = content.url,
         encryptedFile = content.file,
         info = content.info,
+        thumbnailSource = thumbnailSource(content),
         fileName = content.fileName ?: content.body,
     ) {
     override val hasCaption: Boolean = content.fileName != null && content.body != content.fileName
