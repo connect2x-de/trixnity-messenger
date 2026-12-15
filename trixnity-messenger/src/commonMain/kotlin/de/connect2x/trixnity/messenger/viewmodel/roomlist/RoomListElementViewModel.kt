@@ -53,6 +53,7 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdO
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.isReplacementFor
 import de.connect2x.trixnity.messenger.viewmodel.toUserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.util.Initials
@@ -61,6 +62,7 @@ import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomPresence
 import de.connect2x.trixnity.messenger.viewmodel.util.UserBlocking
 import de.connect2x.trixnity.messenger.viewmodel.util.avatarSize
+import de.connect2x.trixnity.messenger.viewmodel.util.debounceAfterFirst
 import de.connect2x.trixnity.messenger.viewmodel.util.formatDate
 import de.connect2x.trixnity.messenger.viewmodel.util.formatTime
 import de.connect2x.trixnity.messenger.viewmodel.util.formatTimestamp
@@ -68,6 +70,7 @@ import de.connect2x.trixnity.messenger.viewmodel.util.hasConnection
 import de.connect2x.trixnity.messenger.viewmodel.util.previewImageByteArray
 import de.connect2x.trixnity.messenger.viewmodel.util.typingInfo
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -313,7 +316,9 @@ open class RoomListElementViewModelImpl(
         } else {
             lastRelevantTimelineEventFlowFlow.flatMapLatest { lastRelevantTimelineEventFlow ->
                 if (lastRelevantTimelineEventFlow == null) return@flatMapLatest flowOf("")
-                val sender = lastRelevantTimelineEventFlow.filterNotNull().first().event.sender
+                val sender =
+                    lastRelevantTimelineEventFlow.filterNotNull().firstOrNull()?.event?.sender
+                        ?: return@flatMapLatest flowOf("")
                 combine(
                         matrixClient.user.getById(roomId, sender),
                         matrixClient.room.getById(roomId).map { it?.isDirect == true }.distinctUntilChanged(),
@@ -364,6 +369,7 @@ open class RoomListElementViewModelImpl(
         draftEventFlow
             .transformLatest { draftEvent ->
                 if (draftEvent != null) {
+                    log.trace { "Replacing last event of room $roomId with draft ($draftEvent)" }
                     val eventIdOrTransactionId = EventIdOrTransactionId(draftEvent.transactionId)
 
                     createViewModelForEvent(eventIdOrTransactionId) { context ->
@@ -386,12 +392,13 @@ open class RoomListElementViewModelImpl(
                 } else {
                     combine(outboxFlow, lastRelevantTimelineEventFlowFlow) { outboxEvents, lastRelevantTimelineEventFlow
                             ->
-                            val lastRelevantTimelineEvent = lastRelevantTimelineEventFlow?.filterNotNull()?.first()
+                            val lastRelevantTimelineEvent =
+                                lastRelevantTimelineEventFlow?.filterNotNull()?.firstOrNull()
                             val lastRelevantOutboxEventFlow =
                                 if (outboxEvents.isEmpty()) null
                                 else
-                                    combine(outboxEvents) {
-                                            it.filterNotNull().lastOrNull { outboxMessage ->
+                                    combine(outboxEvents) { outboxEventsList ->
+                                            outboxEventsList.filterNotNull().lastOrNull { outboxMessage ->
                                                 val isRelevantEvent =
                                                     isRelevantTimelineEvent(
                                                         outboxMessage.content,
@@ -401,16 +408,15 @@ open class RoomListElementViewModelImpl(
                                                     lastRelevantTimelineEvent?.eventId?.let {
                                                         outboxMessage.isReplacementFor(roomId, it)
                                                     } ?: false
-                                                (isRelevantEvent || replacesLastEvent) && !outboxMessage.isInTimeline()
+                                                (isRelevantEvent || replacesLastEvent) && outboxMessage.sentAt == null
                                             }
                                         }
                                         .distinctUntilChanged()
                             val lastRelevantOutboxEvent = lastRelevantOutboxEventFlow?.first()
-                            if (
-                                lastRelevantOutboxEvent != null &&
-                                    lastRelevantTimelineEvent?.event?.unsigned?.transactionId !=
-                                        lastRelevantOutboxEvent.transactionId
-                            ) {
+                            if (lastRelevantOutboxEvent != null) {
+                                log.trace {
+                                    "Replacing last event of room $roomId with event from outbox ($lastRelevantOutboxEvent)"
+                                }
                                 val eventIdOrTransactionId =
                                     EventIdOrTransactionId(lastRelevantOutboxEvent.transactionId)
 
@@ -435,6 +441,9 @@ open class RoomListElementViewModelImpl(
                                 }
                             } else {
                                 if (lastRelevantTimelineEvent != null) {
+                                    log.trace {
+                                        "Replacing last event of room $roomId with event from timeline ($lastRelevantTimelineEvent)"
+                                    }
                                     val eventIdOrTransactionId =
                                         EventIdOrTransactionId(lastRelevantTimelineEvent.eventId)
 
@@ -473,6 +482,7 @@ open class RoomListElementViewModelImpl(
                                         )
                                     }
                                 } else {
+                                    log.trace { "No last element of room $roomId found, returning null" }
                                     elementCache?.second?.lifecycle?.destroy()
                                     elementCache = null
                                     emit(null)
@@ -482,11 +492,10 @@ open class RoomListElementViewModelImpl(
                         .collect()
                 }
             }
+            .debounceAfterFirst(
+                250.milliseconds
+            ) // Wait a few moments for the timeline to catch up with sent outbox events
             .stateIn(coroutineScope, WhileSubscribed(), null)
-
-    private suspend fun RoomOutboxMessage<*>.isInTimeline(): Boolean {
-        return eventId?.let { matrixClient.room.getTimelineEvent(roomId, it).firstOrNull() != null } ?: false
-    }
 
     private suspend fun FlowCollector<BaseTimelineElementHolderViewModel>.createViewModelForEvent(
         cacheKey: EventIdOrTransactionId,
@@ -509,7 +518,7 @@ open class RoomListElementViewModelImpl(
 
     private suspend fun BaseTimelineElementHolderViewModel.awaitLoading() = coroutineScope {
         launch { sender.filterNotNull().first() }
-        launch { element.filterNotNull().first() }
+        launch { element.filterNotNull().first { it !is TimelineElementViewModel.Empty } }
     }
 
     override val usersTyping: StateFlow<String?> =

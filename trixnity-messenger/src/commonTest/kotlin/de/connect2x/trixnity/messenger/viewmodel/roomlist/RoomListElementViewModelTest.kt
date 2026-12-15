@@ -662,6 +662,7 @@ class RoomListElementViewModelTest {
                     RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
                     Instant.fromEpochMilliseconds(0),
                     eventId = outboxEventEventId,
+                    sentAt = Instant.fromEpochMilliseconds(0),
                 )
             val outboxTimelineEvent =
                 timelineEvent(outboxEventEventId, Instant.fromEpochMilliseconds(0), "I'm in the outbox")
@@ -902,8 +903,11 @@ class RoomListElementViewModelTest {
         eventually(500.milliseconds) { cut.lastMessage.value shouldBe "you: Hello!" }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `not show the author of a message in a direct room even it was not by me`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
         val eventId1 = EventId("\$event1")
         val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
         every { roomServiceMock.getById(roomId1) } returns MutableStateFlow(room1)
