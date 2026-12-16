@@ -4838,7 +4838,7 @@ public final class de/connect2x/trixnity/messenger/compose/view/roomlist/room/Ro
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/roomlist/room/RoomTimeAndUnreadCounterKt {
-	public static final fun LastMessage (Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun LastMessage (Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun RoomTimeAndUnreadMessagesCounter (Lde/connect2x/trixnity/messenger/viewmodel/roomlist/RoomListElementViewModel;ZLandroidx/compose/runtime/Composer;II)V
 }
 

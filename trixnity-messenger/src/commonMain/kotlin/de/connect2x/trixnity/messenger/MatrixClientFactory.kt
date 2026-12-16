@@ -149,13 +149,13 @@ class MatrixClientFactoryImpl(
             experimentalFeatures.enableMSC4354 = true
         }
 
-        lastRelevantEventFilter = { isRelevantRoomListEvent(it.content) }
+        lastRelevantEventFilter = { isRelevantTimelineEvent(it.content) }
     }
 }
 
-internal fun isRelevantRoomListEvent(content: EventContent): Boolean {
+internal fun isRelevantTimelineEvent(content: EventContent, ignoreReplacedEvents: Boolean = true): Boolean {
     val isReplace = content is MessageEventContent && content.relatesTo is RelatesTo.Replace
     val isMessage =
         content is RoomMessageEventContent || content is EncryptedMessageEventContent || content is StickerEventContent
-    return !isReplace && isMessage
+    return (!ignoreReplacedEvents || !isReplace) && isMessage
 }

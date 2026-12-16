@@ -293,6 +293,10 @@ class RoomListViewModelMultiAccountTest {
         every { roomServiceMock2.getDraftMessage(any()) } returns flowOf(null)
         every { roomServiceMock3.getDraftMessage(any()) } returns flowOf(null)
 
+        every { roomServiceMock1.getOutbox(any()) } returns flowOf(emptyList())
+        every { roomServiceMock2.getOutbox(any()) } returns flowOf(emptyList())
+        every { roomServiceMock3.getOutbox(any()) } returns flowOf(emptyList())
+
         every { onRoomSelectedMock.invoke(any(), any()) } returns Unit
 
         every { roomNameMock.getRoomName(isRoomOf(roomId1), matrixClientMock1, any()) } returns flowOf("room1")

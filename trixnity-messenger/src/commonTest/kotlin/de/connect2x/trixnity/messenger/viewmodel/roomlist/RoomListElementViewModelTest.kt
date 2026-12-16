@@ -31,6 +31,7 @@ import de.connect2x.trixnity.core.model.events.ClientEvent.RoomEvent.MessageEven
 import de.connect2x.trixnity.core.model.events.ClientEvent.RoomEvent.StateEvent
 import de.connect2x.trixnity.core.model.events.m.IgnoredUserListEventContent
 import de.connect2x.trixnity.core.model.events.m.MarkedUnreadEventContent
+import de.connect2x.trixnity.core.model.events.m.ReactionEventContent
 import de.connect2x.trixnity.core.model.events.m.ReceiptEventContent
 import de.connect2x.trixnity.core.model.events.m.ReceiptType
 import de.connect2x.trixnity.core.model.events.m.RelatesTo
@@ -609,28 +610,102 @@ class RoomListElementViewModelTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `lastEventViewModel take the last outbox event when there are multiple`() = runTest {
+    fun `lastEventViewModel should take the last outbox event when it was created more recently than the newest timeline event`() =
+        runTest {
+            Dispatchers.setMain(testDispatcher)
+
+            val eventId1 = EventId("\$event1")
+            val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+            val roomFlow = MutableStateFlow(room1)
+
+            val timelineEvent = timelineEvent(eventId1, Instant.fromEpochMilliseconds(0), "Hello!")
+            val outboxMessage =
+                RoomOutboxMessage(
+                    roomId1,
+                    "0",
+                    RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
+                    Instant.fromEpochMilliseconds(1),
+                )
+
+            every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+                flowOf(flowOf(timelineEvent))
+            every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+            every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+            every { roomServiceMock.getById(roomId1) } returns roomFlow
+            every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+            every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxMessage)))
+            every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+
+            val cut = roomListElementViewModel(roomId1)
+
+            cut.lastEventViewModel.launchIn(backgroundScope)
+
+            eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe "0" }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should take the last timeline event when an outbox event exists but is already part of the timeline`() =
+        runTest {
+            Dispatchers.setMain(testDispatcher)
+
+            val eventId1 = EventId("\$event1")
+            val outboxEventEventId = EventId("\$outbox1")
+            val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+            val roomFlow = MutableStateFlow(room1)
+
+            val timelineEvent = timelineEvent(eventId1, Instant.fromEpochMilliseconds(1), "Hello!")
+            val outboxMessage =
+                RoomOutboxMessage(
+                    roomId1,
+                    "0",
+                    RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
+                    Instant.fromEpochMilliseconds(0),
+                    eventId = outboxEventEventId,
+                    sentAt = Instant.fromEpochMilliseconds(0),
+                )
+            val outboxTimelineEvent =
+                timelineEvent(outboxEventEventId, Instant.fromEpochMilliseconds(0), "I'm in the outbox")
+            every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+                flowOf(flowOf(outboxTimelineEvent), flowOf(timelineEvent))
+            every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+            every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+            every { roomServiceMock.getById(roomId1) } returns roomFlow
+            every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+            every { roomServiceMock.getTimelineEvent(roomId1, outboxEventEventId) } returns flowOf(outboxTimelineEvent)
+            every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxMessage)))
+            every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+
+            val cut = roomListElementViewModel(roomId1)
+
+            cut.lastEventViewModel.launchIn(backgroundScope)
+
+            eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should take the last outbox event when there are multiple`() = runTest {
         Dispatchers.setMain(testDispatcher)
 
         val eventId1 = EventId("\$event1")
-        val eventId2 = EventId("\$event2")
         val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
         val roomFlow = MutableStateFlow(room1)
 
-        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val timelineEvent = timelineEvent(eventId1, Instant.fromEpochMilliseconds(0), "Hello!")
         val outboxMessage =
             RoomOutboxMessage(
                 roomId1,
                 "0",
                 RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
-                Clock.System.now(),
+                Instant.fromEpochMilliseconds(1),
             )
         val outboxMessage2 =
             RoomOutboxMessage(
                 roomId1,
                 "1",
                 RoomMessageEventContent.TextBased.Text("I'm also in the outbox"),
-                Clock.System.now(),
+                Instant.fromEpochMilliseconds(2),
             )
         every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf(flowOf(timelineEvent))
         every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
@@ -646,6 +721,81 @@ class RoomListElementViewModelTest {
 
         eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe "1" }
     }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should ignore non relevant outbox events like reactions`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
+        val eventId1 = EventId("\$event1")
+        val eventId2 = EventId("\$event2")
+        val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+        val roomFlow = MutableStateFlow(room1)
+
+        val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+        val outboxReaction =
+            RoomOutboxMessage(
+                eventId = eventId2,
+                roomId = roomId1,
+                transactionId = "1",
+                createdAt = Clock.System.now(),
+                content = ReactionEventContent(RelatesTo.Annotation(eventId1, "🎉")),
+            )
+
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+            flowOf(flowOf(timelineEvent), flowOf(timelineEvent))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        every { roomServiceMock.getById(roomId1) } returns roomFlow
+        every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxReaction)))
+
+        val cut = roomListElementViewModel(roomId1)
+
+        cut.lastEventViewModel.launchIn(backgroundScope)
+
+        eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should ignore outbox events that are already in the timeline and not the last relevant event`() =
+        runTest {
+            Dispatchers.setMain(testDispatcher)
+
+            val eventId1 = EventId("\$event1")
+            val eventId2 = EventId("\$event2")
+            val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
+            val roomFlow = MutableStateFlow(room1)
+
+            val timelineEvent = timelineEvent(eventId1, Clock.System.now(), "Hello!")
+            val timelineEventFromOutbox =
+                timelineEvent(eventId2, sentAt = Clock.System.now(), roomId = roomId1, body = "I'm in the outbox")
+            val outboxReaction =
+                RoomOutboxMessage(
+                    eventId = eventId2,
+                    roomId = roomId1,
+                    transactionId = "1",
+                    createdAt = Clock.System.now(),
+                    sentAt = Clock.System.now(),
+                    content = RoomMessageEventContent.TextBased.Text("I'm in the outbox"),
+                )
+
+            every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns
+                flowOf(flowOf(timelineEventFromOutbox), flowOf(timelineEvent))
+            every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+            every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+            every { roomServiceMock.getById(roomId1) } returns roomFlow
+            every { roomServiceMock.getTimelineEvent(roomId1, eventId1) } returns flowOf(timelineEvent)
+            every { roomServiceMock.getTimelineEvent(roomId1, eventId2) } returns flowOf(timelineEventFromOutbox)
+            every { roomServiceMock.getOutbox(any()) } returns flowOf(listOf(flowOf(outboxReaction)))
+
+            val cut = roomListElementViewModel(roomId1)
+
+            cut.lastEventViewModel.launchIn(backgroundScope)
+
+            eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId1.full }
+        }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
@@ -753,8 +903,11 @@ class RoomListElementViewModelTest {
         eventually(500.milliseconds) { cut.lastMessage.value shouldBe "you: Hello!" }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `not show the author of a message in a direct room even it was not by me`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+
         val eventId1 = EventId("\$event1")
         val room1 = Room(roomId1, lastEventId = eventId1, isDirect = true, lastRelevantEventId = eventId1)
         every { roomServiceMock.getById(roomId1) } returns MutableStateFlow(room1)

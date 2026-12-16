@@ -257,6 +257,9 @@ class RoomListViewModelTest {
         every { roomServiceMock.getDraftMessage(any()) } returns flowOf(null)
         every { roomServiceMock2.getDraftMessage(any()) } returns flowOf(null)
 
+        every { roomServiceMock.getOutbox(any()) } returns flowOf(emptyList())
+        every { roomServiceMock2.getOutbox(any()) } returns flowOf(emptyList())
+
         every { rtcServiceMock.getMembers(any()) } returns flowOf(emptyMap())
         every { rtcServiceMock2.getMembers(any()) } returns flowOf(emptyMap())
 
