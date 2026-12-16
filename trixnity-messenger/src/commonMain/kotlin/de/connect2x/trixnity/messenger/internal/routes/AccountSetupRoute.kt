@@ -8,4 +8,4 @@ import kotlinx.serialization.Serializable
 @TrixnityMessengerPrivateApi
 @Serializable
 @Immutable
-data class AccountSetupRoute(val userId: UserId) : AccountSetupRouteMarker
+data class AccountSetupRoute(override val userId: UserId) : AccountSetupRouteMarker

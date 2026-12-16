@@ -652,12 +652,13 @@ public final class de/connect2x/trixnity/messenger/MatrixMessengerConfiguration$
 
 public final class de/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features {
 	public fun <init> ()V
-	public fun <init> (ZZZZZZZZZZZZ)V
-	public synthetic fun <init> (ZZZZZZZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (ZZZZZZZZZZZZZ)V
+	public synthetic fun <init> (ZZZZZZZZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
 	public final fun component10 ()Z
 	public final fun component11 ()Z
 	public final fun component12 ()Z
+	public final fun component13 ()Z
 	public final fun component2 ()Z
 	public final fun component3 ()Z
 	public final fun component4 ()Z
@@ -666,8 +667,8 @@ public final class de/connect2x/trixnity/messenger/MatrixMessengerConfiguration$
 	public final fun component7 ()Z
 	public final fun component8 ()Z
 	public final fun component9 ()Z
-	public final fun copy (ZZZZZZZZZZZZ)Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features;
-	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features;ZZZZZZZZZZZZILjava/lang/Object;)Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features;
+	public final fun copy (ZZZZZZZZZZZZZ)Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features;
+	public static synthetic fun copy$default (Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features;ZZZZZZZZZZZZZILjava/lang/Object;)Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration$Features;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnableAudioRecorder ()Z
 	public final fun getEnableHistoricRoomKeySharing ()Z
@@ -681,6 +682,7 @@ public final class de/connect2x/trixnity/messenger/MatrixMessengerConfiguration$
 	public final fun getEnableSpaces ()Z
 	public final fun getEnableStickers ()Z
 	public final fun getEnableVideoCalls ()Z
+	public final fun getForceCrossSigning ()Z
 	public fun hashCode ()I
 	public final fun setEnableAudioRecorder (Z)V
 	public final fun setEnableMediaPlayer (Z)V
@@ -13161,29 +13163,48 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/settin
 	public abstract fun getCompletedVerification ()Lkotlinx/coroutines/flow/MutableStateFlow;
 	public abstract fun getDisplayName ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getInitialSettingsSetupViewModel ()Lde/connect2x/trixnity/messenger/viewmodel/settings/InitialSettingsSetupViewModel;
+	public abstract fun getInitialSyncFinished ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getNotificationSettingsViewModel ()Lde/connect2x/trixnity/messenger/viewmodel/settings/NotificationSettingsSingleAccountViewModel;
 	public abstract fun getPrivacySettingsViewModel ()Lde/connect2x/trixnity/messenger/viewmodel/settings/PrivacySettingsSingleAccountViewModel;
 	public abstract fun getSetupBackHandler ()Lde/connect2x/trixnity/messenger/util/BackHandler;
 	public abstract fun getUserId-hu1aZbM ()Ljava/lang/String;
+	public abstract fun showStep (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep;)V
 	public abstract fun startAccountSetup ()V
 	public abstract fun startVerification ()V
 }
 
+public abstract interface class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep {
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep$InitialSync : de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep$InitialSync;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep$Settings : de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep$Settings;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory {
 	public static final field Companion Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory$Companion;
-	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;
+	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory$Companion : de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory {
-	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;
+	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory$DefaultImpls {
-	public static fun create (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;
+	public static fun create (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/ViewModelContext, de/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel {
-	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
 	public fun changeVerificationCompleteStatus (Z)V
 	public fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
 	public fun childContext (Ljava/lang/String;Lcom/arkivanov/decompose/ComponentContext;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
@@ -13198,6 +13219,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSet
 	public fun getCoroutineScope ()Lkotlinx/coroutines/CoroutineScope;
 	public fun getDisplayName ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getInitialSettingsSetupViewModel ()Lde/connect2x/trixnity/messenger/viewmodel/settings/InitialSettingsSetupViewModel;
+	public fun getInitialSyncFinished ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getInstanceKeeper ()Lcom/arkivanov/essenty/instancekeeper/InstanceKeeper;
 	public fun getKoin ()Lorg/koin/core/Koin;
 	public fun getLifecycle ()Lcom/arkivanov/essenty/lifecycle/Lifecycle;
@@ -13209,6 +13231,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/settings/AccountSet
 	public fun getTrixnityMessengerBackHandler ()Lde/connect2x/trixnity/messenger/util/BackHandler;
 	public fun getUserId-hu1aZbM ()Ljava/lang/String;
 	public fun registerBackCallback (Lde/connect2x/trixnity/messenger/util/BackCallback;)V
+	public fun showStep (Lde/connect2x/trixnity/messenger/viewmodel/settings/AccountSetupViewModel$AccountSetupStep;)V
 	public fun startAccountSetup ()V
 	public fun startVerification ()V
 }
@@ -15944,7 +15967,7 @@ public class de/connect2x/trixnity/messenger/viewmodel/verification/SelectVerifi
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/verification/SelfVerificationRouter : de/connect2x/trixnity/messenger/viewmodel/ViewModelContext {
-	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;Lkotlin/jvm/functions/Function2;)V
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)V
 	public fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
 	public fun childContext (Ljava/lang/String;Lcom/arkivanov/decompose/ComponentContext;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
 	public fun childContext-Gg2FYls (Ljava/lang/String;Lcom/arkivanov/decompose/ComponentContext;Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;
@@ -16858,6 +16881,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/verification/Verify
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel {
 	public abstract fun continueWithoutVerification ()V
 	public abstract fun getAvailableSelfVerificationMethods ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getCanSkipVerification ()Z
 	public abstract fun getError ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getPassphrase ()Lde/connect2x/trixnity/messenger/viewmodel/TextFieldViewModel;
 	public abstract fun getPassphraseVerificationInProgress ()Lkotlinx/coroutines/flow/StateFlow;
@@ -16867,6 +16891,7 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/verifi
 	public abstract fun getRecoveryKeyWrong ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun getUserId-hu1aZbM ()Ljava/lang/String;
 	public abstract fun isVerified ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun logout ()V
 	public abstract fun resetRecovery ()V
 	public abstract fun verifyWithOtherDevice ()V
 	public abstract fun verifyWithPassphrase ()V
@@ -16875,19 +16900,19 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/verifi
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory {
 	public static final field Companion Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory$Companion;
-	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;
+	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory$Companion : de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory {
-	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;
+	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory$DefaultImpls {
-	public static fun create (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;
+	public static fun create (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext, de/connect2x/trixnity/messenger/viewmodel/verification/v2/SelfVerificationViewModel {
-	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
 	public fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;
 	public synthetic fun childContext (Ljava/lang/String;)Lde/connect2x/trixnity/messenger/viewmodel/ViewModelContext;
 	public fun childContext (Ljava/lang/String;Lcom/arkivanov/decompose/ComponentContext;)Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;
@@ -16899,6 +16924,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/Sel
 	public fun continueWithoutVerification ()V
 	public fun getAvailableSelfVerificationMethods ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getBackHandler ()Lcom/arkivanov/essenty/backhandler/BackHandler;
+	public fun getCanSkipVerification ()Z
 	public fun getComponentContextFactory ()Lcom/arkivanov/decompose/ComponentContextFactory;
 	public fun getCoroutineScope ()Lkotlinx/coroutines/CoroutineScope;
 	public fun getError ()Lkotlinx/coroutines/flow/MutableStateFlow;
@@ -16922,6 +16948,7 @@ public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/Sel
 	public fun getTrixnityMessengerBackHandler ()Lde/connect2x/trixnity/messenger/util/BackHandler;
 	public fun getUserId-hu1aZbM ()Ljava/lang/String;
 	public fun isVerified ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun logout ()V
 	public fun registerBackCallback (Lde/connect2x/trixnity/messenger/util/BackCallback;)V
 	public fun resetRecovery ()V
 	public fun verifyWithOtherDevice ()V
@@ -16952,19 +16979,19 @@ public abstract interface class de/connect2x/trixnity/messenger/viewmodel/verifi
 
 public abstract interface class de/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory {
 	public static final field Companion Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory$Companion;
-	public fun create-dzC4SlI (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel;
+	public fun create-_XZ7Atk (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory$Companion : de/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory {
-	public fun create-dzC4SlI (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel;
+	public fun create-_XZ7Atk (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel;
 }
 
 public final class de/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory$DefaultImpls {
-	public static fun create-dzC4SlI (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel;
+	public static fun create-_XZ7Atk (Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelFactory;Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration;)Lde/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel;
 }
 
 public class de/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModelImpl : de/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext, de/connect2x/trixnity/messenger/viewmodel/verification/v2/VerificationViewModel {
-	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lde/connect2x/trixnity/messenger/viewmodel/MatrixClientViewModelContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lde/connect2x/trixnity/messenger/util/GetAccountProfileDisplayName;Lde/connect2x/trixnity/messenger/MatrixMessengerConfiguration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun acceptEmojisOrNumbers ()V
 	public fun acceptRequest ()V
 	public fun acceptSasVerification ()V

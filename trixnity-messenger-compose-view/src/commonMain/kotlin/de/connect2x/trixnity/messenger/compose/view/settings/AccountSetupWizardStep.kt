@@ -4,16 +4,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.intl.Locale
@@ -128,6 +133,32 @@ fun SetupNotificationSettings(viewModel: AccountSetupViewModel) {
         }
         if (permissionNecessary || availableProviders.size > 1 && selectedProvider != null) {
             MiddleSpacer()
+        }
+    }
+}
+
+@Composable
+fun SetupInitialSyncContent(viewModel: AccountSetupViewModel) {
+    val initialSyncFinished = viewModel.initialSyncFinished.collectAsState().value
+    val i18n = DI.get<I18nView>()
+
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.messengerDpConstants.middle),
+    ) {
+        if (initialSyncFinished == true) {
+            Text(i18n.accountSetupWizardInitialSyncFinished())
+            Icon(
+                Icons.Default.Check,
+                i18n.commonDone(),
+                Modifier.align(Alignment.CenterHorizontally).size(MaterialTheme.messengerDpConstants.large),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            Text(i18n.accountSetupWizardInitialSyncLoading())
+            CircularProgressIndicator(
+                Modifier.align(Alignment.CenterHorizontally).size(MaterialTheme.messengerDpConstants.large)
+            )
         }
     }
 }

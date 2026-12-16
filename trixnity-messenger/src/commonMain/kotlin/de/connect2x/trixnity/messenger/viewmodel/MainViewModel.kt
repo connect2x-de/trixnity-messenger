@@ -98,7 +98,8 @@ open class MainViewModelImpl(
 
     override val selectedRoomId = MutableStateFlow<RoomId?>(null)
 
-    internal val selfVerificationRouter = SelfVerificationRouter(viewModelContext, ::onCloseSelfVerification)
+    internal val selfVerificationRouter =
+        SelfVerificationRouter(viewModelContext, ::onCloseSelfVerification, ::onRemoveAccountInternal)
     override val selfVerificationStack:
         Value<ChildStack<SelfVerificationRouter.Config, SelfVerificationRouter.Wrapper>> =
         selfVerificationRouter.stack

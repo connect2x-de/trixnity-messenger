@@ -223,6 +223,7 @@ fun CrossSigningBootstrapWizard(crossSigningBootstrapViewModel: CrossSigningBoot
                             }
                         }
                     },
+                    backButton = { WizardNavigationButton.None },
                     additionalButton = { CloseMessengerButton(crossSigningBootstrapViewModel::closeMessenger) },
                     nextButton = {
                         WizardNavigationButton.Standard(

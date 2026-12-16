@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.internal.worker
 
 import de.connect2x.trixnity.core.model.RoomId
 import de.connect2x.trixnity.core.model.UserId
+import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.internal.logic.AccountSyncStatesLogic
 import de.connect2x.trixnity.messenger.internal.navigation.InitialRoutes
 import de.connect2x.trixnity.messenger.internal.navigation.Route
@@ -106,7 +107,8 @@ class FallbackBackCallbackWorkerTest {
             object : AccountSyncStatesLogic {
                 override fun accountSyncStates() = states
             }
-        backgroundScope.launch { ShowSyncWorker(navigation, syncStates).doWork() }
+        val config = MatrixMessengerConfiguration()
+        backgroundScope.launch { ShowSyncWorker(navigation, syncStates, config).doWork() }
         runCurrent()
         handler.goBack()
         runCurrent()

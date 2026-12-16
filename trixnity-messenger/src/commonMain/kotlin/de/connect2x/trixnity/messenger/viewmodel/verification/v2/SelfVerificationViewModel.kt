@@ -10,6 +10,7 @@ import de.connect2x.trixnity.client.verification.VerificationService.SelfVerific
 import de.connect2x.trixnity.client.verification.VerificationService.SelfVerificationMethods.PreconditionsNotMet
 import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.crypto.key.RecoveryKeyInvalidException
+import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.viewmodel.MatrixClientViewModelContext
 import de.connect2x.trixnity.messenger.viewmodel.TextFieldViewModel
 import de.connect2x.trixnity.messenger.viewmodel.TextFieldViewModelImpl
@@ -37,8 +38,14 @@ interface SelfVerificationViewModelFactory {
         viewModelContext: MatrixClientViewModelContext,
         onCloseSelfVerification: () -> Unit,
         onResetRecovery: () -> Unit,
+        onLogoutAccount: () -> Unit,
     ): SelfVerificationViewModel {
-        return SelfVerificationViewModelImpl(viewModelContext, onCloseSelfVerification, onResetRecovery)
+        return SelfVerificationViewModelImpl(
+            viewModelContext,
+            onCloseSelfVerification,
+            onResetRecovery,
+            onLogoutAccount,
+        )
     }
 
     companion object : SelfVerificationViewModelFactory
@@ -77,6 +84,7 @@ interface SelfVerificationViewModel {
 
     /** Whether the user is already verified. If `null`, evaluation is ongoing */
     val isVerified: StateFlow<Boolean?>
+    val canSkipVerification: Boolean
 
     /** Use the recovery key to verify the current device. */
     fun verifyWithRecoveryKey()
@@ -95,12 +103,18 @@ interface SelfVerificationViewModel {
      * for now.
      */
     fun continueWithoutVerification()
+
+    /**
+     * Logout of the account. This can be useful if the user does not want to self verify when cross signing is required
+     */
+    fun logout()
 }
 
 class SelfVerificationViewModelImpl(
     viewModelContext: MatrixClientViewModelContext,
     private val onCloseSelfVerification: () -> Unit,
     private val onResetRecovery: () -> Unit,
+    private val onLogoutAccount: () -> Unit,
 ) : SelfVerificationViewModel, MatrixClientViewModelContext by viewModelContext {
 
     private val verifyMutex = Mutex()
@@ -163,6 +177,8 @@ class SelfVerificationViewModelImpl(
     override val passphraseWrong: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     override val error: MutableStateFlow<String?> = MutableStateFlow(null)
+
+    override val canSkipVerification: Boolean = get<MatrixMessengerConfiguration>().features.forceCrossSigning.not()
 
     init {
         coroutineScope.launch {
@@ -282,7 +298,17 @@ class SelfVerificationViewModelImpl(
     }
 
     override fun continueWithoutVerification() {
-        close()
+        if (canSkipVerification) {
+            close()
+        } else
+            log.warn { "Can't skip verification due to configuration enforcing cross signing the account before login" }
+    }
+
+    override fun logout() {
+        coroutineScope.launch {
+            log.debug { "Logout account $userId from self verification" }
+            onLogoutAccount()
+        }
     }
 
     private fun close() {

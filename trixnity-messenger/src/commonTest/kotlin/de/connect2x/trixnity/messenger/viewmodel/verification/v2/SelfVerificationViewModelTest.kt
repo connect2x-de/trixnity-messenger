@@ -54,6 +54,7 @@ class SelfVerificationViewModelTest {
 
     private val onCloseSelfVerificationMock = mock<Function0<Unit>>()
     private val onResetRecoveryMock = mock<Function0<Unit>>()
+    private val onLogoutAccountMock = mock<Function0<Unit>>()
 
     init {
         every { matrixClientMock.di } returns
@@ -359,6 +360,7 @@ class SelfVerificationViewModelTest {
                     ),
                 onCloseSelfVerification = onCloseSelfVerificationMock,
                 onResetRecovery = onResetRecoveryMock,
+                onLogoutAccount = onLogoutAccountMock,
             )
         viewModel.availableSelfVerificationMethods.launchIn(backgroundScope)
         return viewModel

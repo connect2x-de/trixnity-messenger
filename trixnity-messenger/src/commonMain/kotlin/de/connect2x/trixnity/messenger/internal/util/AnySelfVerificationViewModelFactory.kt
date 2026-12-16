@@ -20,6 +20,7 @@ internal sealed interface AnySelfVerificationViewModelFactory {
         viewModelContext: MatrixClientViewModelContext,
         onCloseSelfVerification: (completedVerification: Boolean) -> Unit,
         onResetRecovery: () -> Unit,
+        onLogoutAccount: () -> Unit,
     ): AnySelfVerificationViewModel {
         return when (this) {
             is V1 ->
@@ -36,6 +37,7 @@ internal sealed interface AnySelfVerificationViewModelFactory {
                         viewModelContext = viewModelContext,
                         onCloseSelfVerification = { onCloseSelfVerification(true) },
                         onResetRecovery = onResetRecovery,
+                        onLogoutAccount = onLogoutAccount,
                     )
                     .let(AnySelfVerificationViewModel::V2)
         }

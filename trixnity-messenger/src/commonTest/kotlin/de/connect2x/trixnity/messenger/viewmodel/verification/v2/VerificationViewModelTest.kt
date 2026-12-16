@@ -19,6 +19,7 @@ import de.connect2x.trixnity.core.model.events.m.key.verification.VerificationCa
 import de.connect2x.trixnity.core.model.events.m.key.verification.VerificationMethod
 import de.connect2x.trixnity.core.model.events.m.key.verification.VerificationRequestToDeviceEventContent
 import de.connect2x.trixnity.crypto.key.DeviceTrustLevel
+import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.configureTestLogging
 import de.connect2x.trixnity.messenger.createTestDefaultTrixnityMessengerModules
 import de.connect2x.trixnity.messenger.eventually
@@ -87,7 +88,7 @@ class VerificationViewModelTest {
     val activeVerification2 = mock<ActiveDeviceVerification>()
 
     private val onCloseDeviceVerificationMock = mock<Function0<Unit>>()
-    private val onRedoSelfVerificationMock = mock<Function0<Unit>>()
+    private val onRedoSelfVerificationMock = mock<Function1<Boolean, Unit>>()
     private val onStepChangeMock = mock<Function1<ActiveVerificationState, Unit>>()
     private val onSasStepChangeMock = mock<Function1<ActiveSasVerificationState, Unit>>()
     private val activeDeviceVerificationFlow: MutableStateFlow<ActiveDeviceVerification?> =
@@ -218,7 +219,7 @@ class VerificationViewModelTest {
 
     @Test
     fun `redo self verification if the trust level of the device is not 'verified' after verification`() = runTest {
-        every { onRedoSelfVerificationMock.invoke() } returns Unit
+        every { onRedoSelfVerificationMock.invoke(any()) } returns Unit
         every { keyServiceMock.getTrustLevel(ownUserId, ownDeviceId) } returns
             MutableStateFlow(DeviceTrustLevel.Valid(false))
         every { activeVerification.state } returns
@@ -239,15 +240,49 @@ class VerificationViewModelTest {
         settle()
 
         verify {
-            onRedoSelfVerificationMock.invoke()
+            onRedoSelfVerificationMock.invoke(false)
             onCloseDeviceVerificationMock.invoke()
         }
     }
 
     @Test
+    fun `force self verification if the trust level of the device is not 'verified' after verification and cross signing is enforced`() =
+        runTest {
+            every { onRedoSelfVerificationMock.invoke(any()) } returns Unit
+            every { keyServiceMock.getTrustLevel(ownUserId, ownDeviceId) } returns
+                MutableStateFlow(DeviceTrustLevel.Valid(false))
+            every { activeVerification.state } returns
+                MutableStateFlow(
+                    ActiveVerificationState.Cancel(
+                        content =
+                            VerificationCancelEventContent(
+                                VerificationCancelEventContent.Code.KeyMismatch,
+                                "",
+                                null,
+                                null,
+                            ),
+                        isOurOwn = false,
+                    )
+                )
+
+            val cut = deviceVerificationViewModel(true)
+            settle()
+
+            val deviceVerificationStepWrapper = cut.activeVerificationState.value
+            deviceVerificationStepWrapper.shouldBeInstanceOf<ActiveVerificationState.Cancel>()
+            cut.ok()
+            settle()
+
+            verify {
+                onRedoSelfVerificationMock.invoke(true)
+                onCloseDeviceVerificationMock.invoke()
+            }
+        }
+
+    @Test
     fun `not redo self verification if the trust level of own device is 'verified' after verification`() = runTest {
         var onRedoWasCalled = false
-        every { onRedoSelfVerificationMock.invoke() } calls { onRedoWasCalled = true }
+        every { onRedoSelfVerificationMock.invoke(any()) } calls { onRedoWasCalled = true }
         every { keyServiceMock.getTrustLevel(ownUserId, ownDeviceId) } returns
             MutableStateFlow(DeviceTrustLevel.Valid(false))
         every { activeVerification.state } returns MutableStateFlow(ActiveVerificationState.Done)
@@ -368,7 +403,7 @@ class VerificationViewModelTest {
         Result.failure(MatrixServerException(HttpStatusCode.Forbidden, ErrorResponse.Forbidden("403")))
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun TestScope.deviceVerificationViewModel(): VerificationViewModel {
+    private fun TestScope.deviceVerificationViewModel(forceCrossSigning: Boolean = false): VerificationViewModel {
         Dispatchers.setMain(testDispatcher)
         return VerificationViewModelImpl(
             viewModelContext =
@@ -387,6 +422,10 @@ class VerificationViewModelTest {
             roomId = null,
             timelineEventId = null,
             getAccountProfileDisplayName = getAccountProfileDisplayNameMock,
+            configuration =
+                MatrixMessengerConfiguration(
+                    features = MatrixMessengerConfiguration.Features(forceCrossSigning = forceCrossSigning)
+                ),
         )
     }
 

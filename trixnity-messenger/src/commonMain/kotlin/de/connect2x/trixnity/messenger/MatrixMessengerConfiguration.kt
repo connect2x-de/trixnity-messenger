@@ -87,6 +87,7 @@ data class MatrixMessengerConfiguration(
      *
      * Default is `true`.
      */
+    @Deprecated("use defaultAccountSetupFinished instead", replaceWith = ReplaceWith("defaultAccountSetupFinished"))
     var useAccountSetupWizard: Boolean = true,
     override var sendLogsEmailAddress: String? = null,
 
@@ -159,6 +160,8 @@ data class MatrixMessengerConfiguration(
         /** Enables sticker rendering, sending, and sticker pack management. */
         var enableStickers: Boolean = true,
         var enableSpaces: Boolean = true,
+        /** Whether to force a user to verify or bootstrap their account before logging in */
+        val forceCrossSigning: Boolean = true,
     )
 
     enum class CryptoDriver {
