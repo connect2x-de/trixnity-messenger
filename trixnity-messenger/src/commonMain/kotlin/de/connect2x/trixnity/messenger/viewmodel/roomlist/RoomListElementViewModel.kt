@@ -500,6 +500,7 @@ open class RoomListElementViewModelImpl(
                         }
                 }
             }
+            .distinctUntilChanged()
             .debounceAfterFirst(
                 250.milliseconds
             ) // Wait a few moments for the timeline to catch up with sent outbox events
@@ -509,7 +510,17 @@ open class RoomListElementViewModelImpl(
         cacheKey: EventIdOrTransactionId,
         builder: (MatrixClientViewModelContext) -> BaseTimelineElementHolderViewModel,
     ) {
-        if (elementCache?.first == cacheKey) return
+        // A previous collection may have been cancelled while loading or debouncing this event.
+        val viewModel = getOrCreateViewModel(cacheKey, builder)
+        viewModel.awaitLoading()
+        emit(viewModel)
+    }
+
+    private fun getOrCreateViewModel(
+        cacheKey: EventIdOrTransactionId,
+        builder: (MatrixClientViewModelContext) -> BaseTimelineElementHolderViewModel,
+    ): BaseTimelineElementHolderViewModel {
+        elementCache?.takeIf { it.first == cacheKey }?.let { return it.second.viewModel }
         elementCache?.second?.lifecycle?.destroy()
         val lifecycle = LifecycleRegistry()
         lifecycle.start()
@@ -520,8 +531,7 @@ open class RoomListElementViewModelImpl(
             )
         val viewModel = builder(context)
         elementCache = cacheKey to BaseTimelineElementHolderViewModelWrapper(viewModel, lifecycle)
-        viewModel.awaitLoading()
-        emit(viewModel)
+        return viewModel
     }
 
     private suspend fun BaseTimelineElementHolderViewModel.awaitLoading() = coroutineScope {

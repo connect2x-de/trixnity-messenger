@@ -152,16 +152,16 @@ data class MatrixMessengerConfiguration(
         /** Uses the more concise account wizard when accounts log in. */
         var enableNewAccountWizard: Boolean = true,
         /** Newly created accounts on Web use Room3 instead of IndexedDB */
-        val enableRoom3ForNewAccountsOnWeb: Boolean = true,
+        var enableRoom3ForNewAccountsOnWeb: Boolean = true,
         /** Historic room keys will be shared when a user is invited. */
-        val enableHistoricRoomKeySharing: Boolean = true,
+        var enableHistoricRoomKeySharing: Boolean = true,
         /** If true, the user can use MatrixRTC-based videos calls * */
-        val enableVideoCalls: Boolean = true,
+        var enableVideoCalls: Boolean = true,
         /** Enables sticker rendering, sending, and sticker pack management. */
         var enableStickers: Boolean = true,
         var enableSpaces: Boolean = true,
         /** Whether to force a user to verify or bootstrap their account before logging in */
-        val forceCrossSigning: Boolean = true,
+        var forceCrossSigning: Boolean = true,
     )
 
     enum class CryptoDriver {

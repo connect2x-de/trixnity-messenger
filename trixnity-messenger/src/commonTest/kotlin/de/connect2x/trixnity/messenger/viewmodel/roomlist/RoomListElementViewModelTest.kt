@@ -96,6 +96,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.yield
@@ -151,6 +152,9 @@ class RoomListElementViewModelTest {
     var roomByIdMocker: BlockingAnsweringScope<Flow<Room?>>
 
     private val isUnreadFlow = MutableSharedFlow<Boolean>(1).also { it.tryEmit(false) }
+
+    private val originalEventId = EventId("\$original")
+    private val replyEventId = EventId("\$reply")
 
     init {
         resetMocks(
@@ -606,6 +610,111 @@ class RoomListElementViewModelTest {
         roomFlow.update { it.copy(lastRelevantEventId = eventId2) }
 
         eventually(500.milliseconds) { cut.lastEventViewModel.value?.key shouldBe eventId2.full }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should show a reply after resubscribing during debounce`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+        val room = prepareReply()
+        val preview = roomListElementViewModel(roomId1).lastEventViewModel
+        val subscription = preview.launchIn(backgroundScope)
+        runCurrent()
+        preview.value?.key shouldBe originalEventId.full
+
+        room.update { it.copy(lastEventId = replyEventId, lastRelevantEventId = replyEventId) }
+        runCurrent()
+        subscription.cancel()
+        runCurrent()
+
+        preview.launchIn(backgroundScope)
+        delay(1.seconds)
+        preview.value?.key shouldBe replyEventId.full
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `lastEventViewModel should show a reply when the sent outbox entry disappears while loading the sender`() =
+        runTest {
+            Dispatchers.setMain(testDispatcher)
+            val room = prepareReply()
+            val sender = MutableSharedFlow<RoomUser>(replay = 1)
+            every { userServiceMock.getById(roomId1, me) } returns sender
+            val sentReply =
+                RoomOutboxMessage(
+                    roomId1,
+                    "txn",
+                    RoomMessageEventContent.TextBased.Text(
+                        "Reply",
+                        relatesTo = RelatesTo.Reply(RelatesTo.ReplyTo(originalEventId)),
+                    ),
+                    Instant.fromEpochMilliseconds(1),
+                    eventId = replyEventId,
+                    sentAt = Instant.fromEpochMilliseconds(2),
+                )
+            val outbox = MutableStateFlow(listOf(flowOf(sentReply)))
+            every { roomServiceMock.getOutbox(roomId1) } returns outbox
+            val preview = roomListElementViewModel(roomId1).lastEventViewModel
+            preview.launchIn(backgroundScope)
+            runCurrent()
+            preview.value?.key shouldBe originalEventId.full
+
+            room.update { it.copy(lastEventId = replyEventId, lastRelevantEventId = replyEventId) }
+            runCurrent()
+            outbox.value = emptyList()
+            runCurrent()
+            sender.emit(RoomUser(roomId1, userId = me, name = "Me", event = memberEvent()))
+
+            delay(1.seconds)
+            preview.value?.key shouldBe replyEventId.full
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `an outbox reaction should not restart the debounce for the same reply`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+        val room = prepareReply()
+        val outbox = MutableStateFlow<List<Flow<RoomOutboxMessage<*>?>>>(emptyList())
+        every { roomServiceMock.getOutbox(roomId1) } returns outbox
+        val preview = roomListElementViewModel(roomId1).lastEventViewModel
+        preview.launchIn(backgroundScope)
+        runCurrent()
+        preview.value?.key shouldBe originalEventId.full
+
+        room.update { it.copy(lastEventId = replyEventId, lastRelevantEventId = replyEventId) }
+        delay(200.milliseconds)
+        val reaction =
+            RoomOutboxMessage(
+                roomId1,
+                "reaction",
+                ReactionEventContent(RelatesTo.Annotation(replyEventId, "🎉")),
+                Instant.fromEpochMilliseconds(3),
+            )
+        outbox.value = listOf(flowOf(reaction))
+
+        // Only the original 250 ms debounce has elapsed.
+        delay(100.milliseconds)
+        preview.value?.key shouldBe replyEventId.full
+    }
+
+    private fun prepareReply(): MutableStateFlow<Room> {
+        val room = MutableStateFlow(Room(roomId1, lastEventId = originalEventId, lastRelevantEventId = originalEventId))
+        val original = timelineEvent(originalEventId, Instant.fromEpochMilliseconds(0), "Hello!")
+        val reply =
+            timelineEvent(
+                replyEventId,
+                Instant.fromEpochMilliseconds(2),
+                "Reply",
+                sender = me,
+                replyTo = originalEventId,
+            )
+        every { roomServiceMock.getById(roomId1) } returns room
+        every { roomServiceMock.getTimelineEvent(roomId1, originalEventId) } returns flowOf(original)
+        every { roomServiceMock.getTimelineEvent(roomId1, replyEventId) } returns flowOf(reply)
+        every { roomServiceMock.getTimelineEvents(any(), any(), any(), any()) } returns flowOf(flowOf(original))
+        every { roomServiceMock.getTimelineEventRelations(any(), any(), any()) } returns flowOf(emptyMap())
+        every { userServiceMock.canSendEvent(any(), eventClass = any()) } returns flowOf(true)
+        return room
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -1458,11 +1567,17 @@ class RoomListElementViewModelTest {
         formattedBody: String? = null,
         sender: UserId = user2,
         roomId: RoomId = roomId1,
+        replyTo: EventId? = null,
     ) =
         TimelineEvent(
             event =
                 MessageEvent(
-                    content = RoomMessageEventContent.TextBased.Text(body, formattedBody = formattedBody),
+                    content =
+                        RoomMessageEventContent.TextBased.Text(
+                            body,
+                            formattedBody = formattedBody,
+                            relatesTo = replyTo?.let { RelatesTo.Reply(RelatesTo.ReplyTo(it)) },
+                        ),
                     id = eventId,
                     sender = sender,
                     roomId = roomId,
