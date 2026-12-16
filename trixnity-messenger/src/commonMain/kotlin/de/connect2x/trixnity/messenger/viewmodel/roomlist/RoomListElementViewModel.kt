@@ -53,7 +53,6 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdO
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
-import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.util.isReplacementFor
 import de.connect2x.trixnity.messenger.viewmodel.toUserInfoElement
 import de.connect2x.trixnity.messenger.viewmodel.util.Initials
@@ -527,7 +526,7 @@ open class RoomListElementViewModelImpl(
 
     private suspend fun BaseTimelineElementHolderViewModel.awaitLoading() = coroutineScope {
         launch { sender.filterNotNull().first() }
-        launch { element.filterNotNull().first { it !is TimelineElementViewModel.Empty } }
+        launch { element.filterNotNull().first() }
     }
 
     override val usersTyping: StateFlow<String?> =
