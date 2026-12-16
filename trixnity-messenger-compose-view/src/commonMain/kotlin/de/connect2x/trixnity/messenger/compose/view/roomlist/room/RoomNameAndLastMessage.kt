@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -61,17 +62,19 @@ private fun TypingPreviewOrLastMessage(
         else -> {
             val timelineElementViewSelector = DI.get<TimelineElementViewSelector>()
             val timelineElementHolderViewModel = roomListElementViewModel.lastEventViewModel.collectAsState().value
-            val timelineElementViewModel = timelineElementHolderViewModel?.element?.collectAsState()?.value
-            val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+            key(timelineElementHolderViewModel) {
+                val timelineElementViewModel = timelineElementHolderViewModel?.element?.collectAsState()?.value
+                val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
 
-            Box(Modifier.heightIn(lineHeight, lineHeight * maxLines)) {
-                if (timelineElementViewModel != null) {
-                    timelineElementViewSelector.createPreviewInRoomList(
-                        roomListElementViewModel,
-                        timelineElementHolderViewModel,
-                        timelineElementViewModel,
-                        style,
-                    )
+                Box(Modifier.heightIn(lineHeight, lineHeight * maxLines)) {
+                    if (timelineElementViewModel != null) {
+                        timelineElementViewSelector.createPreviewInRoomList(
+                            roomListElementViewModel,
+                            timelineElementHolderViewModel,
+                            timelineElementViewModel,
+                            style,
+                        )
+                    }
                 }
             }
         }

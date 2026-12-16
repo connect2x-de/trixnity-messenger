@@ -57,6 +57,8 @@ import de.connect2x.trixnity.messenger.eventually
 import de.connect2x.trixnity.messenger.resetMocks
 import de.connect2x.trixnity.messenger.testDispatcher
 import de.connect2x.trixnity.messenger.testMatrixClientViewModelContext
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.message.RoomMessageTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomInviter
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomName
 import de.connect2x.trixnity.messenger.viewmodel.util.RoomPresence
@@ -77,6 +79,7 @@ import io.ktor.http.*
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -91,6 +94,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
@@ -695,6 +699,135 @@ class RoomListElementViewModelTest {
         // Only the original 250 ms debounce has elapsed.
         delay(100.milliseconds)
         preview.value?.key shouldBe replyEventId.full
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `preview keeps its text when a draft moves to the outbox with the same transaction id`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+        prepareReply()
+        val message =
+            RoomOutboxMessage(
+                roomId1,
+                "txn",
+                RoomMessageEventContent.TextBased.Text("Reply"),
+                Instant.fromEpochMilliseconds(2),
+            )
+        val draft = MutableStateFlow<RoomOutboxMessage<*>?>(message.copy(isDraft = true))
+        val outbox = MutableStateFlow<List<Flow<RoomOutboxMessage<*>?>>>(emptyList())
+        every { roomServiceMock.getDraftMessage(roomId1) } returns draft
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+        every { roomServiceMock.getOutbox(roomId1) } returns outbox
+        val preview = roomListElementViewModel(roomId1).lastEventViewModel
+        preview.launchIn(backgroundScope)
+        runCurrent()
+
+        fun text() = (preview.value?.element?.value as? RoomMessageTimelineElementViewModel.TextBased<*>)?.body
+
+        text() shouldBe "Reply"
+        draft.value = null
+        runCurrent()
+        text() shouldBe "Reply"
+        outbox.value = listOf(flowOf(message))
+        runCurrent()
+        text() shouldBe "Reply"
+        delay(300.milliseconds)
+        text() shouldBe "Reply"
+        val holder = preview.value as OutboxElementHolderViewModel
+        holder.isDraft.first { it != null } shouldBe false
+    }
+
+    @Test
+    fun `preview keeps its text when a reply moves from the outbox to the timeline within the debounce window`() =
+        runTest {
+            checkOutboxToTimelinePreview(100.milliseconds)
+        }
+
+    @Test
+    fun `preview keeps its text when a reply moves from the outbox to the timeline after the debounce window`() =
+        runTest {
+            checkOutboxToTimelinePreview(1.seconds)
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun TestScope.checkOutboxToTimelinePreview(syncDelay: Duration) {
+        Dispatchers.setMain(testDispatcher)
+        val room = prepareReply()
+        val message =
+            MutableStateFlow(
+                RoomOutboxMessage(
+                    roomId1,
+                    "txn",
+                    RoomMessageEventContent.TextBased.Text(
+                        "Reply",
+                        relatesTo = RelatesTo.Reply(RelatesTo.ReplyTo(originalEventId)),
+                    ),
+                    Instant.fromEpochMilliseconds(1),
+                )
+            )
+        val outbox = MutableStateFlow(listOf(message))
+        every { roomServiceMock.getOutbox(roomId1) } returns outbox
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+        val preview = roomListElementViewModel(roomId1).lastEventViewModel
+        val visibleTexts = mutableListOf<String?>()
+        backgroundScope.launch {
+            preview
+                .flatMapLatest { it?.element ?: flowOf(null) }
+                .collect { element ->
+                    visibleTexts += (element as? RoomMessageTimelineElementViewModel.TextBased<*>)?.body
+                }
+        }
+        runCurrent()
+        preview.value?.key shouldBe "txn"
+        visibleTexts.last() shouldBe "Reply"
+        visibleTexts.clear()
+
+        message.update { it.copy(sentAt = Instant.fromEpochMilliseconds(2), eventId = replyEventId) }
+        delay(syncDelay)
+
+        room.update { it.copy(lastEventId = replyEventId, lastRelevantEventId = replyEventId) }
+        runCurrent()
+        // The sent entry can remain in the outbox long after the timeline has caught up.
+        delay(300.milliseconds)
+        preview.value?.key shouldBe replyEventId.full
+        outbox.value = emptyList()
+        delay(300.milliseconds)
+        preview.value?.key shouldBe replyEventId.full
+        visibleTexts.distinct() shouldBe listOf("Reply")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a newer timeline event supersedes a sent outbox preview even if sync skips the sent event`() = runTest {
+        Dispatchers.setMain(testDispatcher)
+        val room = prepareReply()
+        val message =
+            MutableStateFlow(
+                RoomOutboxMessage(
+                    roomId1,
+                    "txn",
+                    RoomMessageEventContent.TextBased.Text("Outgoing"),
+                    Instant.fromEpochMilliseconds(1),
+                )
+            )
+        every { roomServiceMock.getOutbox(roomId1) } returns flowOf(listOf(message))
+        every { roomServiceMock.getLastTimelineEvents(any(), any()) } returns flowOf()
+        val preview = roomListElementViewModel(roomId1).lastEventViewModel
+        preview.launchIn(backgroundScope)
+        runCurrent()
+        preview.value?.key shouldBe "txn"
+
+        message.update { it.copy(sentAt = Instant.fromEpochMilliseconds(2), eventId = EventId("\$outgoing")) }
+        delay(300.milliseconds)
+        preview.value?.key shouldBe "txn"
+        room.update { it.copy(lastEventId = replyEventId, lastRelevantEventId = replyEventId) }
+        delay(300.milliseconds)
+        preview.value?.key shouldBe replyEventId.full
+
+        // Reverting the relevant event must not bring back the old outbox preview.
+        room.update { it.copy(lastRelevantEventId = originalEventId) }
+        delay(300.milliseconds)
+        preview.value?.key shouldBe originalEventId.full
     }
 
     private fun prepareReply(): MutableStateFlow<Room> {
