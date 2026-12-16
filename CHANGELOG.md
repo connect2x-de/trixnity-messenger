@@ -17,6 +17,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
+- SDK: fixed race condition in last message computation
+
 ### Security
 
 ## 4.13.0

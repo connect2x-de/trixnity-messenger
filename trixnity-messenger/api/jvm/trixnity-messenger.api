@@ -668,14 +668,18 @@ public final class de/connect2x/trixnity/messenger/MatrixMessengerConfiguration$
 	public final fun getForceCrossSigning ()Z
 	public fun hashCode ()I
 	public final fun setEnableAudioRecorder (Z)V
+	public final fun setEnableHistoricRoomKeySharing (Z)V
 	public final fun setEnableMediaPlayer (Z)V
 	public final fun setEnableMessageDrafts (Z)V
 	public final fun setEnableNewAccountWizard (Z)V
 	public final fun setEnableNewSearch (Z)V
 	public final fun setEnablePdfReader (Z)V
 	public final fun setEnablePowerlevelEventConfigurationInRoomSettings (Z)V
+	public final fun setEnableRoom3ForNewAccountsOnWeb (Z)V
 	public final fun setEnableSpaces (Z)V
 	public final fun setEnableStickers (Z)V
+	public final fun setEnableVideoCalls (Z)V
+	public final fun setForceCrossSigning (Z)V
 	public fun toString ()Ljava/lang/String;
 }
 

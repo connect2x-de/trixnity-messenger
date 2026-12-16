@@ -17,6 +17,7 @@ import de.connect2x.trixnity.client.store.sender
 import de.connect2x.trixnity.client.user
 import de.connect2x.trixnity.clientserverapi.client.SyncState
 import de.connect2x.trixnity.core.MSC4143
+import de.connect2x.trixnity.core.model.EventId
 import de.connect2x.trixnity.core.model.RoomId
 import de.connect2x.trixnity.core.model.UserId
 import de.connect2x.trixnity.core.model.events.m.MarkedUnreadEventContent
@@ -50,6 +51,7 @@ import de.connect2x.trixnity.messenger.viewmodel.i18n
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.BaseTimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.EventIdOrTransactionId.Companion.EventIdOrTransactionId
+import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.OutboxElementHolderViewModelFactory
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModelFactory
@@ -178,6 +180,10 @@ open class RoomListElementViewModelImpl(
 
     private val roomFlow =
         matrixClient.room.getById(roomId).filterNotNull().shareIn(coroutineScope, WhileSubscribed(), 1)
+
+    private data class PendingSend(val transactionId: String, val previousEventId: EventId?)
+
+    private var pendingSend: PendingSend? = null
 
     override val accountColor: StateFlow<Long?> =
         get<MatrixMessengerSettingsHolder>()
@@ -360,6 +366,7 @@ open class RoomListElementViewModelImpl(
     private data class BaseTimelineElementHolderViewModelWrapper(
         val viewModel: BaseTimelineElementHolderViewModel,
         val lifecycle: LifecycleRegistry,
+        val outboxMessage: MutableStateFlow<RoomOutboxMessage<*>>?,
     )
 
     private var elementCache: Pair<EventIdOrTransactionId, BaseTimelineElementHolderViewModelWrapper>? = null
@@ -369,25 +376,7 @@ open class RoomListElementViewModelImpl(
             .transformLatest { draftEvent ->
                 if (draftEvent != null) {
                     log.trace { "Replacing last event of room $roomId with draft ($draftEvent)" }
-                    val eventIdOrTransactionId = EventIdOrTransactionId(draftEvent.transactionId)
-
-                    createAndEmitViewModelForEvent(eventIdOrTransactionId) { context ->
-                        val formattedDate = formatDate(draftEvent.createdAt.toLocalDateTime(timeZone))
-                        val formattedTime = formatTime(draftEvent.createdAt.toLocalDateTime(timeZone))
-
-                        outboxElementViewModelFactorySelector.create(
-                            viewModelContext = context,
-                            key = draftEvent.transactionId,
-                            outboxMessageFlow = draftEventFlow,
-                            roomId = roomId,
-                            transactionId = draftEvent.transactionId,
-                            formattedDate = formattedDate,
-                            formattedTime = formattedTime,
-                            onOpenMention = { _, _ -> },
-                            jumpTo = { _, _ -> },
-                            ignoreReplacedEvents = false,
-                        )
-                    }
+                    emitOutboxPreview(draftEvent)
                 } else {
 
                     combine(outboxFlow, lastRelevantTimelineEventFlowFlow) { outboxEvents, lastRelevantTimelineEventFlow
@@ -414,36 +403,28 @@ open class RoomListElementViewModelImpl(
                                                 isRelevantEvent || replacesLastEvent
                                             }
                                         }
-                                        .map { if (it?.sentAt == null) it else null }
+                                        .map { message ->
+                                            message?.takeIf {
+                                                it.sentAt == null ||
+                                                    awaitingSync(it, lastRelevantTimelineEvent?.eventId)
+                                            }
+                                        }
                                         .distinctUntilChanged()
                             lastRelevantOutboxEventFlow.collect { lastRelevantOutboxEvent ->
                                 if (lastRelevantOutboxEvent != null) {
                                     log.trace {
                                         "Replacing last event of room $roomId with event from outbox ($lastRelevantOutboxEvent)"
                                     }
-                                    val eventIdOrTransactionId =
-                                        EventIdOrTransactionId(lastRelevantOutboxEvent.transactionId)
-
-                                    createAndEmitViewModelForEvent(eventIdOrTransactionId) { context ->
-                                        val formattedDate =
-                                            formatDate(lastRelevantOutboxEvent.createdAt.toLocalDateTime(timeZone))
-                                        val formattedTime =
-                                            formatTime(lastRelevantOutboxEvent.createdAt.toLocalDateTime(timeZone))
-
-                                        outboxElementViewModelFactorySelector.create(
-                                            viewModelContext = context,
-                                            key = lastRelevantOutboxEvent.transactionId,
-                                            outboxMessageFlow = lastRelevantOutboxEventFlow,
-                                            roomId = roomId,
-                                            transactionId = lastRelevantOutboxEvent.transactionId,
-                                            formattedDate = formattedDate,
-                                            formattedTime = formattedTime,
-                                            onOpenMention = { _, _ -> },
-                                            jumpTo = { _, _ -> },
-                                            ignoreReplacedEvents = false,
-                                        )
+                                    if (pendingSend?.transactionId != lastRelevantOutboxEvent.transactionId) {
+                                        pendingSend =
+                                            PendingSend(
+                                                lastRelevantOutboxEvent.transactionId,
+                                                lastRelevantTimelineEvent?.eventId,
+                                            )
                                     }
+                                    emitOutboxPreview(lastRelevantOutboxEvent)
                                 } else {
+                                    pendingSend = null
                                     if (lastRelevantTimelineEvent != null) {
                                         log.trace {
                                             "Replacing last event of room $roomId with event from timeline ($lastRelevantTimelineEvent)"
@@ -500,16 +481,68 @@ open class RoomListElementViewModelImpl(
                         }
                 }
             }
+            .distinctUntilChanged()
             .debounceAfterFirst(
                 250.milliseconds
             ) // Wait a few moments for the timeline to catch up with sent outbox events
             .stateIn(coroutineScope, WhileSubscribed(), null)
 
+    // A send response can precede sync. Keep only the pending preview while the timeline is unchanged.
+    private fun awaitingSync(message: RoomOutboxMessage<*>, timelineEventId: EventId?): Boolean {
+        val pending = pendingSend ?: return false
+        return pending.transactionId == message.transactionId &&
+            pending.previousEventId == timelineEventId &&
+            message.eventId != timelineEventId &&
+            message.content.relatesTo !is RelatesTo.Replace
+    }
+
+    private suspend fun FlowCollector<BaseTimelineElementHolderViewModel>.emitOutboxPreview(
+        message: RoomOutboxMessage<*>
+    ) {
+        // Drafts keep their transaction ID when sent. Keep the last content visible until the next preview is ready.
+        val key = EventIdOrTransactionId(message.transactionId)
+        val content =
+            elementCache?.takeIf { it.first == key }?.second?.outboxMessage
+                ?: MutableStateFlow<RoomOutboxMessage<*>>(message)
+        content.value = message
+        createAndEmitViewModelForEvent(key, content) { context ->
+            val createdAt = message.createdAt.toLocalDateTime(timeZone)
+            outboxElementViewModelFactorySelector.create(
+                viewModelContext = context,
+                key = message.transactionId,
+                outboxMessageFlow = content,
+                roomId = roomId,
+                transactionId = message.transactionId,
+                formattedDate = formatDate(createdAt),
+                formattedTime = formatTime(createdAt),
+                onOpenMention = { _, _ -> },
+                jumpTo = { _, _ -> },
+                ignoreReplacedEvents = false,
+            )
+        }
+    }
+
     private suspend fun FlowCollector<BaseTimelineElementHolderViewModel>.createAndEmitViewModelForEvent(
         cacheKey: EventIdOrTransactionId,
+        outboxMessage: MutableStateFlow<RoomOutboxMessage<*>>? = null,
         builder: (MatrixClientViewModelContext) -> BaseTimelineElementHolderViewModel,
     ) {
-        if (elementCache?.first == cacheKey) return
+        // A previous collection may have been cancelled while loading or debouncing this event.
+        val viewModel = getOrCreateViewModel(cacheKey, outboxMessage, builder)
+        viewModel.awaitLoading()
+        emit(viewModel)
+    }
+
+    private fun getOrCreateViewModel(
+        cacheKey: EventIdOrTransactionId,
+        outboxMessage: MutableStateFlow<RoomOutboxMessage<*>>?,
+        builder: (MatrixClientViewModelContext) -> BaseTimelineElementHolderViewModel,
+    ): BaseTimelineElementHolderViewModel {
+        elementCache
+            ?.takeIf { it.first == cacheKey }
+            ?.let {
+                return it.second.viewModel
+            }
         elementCache?.second?.lifecycle?.destroy()
         val lifecycle = LifecycleRegistry()
         lifecycle.start()
@@ -519,12 +552,12 @@ open class RoomListElementViewModelImpl(
                 lifecycle,
             )
         val viewModel = builder(context)
-        elementCache = cacheKey to BaseTimelineElementHolderViewModelWrapper(viewModel, lifecycle)
-        viewModel.awaitLoading()
-        emit(viewModel)
+        elementCache = cacheKey to BaseTimelineElementHolderViewModelWrapper(viewModel, lifecycle, outboxMessage)
+        return viewModel
     }
 
     private suspend fun BaseTimelineElementHolderViewModel.awaitLoading() = coroutineScope {
+        if (this@awaitLoading is OutboxElementHolderViewModel) launch { isDraft.filterNotNull().first() }
         launch { sender.filterNotNull().first() }
         launch { element.filterNotNull().first() }
     }
