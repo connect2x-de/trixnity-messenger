@@ -17,8 +17,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 
-- SDK: fixed race condition in last message computation
-
 ### Security
 
 ## 4.13.0
@@ -57,6 +55,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - UI: Room list items no longer cut of at the bottom when using different display/font size configurations
 - SDK: A message from another user while another message is in the outbox no longer leads to inconsistent room list
   previews
+- SDK: fixed race condition in last message computation
 
 ### Security
 
