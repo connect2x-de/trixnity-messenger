@@ -9,10 +9,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## 4.13.0
+
+### Added
+
 - SDK,UI: Support selecting and switching cameras during calls
 - SDK: Add feature flag `forceCrossSigning` to enforce bootstrapping or verifying an account upon login; disable by
-  setting
-  `features.forceCrossSigning = false`
+  setting `features.forceCrossSigning = false`
 
 ### Changed
 
@@ -24,10 +37,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   handling self verification if enforced
 - SDK, UI: Replaced the initial sync loading panel with a new setup step (the old panel is still shown if the setup is
   disabled)
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
