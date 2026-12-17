@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,7 +55,7 @@ class MatrixClientInitializationFailureViewImpl : MatrixClientInitializationFail
         val initializationException = matrixClientInitializationFailureViewModel.initializationException
         val scroll = rememberScrollState()
 
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 Modifier.align(Alignment.Center)
                     .clip(RoundedCornerShape(8.dp))

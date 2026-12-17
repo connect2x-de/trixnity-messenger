@@ -11,6 +11,8 @@ import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorDialog
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.search.user.SearchUsers
@@ -31,12 +33,14 @@ class AddMembersToRoomNewSearchViewImpl : AddMembersToRoomView {
             val errorCause by addMembersViewModel.errorCause.collectAsState()
 
             Box(Modifier.fillMaxSize()) {
-                Column {
+                Column(Modifier.safeDrawingBottomPadding()) {
                     Header(addMembersViewModel::back, i18n.addMembers())
-                    SearchUsers(addMembersViewModel.userSearchViewModel, { addMembersViewModel.onUserClick(it) }) {
-                        UndecryptableHistoryInfo(addMembersViewModel)
-                        UsersInGroup(addMembersViewModel.groupUsersNewSearch) {
-                            addMembersViewModel.removeUserFromGroup(it)
+                    Column(Modifier.safeDrawingHorizontalPadding()) {
+                        SearchUsers(addMembersViewModel.userSearchViewModel, { addMembersViewModel.onUserClick(it) }) {
+                            UndecryptableHistoryInfo(addMembersViewModel)
+                            UsersInGroup(addMembersViewModel.groupUsersNewSearch) {
+                                addMembersViewModel.removeUserFromGroup(it)
+                            }
                         }
                     }
                 }

@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedListItemButton
@@ -45,17 +47,19 @@ class AppInfoViewImpl : AppInfoView {
         val showLicenses = appInfoViewModel.showLicenses.collectAsState().value
 
         Box(Modifier.fillMaxSize()) {
-            Column {
+            Column(Modifier.safeDrawingBottomPadding()) {
                 Header(
                     appInfoViewModel::close,
                     i18n.accountAboutTheApp(DI.get<MatrixMessengerConfiguration>().appName).capitalize(Locale.current),
                 )
-                AppInfoVersion(appInfoViewModel)
-                PrivacyLink(appInfoViewModel)
-                ImprintLink(appInfoViewModel)
-                LicensesLink(appInfoViewModel)
-                Spacer(Modifier.weight(1F))
-                PlatformAppInfo()
+                Column(Modifier.safeDrawingHorizontalPadding().weight(1f)) {
+                    AppInfoVersion(appInfoViewModel)
+                    PrivacyLink(appInfoViewModel)
+                    ImprintLink(appInfoViewModel)
+                    LicensesLink(appInfoViewModel)
+                    Spacer(Modifier.weight(1F))
+                    PlatformAppInfo()
+                }
             }
         }
 

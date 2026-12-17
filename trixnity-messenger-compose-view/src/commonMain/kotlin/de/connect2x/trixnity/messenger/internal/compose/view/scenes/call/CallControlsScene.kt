@@ -2,6 +2,7 @@ package de.connect2x.trixnity.messenger.internal.compose.view.scenes.call
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import androidx.navigation3.scene.Scene
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerCallApi
 import de.connect2x.trixnity.messenger.call.CallSession
 import de.connect2x.trixnity.messenger.call.CallTarget
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.consumeSafeDrawingInsets
 import de.connect2x.trixnity.messenger.compose.view.room.call.CallControlsView
 import de.connect2x.trixnity.messenger.internal.compose.view.scenes.singlepane.SinglePaneScene
 import de.connect2x.trixnity.messenger.internal.compose.view.scenes.threepane.ThreePaneScene
@@ -59,16 +61,15 @@ internal data class CallControlsScene<T : Any>(
     override val content: @Composable () -> Unit = {
         val session by controls.collectAsState()
         val routes by navigation.routes.collectAsState()
-        val target = session?.target
-        val compactControls: @Composable () -> Unit = {
-            if (showCompactControls(target, routes.lastOrNull(), paneScene.entries)) {
-                view.create(viewModel)
-            }
+        val controlsState by viewModel.state.collectAsState()
+        val controlsEnabled: () -> Boolean = {
+            controlsState != null && showCompactControls(session?.target, routes.lastOrNull(), paneScene.entries)
         }
+        val compactControls: @Composable () -> Unit = { view.create(viewModel) }
         when (paneScene) {
             is TwoPaneScene ->
                 TwoPaneScene(
-                        leftEntry = paneScene.entries.first().withCallControls(compactControls),
+                        leftEntry = paneScene.entries.first().withCallControls(controlsEnabled, compactControls),
                         rightEntry = paneScene.entries.getOrNull(1),
                         previousEntries = paneScene.previousEntries,
                         emptyPlaceholder = emptyPlaceholder,
@@ -76,28 +77,45 @@ internal data class CallControlsScene<T : Any>(
                     .content()
             is ThreePaneScene ->
                 ThreePaneScene(
-                        leftEntry = paneScene.entries[0].withCallControls(compactControls),
+                        leftEntry = paneScene.entries[0].withCallControls(controlsEnabled, compactControls),
                         middleEntry = paneScene.entries[1],
                         rightEntry = paneScene.entries[2],
                         previousEntries = paneScene.previousEntries,
                     )
                     .content()
-            is SinglePaneScene -> CallControlsPane(compactControls) { paneScene.content() }
+            is SinglePaneScene -> CallControlsPane(controlsEnabled, compactControls) { paneScene.content() }
             else -> paneScene.content()
         }
     }
 }
 
 @TrixnityMessengerCallApi
-private fun <T : Any> NavEntry<T>.withCallControls(controls: @Composable () -> Unit): NavEntry<T> {
-    return NavEntry(navEntry = this) { CallControlsPane(controls) { Content() } }
+private fun <T : Any> NavEntry<T>.withCallControls(
+    controlsEnabled: () -> Boolean,
+    controls: @Composable () -> Unit,
+): NavEntry<T> {
+    return NavEntry(navEntry = this) { CallControlsPane(controlsEnabled, controls) { Content() } }
 }
 
 @Composable
 @TrixnityMessengerCallApi
-private fun CallControlsPane(controls: @Composable () -> Unit, content: @Composable () -> Unit) {
+private fun CallControlsPane(
+    controlsEnabled: () -> Boolean,
+    controls: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val showControls = controlsEnabled()
+
     Column(Modifier.fillMaxSize()) {
-        controls()
-        Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+        if (showControls) {
+            controls()
+        }
+        Box(
+            Modifier.weight(1f)
+                .fillMaxWidth()
+                .then(if (showControls) Modifier.consumeSafeDrawingInsets(WindowInsetsSides.Top) else Modifier)
+        ) {
+            content()
+        }
     }
 }

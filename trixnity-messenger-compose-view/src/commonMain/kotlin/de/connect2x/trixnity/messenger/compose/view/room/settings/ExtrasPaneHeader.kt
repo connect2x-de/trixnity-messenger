@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorView
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.HeaderBackButtonType
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 
 @Composable
 fun ExtrasPaneHeader(
@@ -23,7 +24,7 @@ fun ExtrasPaneHeader(
         Column {
             Header(onBack, title, backButtonType = backButtonType, additionalButtons = additionalButtons)
             if (error != null) ErrorView(error)
-            content()
+            Column(Modifier.safeDrawingHorizontalPadding(), content = content)
         }
     }
 }

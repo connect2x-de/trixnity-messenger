@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -45,7 +46,7 @@ class JoinRoomActionViewImpl : JoinRoomActionView {
         val error = viewModel.error.collectAsState().value
         val isLoading = viewModel.isLoading.collectAsState().value
         val i18n = DI.current.get<I18nView>()
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.align(Alignment.Center)) {
                 when (action) {
                     is JoinRoomActionViewModel.JoinRoomAction.Private -> {

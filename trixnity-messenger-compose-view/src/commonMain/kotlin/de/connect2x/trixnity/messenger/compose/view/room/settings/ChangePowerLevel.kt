@@ -37,6 +37,7 @@ import de.connect2x.trixnity.messenger.compose.view.collectAsTextFieldValueState
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.SmallSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -75,7 +76,7 @@ class ChangePowerLevelViewImpl : ChangePowerLevelView {
 
         ErrorModal(model)
 
-        Column {
+        Column(Modifier.safeDrawingBottomPadding()) {
             Header(onBack = model::back, title = i18n.changePowerLevelHeader())
 
             AdaptiveDialogScrollContent {

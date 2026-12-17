@@ -20,6 +20,8 @@ import de.connect2x.trixnity.messenger.compose.view.collectAsTextFieldValueState
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorDialog
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.VerySmallSpacer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.search.user.SearchUsers
@@ -43,6 +45,7 @@ class CreateNewGroupNewSearchViewImpl : CreateNewGroupView {
 
             Box(Modifier.fillMaxSize()) {
                 Column(
+                    modifier = Modifier.safeDrawingBottomPadding(),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -56,21 +59,24 @@ class CreateNewGroupNewSearchViewImpl : CreateNewGroupView {
                             MaterialTheme.components.linearProgressIndicator,
                         )
                     }
-                    SearchUsers(
-                        createNewGroupViewModel.userSearchViewModel,
-                        { createNewGroupViewModel.onUserClick(it) },
-                    ) {
-                        val optionalRoomName = createNewGroupViewModel.optionalRoomName.collectAsTextFieldValueState()
-                        val optionalRoomTopic =
-                            createNewGroupViewModel.optionalGroupTopic.collectAsTextFieldValueState()
-                        CreateNewGroupOptions(createNewGroupViewModel)
-                        VerySmallSpacer()
-                        OptionalRoomNameInput(optionalRoomName)
-                        VerySmallSpacer()
-                        OptionalRoomTopicInput(optionalRoomTopic)
-                        VerySmallSpacer()
-                        UsersInGroup(createNewGroupViewModel.groupUsersNewSearch) {
-                            createNewGroupViewModel.removeUserFromGroup(it)
+                    Column(Modifier.safeDrawingHorizontalPadding()) {
+                        SearchUsers(
+                            createNewGroupViewModel.userSearchViewModel,
+                            { createNewGroupViewModel.onUserClick(it) },
+                        ) {
+                            val optionalRoomName =
+                                createNewGroupViewModel.optionalRoomName.collectAsTextFieldValueState()
+                            val optionalRoomTopic =
+                                createNewGroupViewModel.optionalGroupTopic.collectAsTextFieldValueState()
+                            CreateNewGroupOptions(createNewGroupViewModel)
+                            VerySmallSpacer()
+                            OptionalRoomNameInput(optionalRoomName)
+                            VerySmallSpacer()
+                            OptionalRoomTopicInput(optionalRoomTopic)
+                            VerySmallSpacer()
+                            UsersInGroup(createNewGroupViewModel.groupUsersNewSearch) {
+                                createNewGroupViewModel.removeUserFromGroup(it)
+                            }
                         }
                     }
                 }

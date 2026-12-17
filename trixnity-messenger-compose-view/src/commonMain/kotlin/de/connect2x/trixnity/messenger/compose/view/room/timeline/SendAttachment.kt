@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorView
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.files.rememberImageBitmapOrNull
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
@@ -59,7 +61,7 @@ class SendAttachmentViewImpl : SendAttachmentView {
         val fileContent = sendAttachmentViewModel.previewFileContent.collectAsState().value
         val messengerConfiguration = DI.get<MatrixMessengerConfiguration>()
 
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().safeDrawingHorizontalPadding().safeDrawingBottomPadding()) {
             SendAttachmentTitle(sendAttachmentViewModel)
             if (error != null) {
                 ErrorView(error)

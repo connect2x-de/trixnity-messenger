@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +52,7 @@ class SyncOverlayViewImpl : SyncOverlayView {
         val accountSyncStates by syncViewModel.accountSyncStates.collectAsState()
 
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.tertiaryContainer).clickable {}) {
-            Box(Modifier.align(Alignment.Center).padding(20.dp)) {
+            Box(Modifier.align(Alignment.Center).safeDrawingPadding().padding(20.dp)) {
                 Box(
                     Modifier.align(Alignment.Center)
                         .clip(RoundedCornerShape(8.dp))

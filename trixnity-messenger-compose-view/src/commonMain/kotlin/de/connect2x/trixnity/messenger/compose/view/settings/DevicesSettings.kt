@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,6 +52,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.icons.VerifiedIcon
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.focusHighlighting
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusItem
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -86,8 +89,8 @@ class DeviceSettingsViewImpl : DeviceSettingsView {
         Column(Modifier.fillMaxSize()) {
             Header(deviceSettingsViewModel::back, i18n.devicesTitle().capitalize(Locale.current))
 
-            Box {
-                Column(Modifier.padding(10.dp).verticalScroll(scroll)) {
+            Box(Modifier.safeDrawingHorizontalPadding()) {
+                Column(Modifier.imePadding().verticalScroll(scroll).safeDrawingBottomPadding().padding(10.dp)) {
                     notificationSettings.map { deviceSettingsSingleAccount ->
                         DeviceSettingsSingleAccount(deviceSettingsSingleAccount)
                     }

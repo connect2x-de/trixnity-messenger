@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Group
@@ -22,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.MatrixMessengerConfiguration
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedListItemButton
@@ -44,7 +49,12 @@ class UserSettingsViewImpl : UserSettingsView {
         Box(Modifier.fillMaxSize()) {
             Column {
                 Header(userSettingsViewModel::closeUserSettings, i18n.commonSettings().capitalize(Locale.current))
-                Column {
+                Column(
+                    Modifier.safeDrawingHorizontalPadding()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .safeDrawingBottomPadding()
+                ) {
                     AccountsInfoButton(userSettingsViewModel)
                     NotificationsSettingsButton(userSettingsViewModel)
                     AppearanceSettingsButton(userSettingsViewModel)

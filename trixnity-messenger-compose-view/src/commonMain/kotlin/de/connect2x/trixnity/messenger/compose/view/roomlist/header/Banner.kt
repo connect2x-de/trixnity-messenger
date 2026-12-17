@@ -6,6 +6,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
 import de.connect2x.trixnity.messenger.compose.view.collectAsTextFieldValueState
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.thenNullable
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
@@ -68,7 +70,9 @@ fun Banner(
     }
 
     AnimatedVisibility(visible, enter = expandVertically(), exit = shrinkVertically()) {
-        ThemedSurface(style = style, modifier = Modifier.fillMaxWidth().thenNullable(modifier)) { content() }
+        ThemedSurface(style = style, modifier = Modifier.fillMaxWidth().thenNullable(modifier)) {
+            Box(Modifier.safeDrawingHorizontalPadding()) { content() }
+        }
     }
 }
 

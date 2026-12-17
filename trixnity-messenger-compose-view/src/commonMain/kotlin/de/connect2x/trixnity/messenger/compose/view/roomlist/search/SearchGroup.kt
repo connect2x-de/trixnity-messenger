@@ -39,6 +39,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusItem
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -73,7 +75,7 @@ class SearchGroupViewImpl : SearchGroupView {
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             Box {
-                Column {
+                Column(Modifier.safeDrawingBottomPadding()) {
                     Header(searchGroupViewModel::back, i18n.searchGroupTitle())
                     SearchGroupSearchBar(searchGroupViewModel)
                     Spacer(Modifier.size(10.dp))
@@ -126,7 +128,7 @@ fun SearchGroupSearchBar(searchGroupViewModel: SearchGroupViewModel) {
     OutlinedTextField(
         searchTerm,
         { searchTerm = it },
-        modifier = Modifier.fillMaxWidth().padding(10.dp).inputFocusNavigation(),
+        modifier = Modifier.fillMaxWidth().safeDrawingHorizontalPadding().padding(10.dp).inputFocusNavigation(),
         label = { Text(i18n.searchGroupSearch()) },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
     )
@@ -144,7 +146,7 @@ fun SearchGroupResults(
 
     val i18n = DI.get<I18nView>()
 
-    Column(Modifier.fillMaxSize(), Arrangement.Top) {
+    Column(Modifier.fillMaxSize().safeDrawingHorizontalPadding(), Arrangement.Top) {
         error?.let { ErrorView(it) }
 
         if (groupSearchInProgress) {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +26,8 @@ import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorView
 import de.connect2x.trixnity.messenger.compose.view.common.FilePickerType
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.files.LoadFileDialog
 import de.connect2x.trixnity.messenger.compose.view.files.filterFilePickerOptionsByAvailability
 import de.connect2x.trixnity.messenger.compose.view.get
@@ -69,8 +72,8 @@ fun AccountsOverview(accountsViewModel: AccountsViewModel) {
             error?.let { ErrorView(it) }
 
             Box {
-                Box {
-                    Column(Modifier.padding(10.dp).verticalScroll(scroll)) {
+                Box(Modifier.safeDrawingHorizontalPadding()) {
+                    Column(Modifier.imePadding().verticalScroll(scroll).safeDrawingBottomPadding().padding(10.dp)) {
                         accountSingleViewModels.forEach { accountSingleViewModel ->
                             AccountSingleSettings(accountSingleViewModel, accountsViewModel)
                         }
@@ -78,7 +81,11 @@ fun AccountsOverview(accountsViewModel: AccountsViewModel) {
                         Spacer(Modifier.height(MaterialTheme.components.floatingActionButton.size + 2 * 20.dp))
                     }
                     VerticalScrollbar(Modifier.align(Alignment.CenterEnd).fillMaxHeight(), scroll)
-                    Box(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp)) {
+                    Box(
+                        Modifier.align(Alignment.BottomEnd)
+                            .safeDrawingBottomPadding()
+                            .padding(end = 20.dp, bottom = 20.dp)
+                    ) {
                         ThemedFloatingActionButton(
                             expanded = true,
                             onClick = { accountsViewModel.createNewAccount() },

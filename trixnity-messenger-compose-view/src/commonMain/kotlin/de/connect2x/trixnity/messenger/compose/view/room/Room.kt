@@ -3,6 +3,7 @@ package de.connect2x.trixnity.messenger.compose.view.room
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.TWO_PANE_THRESHOLD
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.consumeSafeDrawingInsets
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.room.settings.ExtrasPaneContentSwitch
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.RoomContentSwitch
@@ -62,7 +64,14 @@ class RoomViewImpl : RoomView {
 
                 // Timeline Column
                 if (!isExtrasShown || !isSinglePane)
-                    Box(modifier = Modifier.weight(if (isSinglePane) 1F else TIMELINE_WEIGHT)) {
+                    Box(
+                        modifier =
+                            Modifier.weight(if (isSinglePane) 1F else TIMELINE_WEIGHT)
+                                .then(
+                                    if (isSinglePane || !isExtrasShown) Modifier
+                                    else Modifier.consumeSafeDrawingInsets(WindowInsetsSides.End)
+                                )
+                    ) {
                         RoomContentSwitch(roomViewModel.timelineStack, !isSettingsShown, !isExtrasShown)
                     }
 
@@ -73,7 +82,12 @@ class RoomViewImpl : RoomView {
                 if (isExtrasShown) {
                     ThemedSurface(
                         style = MaterialTheme.components.details,
-                        modifier = Modifier.weight(if (isSinglePane) 1F else SETTINGS_WEIGHT),
+                        modifier =
+                            Modifier.weight(if (isSinglePane) 1F else SETTINGS_WEIGHT)
+                                .then(
+                                    if (isSinglePane) Modifier
+                                    else Modifier.consumeSafeDrawingInsets(WindowInsetsSides.Start)
+                                ),
                     ) {
                         ExtrasPaneContentSwitch(roomViewModel.extrasStack, isSinglePane)
                     }

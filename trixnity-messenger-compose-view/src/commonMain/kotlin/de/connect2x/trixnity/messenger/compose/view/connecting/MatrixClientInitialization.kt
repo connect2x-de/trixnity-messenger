@@ -3,6 +3,7 @@ package de.connect2x.trixnity.messenger.compose.view.connecting
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +29,7 @@ class MatrixClientInitializationViewImpl : MatrixClientInitializationView {
     @Composable
     override fun create(matrixClientInitializationViewModel: MatrixClientInitializationViewModel) {
         val currentState = matrixClientInitializationViewModel.currentState.collectAsState()
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(Modifier.align(Alignment.Center)) {
                 ThemedProgressIndicator(
                     Modifier.align(Alignment.CenterHorizontally),

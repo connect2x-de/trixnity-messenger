@@ -9,10 +9,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 
 @Composable
 fun ErrorView(errorMessage: String) {
     Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.error)) {
-        Text(errorMessage, Modifier.fillMaxWidth().padding(20.dp), color = MaterialTheme.colorScheme.onError)
+        Text(
+            errorMessage,
+            Modifier.fillMaxWidth().safeDrawingHorizontalPadding().padding(20.dp),
+            color = MaterialTheme.colorScheme.onError,
+        )
     }
 }

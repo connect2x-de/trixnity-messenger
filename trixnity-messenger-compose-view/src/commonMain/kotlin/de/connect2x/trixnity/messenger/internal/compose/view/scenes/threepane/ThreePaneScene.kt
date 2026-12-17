@@ -3,6 +3,7 @@ package de.connect2x.trixnity.messenger.internal.compose.view.scenes.threepane
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.navigation3.scene.Scene
 import de.connect2x.trixnity.messenger.abi.TrixnityMessengerPrivateApi
 import de.connect2x.trixnity.messenger.compose.view.ROOM_LIST_WEIGHT
 import de.connect2x.trixnity.messenger.compose.view.ROOM_WEIGHT
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.consumeSafeDrawingInsets
 import de.connect2x.trixnity.messenger.compose.view.room.SETTINGS_WEIGHT
 import de.connect2x.trixnity.messenger.compose.view.room.TIMELINE_WEIGHT
 import de.connect2x.trixnity.messenger.compose.view.root.IsSinglePane
@@ -72,7 +74,12 @@ private data class ThreePaneSceneImpl<T : Any>(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(modifier = Modifier.weight(ROOM_LIST_WEIGHT).fillMaxHeight()) {
+                Box(
+                    modifier =
+                        Modifier.weight(ROOM_LIST_WEIGHT)
+                            .fillMaxHeight()
+                            .consumeSafeDrawingInsets(WindowInsetsSides.End)
+                ) {
                     key(leftEntry.contentKey) { leftEntry.Content() }
                 }
 
@@ -83,13 +90,23 @@ private data class ThreePaneSceneImpl<T : Any>(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(modifier = Modifier.weight(TIMELINE_WEIGHT).fillMaxHeight()) {
+                    Box(
+                        modifier =
+                            Modifier.weight(TIMELINE_WEIGHT)
+                                .fillMaxHeight()
+                                .consumeSafeDrawingInsets(WindowInsetsSides.Horizontal)
+                    ) {
                         key(middleEntry.contentKey) { middleEntry.Content() }
                     }
 
                     ThemedVerticalDivider(modifier = Modifier.fillMaxHeight())
 
-                    Box(modifier = Modifier.weight(SETTINGS_WEIGHT).fillMaxHeight()) {
+                    Box(
+                        modifier =
+                            Modifier.weight(SETTINGS_WEIGHT)
+                                .fillMaxHeight()
+                                .consumeSafeDrawingInsets(WindowInsetsSides.Start)
+                    ) {
                         key(rightEntry.contentKey) { rightEntry.Content() }
                     }
                 }

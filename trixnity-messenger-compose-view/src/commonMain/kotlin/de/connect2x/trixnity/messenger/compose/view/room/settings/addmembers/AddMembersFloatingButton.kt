@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedFloatingActionButton
@@ -25,7 +27,12 @@ fun BoxScope.AddMembersFloatingButton(addMembersViewModel: AddMembersViewModel) 
     val canAddMembers by addMembersViewModel.canAddMembers.collectAsState()
 
     if (canAddMembers) {
-        Box(Modifier.align(Alignment.BottomEnd).padding(bottom = 20.dp, end = 20.dp)) {
+        Box(
+            Modifier.align(Alignment.BottomEnd)
+                .safeDrawingHorizontalPadding()
+                .safeDrawingBottomPadding()
+                .padding(bottom = 20.dp, end = 20.dp)
+        ) {
             ThemedFloatingActionButton(
                 expanded = true,
                 onClick = { addMembersViewModel.addMembers() },

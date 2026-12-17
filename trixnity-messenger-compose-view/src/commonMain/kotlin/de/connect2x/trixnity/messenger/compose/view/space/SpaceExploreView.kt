@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.LoadingSpinner
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.BottomSafeDrawingSpacer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.root.IsSinglePane
@@ -70,7 +74,7 @@ internal fun SpaceExploreView(viewModel: SpaceExploreViewModel) {
                     Icon(Icons.Default.Settings, i18n.spacesSettings())
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().safeDrawingHorizontalPadding()) {
                 if (invitation != null) SpaceInvitation(viewModel, invitation) else SpaceExploreRooms(viewModel, state)
             }
         }
@@ -87,6 +91,7 @@ private fun SpaceInvitation(viewModel: SpaceContentViewModel, invitation: SpaceB
                 Modifier.widthIn(max = 480.dp)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
+                    .safeDrawingBottomPadding()
                     .padding(vertical = spacing.middle),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.middle),
@@ -124,7 +129,7 @@ private fun SpaceExploreRooms(viewModel: SpaceContentViewModel, state: SpaceCont
             val (subspaces, rooms) = filtered.partition { it.isSpace }
             val listState = rememberLazyListState()
             Box(Modifier.fillMaxSize()) {
-                LazyColumn(state = listState) {
+                LazyColumn(Modifier.imePadding(), state = listState) {
                     item {
                         Column(
                             Modifier.fillMaxWidth().padding(spacing.middle),
@@ -175,6 +180,7 @@ private fun SpaceExploreRooms(viewModel: SpaceContentViewModel, state: SpaceCont
                             }
                         }
                     }
+                    item { BottomSafeDrawingSpacer() }
                 }
                 VerticalScrollbar(Modifier.align(Alignment.CenterEnd), listState, reverseLayout = false)
             }

@@ -35,6 +35,8 @@ import de.connect2x.trixnity.messenger.compose.view.collectAsTextFieldValueState
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorDialog
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.modifier.rovingFocusContainer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.roomlist.search.SearchUsersView
@@ -72,7 +74,11 @@ class CreateNewGroupViewImpl : CreateNewGroupView {
         val userSearchResults = collectUserSearchResult(createNewGroupViewModel.createNewRoomViewModel.searchHandler)
 
         Box(Modifier.fillMaxSize()) {
-            Column(verticalArrangement = Arrangement.SpaceBetween, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.safeDrawingBottomPadding(),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Header(
                     createNewGroupViewModel::back,
                     { Text(i18n.createNewGroupNewGroup(), fontWeight = Bold, fontSize = 16.sp) },
@@ -80,7 +86,7 @@ class CreateNewGroupViewImpl : CreateNewGroupView {
                 if (isCreating) {
                     ThemedProgressIndicator(Modifier.fillMaxWidth(), MaterialTheme.components.linearProgressIndicator)
                 }
-                Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().safeDrawingHorizontalPadding()) {
                     val listState = rememberLazyListState()
 
                     val focusedItem =

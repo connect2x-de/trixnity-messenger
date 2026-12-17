@@ -16,6 +16,8 @@ import de.connect2x.lognity.api.logger.Logger
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorDialog
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.search.user.SearchUsers
@@ -37,7 +39,7 @@ class CreateNewChatNewSearchViewImpl : CreateNewChatView {
             val errorDetails by createNewChatViewModel.errorDetails.collectAsState()
             Box(Modifier.fillMaxSize()) {
                 Box {
-                    Column {
+                    Column(Modifier.safeDrawingBottomPadding()) {
                         Header(createNewChatViewModel::cancel, i18n.createNewChatTitle())
                         if (isCreating) {
                             ThemedProgressIndicator(
@@ -45,12 +47,14 @@ class CreateNewChatNewSearchViewImpl : CreateNewChatView {
                                 MaterialTheme.components.linearProgressIndicator,
                             )
                         }
-                        SearchUsers(
-                            createNewChatViewModel.userSearchViewModel,
-                            { createNewChatViewModel.onUserClick(it) },
-                        ) {
-                            AddOrSearchGroup(createNewChatViewModel)
-                            HorizontalDivider(Modifier.fillMaxWidth().width(1.dp))
+                        Column(Modifier.safeDrawingHorizontalPadding()) {
+                            SearchUsers(
+                                createNewChatViewModel.userSearchViewModel,
+                                { createNewChatViewModel.onUserClick(it) },
+                            ) {
+                                AddOrSearchGroup(createNewChatViewModel)
+                                HorizontalDivider(Modifier.fillMaxWidth().width(1.dp))
+                            }
                         }
                     }
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.MiddleSpacer
 import de.connect2x.trixnity.messenger.compose.view.common.RadioSetting
 import de.connect2x.trixnity.messenger.compose.view.common.RadioSettingOption
 import de.connect2x.trixnity.messenger.compose.view.common.SmallSpacer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.theme.components
@@ -62,8 +65,8 @@ class NotificationsSettingsViewImpl : NotificationsSettingsView {
         Column(Modifier.fillMaxSize()) {
             Header(notificationsSettingsViewModel::back, i18n.commonNotifications().capitalize(Locale.current))
 
-            Box {
-                Column(Modifier.padding(10.dp).verticalScroll(scroll)) {
+            Box(Modifier.safeDrawingHorizontalPadding()) {
+                Column(Modifier.imePadding().verticalScroll(scroll).safeDrawingBottomPadding().padding(10.dp)) {
                     notificationSettings.map { notificationSettingsSingleAccount ->
                         NotificationSettingsSingleAccount(notificationSettingsSingleAccount)
                     }

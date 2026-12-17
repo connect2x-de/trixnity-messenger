@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -44,6 +45,8 @@ import de.connect2x.trixnity.messenger.compose.view.common.LocalAccountColorsEna
 import de.connect2x.trixnity.messenger.compose.view.common.NotificationAndUnreadMarker
 import de.connect2x.trixnity.messenger.compose.view.common.ThemedLoadingButton
 import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.BottomSafeDrawingSpacer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.roomlist.header.AccountAvatar
@@ -78,7 +81,7 @@ fun SpaceBrowserView(viewModel: SpaceContentViewModel, accountViewModel: Account
                 AccountOptions(accountViewModel)
             }
             SpaceSearchBanner(showSearch, searchTerm, { searchTerm = it }, { showSearch = false }, i18n.spacesSearch())
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().safeDrawingHorizontalPadding()) {
                 Column(Modifier.fillMaxSize()) {
                     when (val current = state) {
                         SpaceContentState.Loading ->
@@ -93,7 +96,7 @@ fun SpaceBrowserView(viewModel: SpaceContentViewModel, accountViewModel: Account
                                 )
                             }
                             Box(Modifier.weight(1f)) {
-                                LazyColumn(state = lazyListState) {
+                                LazyColumn(Modifier.imePadding(), state = lazyListState) {
                                     val filtered = content.items.filter { it.name.contains(query, ignoreCase = true) }
                                     if (filtered.isEmpty() && query.isNotEmpty()) {
                                         item {
@@ -109,6 +112,7 @@ fun SpaceBrowserView(viewModel: SpaceContentViewModel, accountViewModel: Account
                                         spaceListItems(viewModel, invitations)
                                     }
                                     spaceListItems(viewModel, spaces)
+                                    item { BottomSafeDrawingSpacer() }
                                 }
                                 VerticalScrollbar(
                                     Modifier.align(Alignment.CenterEnd),

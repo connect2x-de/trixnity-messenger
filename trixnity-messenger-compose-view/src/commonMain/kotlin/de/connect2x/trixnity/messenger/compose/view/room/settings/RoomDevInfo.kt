@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,8 @@ import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.CopyToClipboardButton
 import de.connect2x.trixnity.messenger.compose.view.common.Header
 import de.connect2x.trixnity.messenger.compose.view.common.SmallSpacer
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.settings.DevInfoCard
@@ -60,8 +63,13 @@ class RoomDevInfoViewImpl : RoomDevInfoView {
         Column(Modifier.fillMaxSize()) {
             Header(roomDevInfoViewModel::back, i18n.devInfo())
             SmallSpacer()
-            Box(Modifier.fillMaxSize()) {
-                Column(Modifier.padding(start = 8.dp, end = 8.dp).verticalScroll(scrollState)) {
+            Box(Modifier.fillMaxSize().safeDrawingHorizontalPadding()) {
+                Column(
+                    Modifier.padding(start = 8.dp, end = 8.dp)
+                        .imePadding()
+                        .verticalScroll(scrollState)
+                        .safeDrawingBottomPadding()
+                ) {
                     DevInfoCard(
                         i18n.roomSettingsRoomId(),
                         Icons.Default.Numbers,

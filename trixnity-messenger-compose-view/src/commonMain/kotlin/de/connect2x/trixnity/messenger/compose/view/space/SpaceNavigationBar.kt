@@ -1,5 +1,6 @@
 package de.connect2x.trixnity.messenger.compose.view.space
 
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Workspaces
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.buttonPointerModifier
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingInsets
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.internal.navigation.RouteNavigation
@@ -30,7 +32,7 @@ internal fun SpaceNavigationBar() {
     val routes by navigation.routes.collectAsState()
     val spaceSelected = routes.any { it is SpaceListRouteMarker }
     val itemColors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
-    NavigationBar {
+    NavigationBar(windowInsets = safeDrawingInsets(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)) {
         NavigationBarItem(
             colors = itemColors,
             selected = !spaceSelected,

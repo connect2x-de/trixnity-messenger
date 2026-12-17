@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorDialog
 import de.connect2x.trixnity.messenger.compose.view.common.Header
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingBottomPadding
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.safeDrawingHorizontalPadding
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.room.settings.SearchUsersSettings
@@ -42,14 +44,16 @@ class AddMembersToRoomViewImpl : AddMembersToRoomView {
         val i18n = DI.get<I18nView>()
 
         Box(Modifier.fillMaxSize()) {
-            Column {
+            Column(Modifier.safeDrawingBottomPadding()) {
                 Header(addMembersViewModel::back, i18n.addMembers())
-                UndecryptableHistoryInfo(addMembersViewModel)
-                UsersInGroup(addMembersViewModel.potentialMembersViewModel.searchHandler)
-                SearchUsersSettings(
-                    addMembersViewModel.potentialMembersViewModel,
-                    onUserClick = addMembersViewModel::onUserClick,
-                )
+                Column(Modifier.safeDrawingHorizontalPadding()) {
+                    UndecryptableHistoryInfo(addMembersViewModel)
+                    UsersInGroup(addMembersViewModel.potentialMembersViewModel.searchHandler)
+                    SearchUsersSettings(
+                        addMembersViewModel.potentialMembersViewModel,
+                        onUserClick = addMembersViewModel::onUserClick,
+                    )
+                }
             }
             AddMembersFloatingButton(addMembersViewModel)
             ErrorDialog(error, errorCause, onDismiss = { addMembersViewModel.errorDismiss() })
