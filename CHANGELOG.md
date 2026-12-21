@@ -9,7 +9,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 
+- UI: additional context actions in file based messages
+
 ### Changed
+
+- UI: visibility of `ThemedActionMenuItem.render` to public
 
 ### Deprecated
 

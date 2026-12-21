@@ -62,6 +62,7 @@ interface FileBasedTimelineElementView {
         isMentioned: Boolean,
         openSaveDialogOnClick: Boolean,
         showTrustState: Boolean,
+        additionalContextActions: @Composable ColumnScope.(onClose: () -> Unit) -> Unit,
     )
 }
 
@@ -82,6 +83,7 @@ fun FileBasedTimelineElement(
     isMentioned: Boolean = false,
     openSaveDialogOnClick: Boolean = false,
     showTrustState: Boolean = false,
+    additionalContextActions: @Composable ColumnScope.(onClose: () -> Unit) -> Unit = {},
 ) {
     DI.get<FileBasedTimelineElementView>()
         .create(
@@ -100,6 +102,7 @@ fun FileBasedTimelineElement(
             isMentioned,
             openSaveDialogOnClick,
             showTrustState,
+            additionalContextActions,
         )
 }
 
@@ -121,6 +124,7 @@ class FileBasedTimelineElementViewImpl : FileBasedTimelineElementView {
         isMentioned: Boolean,
         openSaveDialogOnClick: Boolean,
         showTrustState: Boolean,
+        additionalContextActions: @Composable ColumnScope.(onClose: () -> Unit) -> Unit,
     ) {
         val error = element.downloadMediaError.collectAsState().value
         val saveDialogOpen = element.saveDialogOpen.collectAsState().value
@@ -147,6 +151,7 @@ class FileBasedTimelineElementViewImpl : FileBasedTimelineElementView {
             isMentioned = isMentioned,
             openSaveDialogOnClick = openSaveDialogOnClick,
             showTrustState = showTrustState,
+            additionalContextActions = additionalContextActions,
         )
     }
 }
@@ -169,6 +174,7 @@ fun FileBasedTimelineElementMessageBubble(
     isMentioned: Boolean = false,
     openSaveDialogOnClick: Boolean = false,
     showTrustState: Boolean = false,
+    additionalContextActions: @Composable ColumnScope.(onClose: () -> Unit) -> Unit = {},
 ) {
     val i18n = DI.get<I18nView>()
     val configuration = DI.get<MatrixMessengerConfiguration>()
@@ -195,6 +201,9 @@ fun FileBasedTimelineElementMessageBubble(
                     )
                     .render(onClose)
             }
+
+            // original additional context actions
+            additionalContextActions(onClose)
         },
         isPreview = isPreview,
         isMentioned = isMentioned,

@@ -3492,19 +3492,26 @@ public final class de/connect2x/trixnity/messenger/compose/view/room/timeline/el
 	public static synthetic fun zoomModifier$default (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/focus/FocusRequester;Landroidx/compose/runtime/MutableState;Landroidx/compose/runtime/MutableState;Ljava/lang/Float;Ljava/lang/Float;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
 
+public final class de/connect2x/trixnity/messenger/compose/view/room/timeline/element/file/ComposableSingletons$FileBasedTimelineElementViewKt {
+	public static final field INSTANCE Lde/connect2x/trixnity/messenger/compose/view/room/timeline/element/file/ComposableSingletons$FileBasedTimelineElementViewKt;
+	public fun <init> ()V
+	public final fun getLambda$-86180205$trixnity_messenger_compose_view_release ()Lkotlin/jvm/functions/Function4;
+	public final fun getLambda$1812322918$trixnity_messenger_compose_view_release ()Lkotlin/jvm/functions/Function4;
+}
+
 public abstract interface class de/connect2x/trixnity/messenger/compose/view/room/timeline/element/file/FileBasedTimelineElementView {
-	public abstract fun create (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLandroidx/compose/runtime/Composer;II)V
+	public abstract fun create (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/room/timeline/element/file/FileBasedTimelineElementViewImpl : de/connect2x/trixnity/messenger/compose/view/room/timeline/element/file/FileBasedTimelineElementView {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLandroidx/compose/runtime/Composer;II)V
+	public fun create (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/room/timeline/element/file/FileBasedTimelineElementViewKt {
-	public static final fun FileBasedTimelineElement (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLandroidx/compose/runtime/Composer;III)V
-	public static final fun FileBasedTimelineElementMessageBubble (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;Lkotlin/jvm/functions/Function0;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLandroidx/compose/runtime/Composer;III)V
+	public static final fun FileBasedTimelineElement (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+	public static final fun FileBasedTimelineElementMessageBubble (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;Lkotlin/jvm/functions/Function0;ZZZILkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function5;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lde/connect2x/trixnity/messenger/compose/view/theme/components/SurfaceStyle;ZZZZLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LoadingProgresses (Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/BaseTimelineElementHolderViewModel;Lde/connect2x/trixnity/messenger/viewmodel/room/timeline/elements/file/FileBasedTimelineElementViewModel;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
 }
 
@@ -7062,6 +7069,7 @@ public class de/connect2x/trixnity/messenger/compose/view/theme/components/Theme
 	public fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public fun getLabel ()Ljava/lang/String;
 	public final fun invoke ()V
+	public final fun render (Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class de/connect2x/trixnity/messenger/compose/view/theme/components/ThemedActionMenuKt {
